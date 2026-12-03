@@ -102,6 +102,10 @@ export default function Method() {
         </p>
 
         <h2 className="mt-8 text-lg font-semibold">What it does not measure</h2>
+        <p className="mt-1 text-sm text-[var(--color-ink-2)]">
+          A passport reads a subject&rsquo;s operations over an evidence window; it is not an audit
+          of a single agent run.
+        </p>
         <ul className="mt-2 text-sm text-[var(--color-ink-2)] list-disc pl-5 space-y-1">
           <li>decision quality</li>
           <li>profitability</li>

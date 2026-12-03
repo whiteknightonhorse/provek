@@ -1,0 +1,36 @@
+RED-104 - The Method page did not say what a passport reads or that it is not an audit of a single agent run (T-MS-08, 2026-12-03)
+tree: 2693fbf16a04d943e756724ccd1156afc6e93d27 (dirty)
+command: ~/orchestra/testenv/bin/python -m pytest -q -vv tests/test_method_page_states_the_coded_rules.py, run BEFORE web/src/pages/Method.tsx was edited
+2026-12-03T04:30:33Z
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.1.1, pluggy-1.6.0 -- /home/incubator/orchestra/testenv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/incubator/incubator
+configfile: pyproject.toml
+plugins: cov-7.1.0
+collecting ... collected 7 items
+
+tests/test_method_page_states_the_coded_rules.py::test_the_page_carries_the_values_of_the_constants PASSED [ 14%]
+tests/test_method_page_states_the_coded_rules.py::test_the_page_states_the_floor_the_unreachable_level_and_the_limiters PASSED [ 28%]
+tests/test_method_page_states_the_coded_rules.py::test_the_page_defines_the_runtime_trace_as_a_scheduled_run_in_the_window PASSED [ 42%]
+tests/test_method_page_states_the_coded_rules.py::test_open_items_no_longer_lists_what_the_rules_section_closes PASSED [ 57%]
+tests/test_method_page_states_the_coded_rules.py::test_every_not_measured_state_is_on_the_page_and_in_the_note PASSED [ 71%]
+tests/test_method_page_states_the_coded_rules.py::test_the_note_title_and_body_agree_on_the_count PASSED [ 85%]
+tests/test_method_page_states_the_coded_rules.py::test_the_page_says_what_a_passport_reads_under_what_it_does_not_measure FAILED [100%]
+
+=================================== FAILURES ===================================
+___ test_the_page_says_what_a_passport_reads_under_what_it_does_not_measure ____
+
+    def test_the_page_says_what_a_passport_reads_under_what_it_does_not_measure():
+        """T-MS-08: the scope sentence stands once, between the heading and the list under it."""
+        t = _text(PAGE).replace("&rsquo;", "'")
+>       assert t.count(SCOPE_SENTENCE) == 1, "the page does not carry the scope sentence exactly once"
+E       AssertionError: the page does not carry the scope sentence exactly once
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x79a2160>("A passport reads a subject's operations over an evidence window; it is not an audit of a single agent run.")
+E        +    where <built-in method count of str object at 0x79a2160> = '/** The methodology is published in full - it is an asset, not a vulnerability (decision A-8). * Publishing it invites optimisation against it, which is the price of being reproducible. */ import { Facts, Page, Strip } from "../components/Chrome"; /** The copy-paste block for "Getting the link" below - `service` (schema 1.1.0, `src/collector/ * declaration.py::_service_from_block`), the same shape apibase.pro actually ships at * github.com/whiteknightonhorse/APIbase/blob/main/provek.json. Kept generic here rather than * reusing apibase.pro\'s own values: this is a template for a DIFFERENT project to fill in, and * apibase.pro\'s own offering text describes apibase.pro, not a placeholder. */ const SERVICE_TEMPLATE = [ "{", \' "provek_declaration": "1.1.0",\', \' "service": {\', \' "order_url": "https://yourproject.example/order",\', \' "offering": "one line: what a buyer gets",\', \' "pricing_url": "https://yourproject.example/pricing"\', " }", "}", ]; const LADDER: Array = [ ["L0", "A human performs the operation; the agent drafts or advises."], ["L1", "The agent performs it; a human approves each instance."], ["L2", "The agent performs it; a human approves by exception."], ["L3...ery non-bot commit in the window was attributed to an identity by the platform or by a signature, the window is closed and the author count is a count. Otherwise it is a lower bound and the level is L2. L3: a closed window and at most 2 attributed identities. L4: a closed window, a sole identity, and at least 90 % of commits signed. If the signed share could not be measured, L4 is withheld and L3 stands. L2: no evidence above L2. It is the floor. The instrument reads identities only, so it cannot tell L0 or L1 from L2; no rule here assigns L0 or L1. L5 is unreachable: no rule assigns it. O1: an operation justified by this weak mixed signal alone is marked inferred. O2: a runtime trace is a workflow run started by schedule inside the window; without one the level is capped at L2. O3: implemented in the scorer, not exercised in production: no subject declares a level. Boundary: more than 1 000 commits in the window leave the window open, and the level is L2. Open items Measured or coded today, and not yet published here as a rule of the method: the denominator signed_commit_share is a share OF &mdash; which commits are counted in it the unlinked_* measures and control_map_cap ); } '.count
+
+tests/test_method_page_states_the_coded_rules.py:78: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_method_page_states_the_coded_rules.py::test_the_page_says_what_a_passport_reads_under_what_it_does_not_measure
+========================= 1 failed, 6 passed in 0.10s ==========================

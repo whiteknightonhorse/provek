@@ -66,3 +66,17 @@ def test_the_note_title_and_body_agree_on_the_count():
     head, body = NOTE.split("\n---\n", 1)
     assert "Six Ways" in head and "Six states" in head
     assert "Four" not in head and "three reasons" not in body and "Three states, not a blank" not in body
+
+
+SCOPE_SENTENCE = ("A passport reads a subject's operations over an evidence window; "
+                  "it is not an audit of a single agent run.")
+
+
+def test_the_page_says_what_a_passport_reads_under_what_it_does_not_measure():
+    """T-MS-08: the scope sentence stands once, between the heading and the list under it."""
+    t = _text(PAGE).replace("&rsquo;", "'")
+    assert t.count(SCOPE_SENTENCE) == 1, "the page does not carry the scope sentence exactly once"
+    heading = t.index("What it does not measure")
+    first_item = t.index("decision quality")
+    assert heading < t.index(SCOPE_SENTENCE) < first_item, (
+        "the scope sentence is not between 'What it does not measure' and its list")
