@@ -1,0 +1,31 @@
+RED-105 - llms.txt did not list the fourth method note, completed-work-what-is-evidenced-and-what-is-not (T-MS-07, 2026-12-07)
+tree: 12163b1bfbd1f3623c26cebf24cbea6f6314f333 (dirty)
+command: ~/orchestra/testenv/bin/python -m pytest -q -vv tests/test_site_copy_has_no_known_contradictions.py::test_llms_txt_lists_the_pages_the_sitemap_lists, run with the new route in the tuple BEFORE web/discovery.mjs was edited
+2026-12-07T08:25:31Z
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.1.1, pluggy-1.6.0 -- /home/incubator/orchestra/testenv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/incubator/incubator
+configfile: pyproject.toml
+plugins: cov-7.1.0
+collecting ... collected 1 item
+
+tests/test_site_copy_has_no_known_contradictions.py::test_llms_txt_lists_the_pages_the_sitemap_lists FAILED [100%]
+
+=================================== FAILURES ===================================
+_______________ test_llms_txt_lists_the_pages_the_sitemap_lists ________________
+
+    def test_llms_txt_lists_the_pages_the_sitemap_lists():
+        llms = _read(WEB / "public" / "llms.txt")
+        for route in ("/witness/", "/challenge/", "/registry/corrections/",
+                      "/method/notes/autonomy-levels-l0-l5/", "/method/notes/not-measured-is-not-zero/",
+                      "/method/notes/what-erc-8004-provides-and-what-it-does-not/",
+                      "/method/notes/completed-work-what-is-evidenced-and-what-is-not/"):
+>           assert f"https://provek.dev{route}" in llms, f"llms.txt omits {route}"
+E           AssertionError: llms.txt omits /method/notes/completed-work-what-is-evidenced-and-what-is-not/
+E           assert 'https://provek.dev/method/notes/completed-work-what-is-evidenced-and-what-is-not/' in "# Provek\n\n> Verification of how much of a business runs without a human in the loop, established from\n> evidence rather than from a claim. The registry and every passport are meant to be found and\n> quoted. Nothing here is meant to be trained on: see Content-Signal in /robots.txt - a verdict\n> baked into model weights has no field it can go stale in, and every passport here does.\n\n## Pages\n\n- [Registry](https://provek.dev/registry/): every subject submitted, what could be established about each, and why not where it could not.\n- [Method](https://provek.dev/method/): how a level is assigned to an operation, how evidence is classed, and what the score does not measure.\n- [Build](https://provek.dev/build/): AI agent templates - copy one instruction into your own coding agent, get an agent that runs one business operation. Free, no account.\n- [Apply](https://provek.dev/apply/): request verification. Free at this stage. Public repositories only (the operator's private ones are listed as unreadable).\n- [Phase 2](https://provek.dev/phase-2/): live: the Provider Catalog (a verified subject may publish an Order link).\n- [Phase 3](https://provek.dev/phase-2/#phase-3): specif...ild/finance-operations-agent/SKILL.md\n- [YouTube Channel Operations Agent](https://provek.dev/build/youtube-channel-operations-agent/): YouTube channel operations: taking a finished video and its metadata, tracking the channel's daily API quota, uploading it as unlisted, and handing the decision to make it public to a human. Raw: https://provek.dev/build/youtube-channel-operations-agent/SKILL.md\n- Skills index (Agent Skills Discovery 0.2.0): https://provek.dev/.well-known/agent-skills/index.json\n\n## API\n\n- [API catalog](https://provek.dev/.well-known/api-catalog): RFC 9727 linkset of every resource above and the API endpoints below.\n- [/api/apply](https://provek.dev/api/apply): submit a subject for verification. GET -> 405. Empty POST -> 400. Non-JSON -> 415.\n- [OpenAPI description](https://provek.dev/openapi.json): OpenAPI 3.1 of the routes above, generated from the site's Functions. Authentication: none.\n- POST /api/apply is limited per IP at the edge (5 per 10 s): over the limit the edge answers 429 with an HTML body, not JSON; wait 10 seconds and retry.\n- `GET /api/apply/<id>` -> state of one request, by its id (the id POST /api/apply returned; never the contact).\n"
+
+tests/test_site_copy_has_no_known_contradictions.py:57: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_site_copy_has_no_known_contradictions.py::test_llms_txt_lists_the_pages_the_sitemap_lists
+============================== 1 failed in 0.09s ===============================

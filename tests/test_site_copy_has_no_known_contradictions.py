@@ -52,7 +52,8 @@ def test_llms_txt_lists_the_pages_the_sitemap_lists():
     llms = _read(WEB / "public" / "llms.txt")
     for route in ("/witness/", "/challenge/", "/registry/corrections/",
                   "/method/notes/autonomy-levels-l0-l5/", "/method/notes/not-measured-is-not-zero/",
-                  "/method/notes/what-erc-8004-provides-and-what-it-does-not/"):
+                  "/method/notes/what-erc-8004-provides-and-what-it-does-not/",
+                  "/method/notes/completed-work-what-is-evidenced-and-what-is-not/"):
         assert f"https://provek.dev{route}" in llms, f"llms.txt omits {route}"
 
 

@@ -178,6 +178,7 @@ export function buildLlmsTxt(entries, site = SITE, templates = []) {
 - [Autonomy levels L0-L5](${site}/method/notes/autonomy-levels-l0-l5/): what each rung requires as evidence, and which thresholds are assigned rather than measured.
 - [Six states of absence](${site}/method/notes/not-measured-is-not-zero/): why a measurement that is absent is not a zero.
 - [ERC-8004](${site}/method/notes/what-erc-8004-provides-and-what-it-does-not/): what ERC-8004 standardizes, and what it leaves to a validator.
+- [Evidence of completed work](${site}/method/notes/completed-work-what-is-evidenced-and-what-is-not/): what this instrument holds as evidence that work was done, and what it does not check.
 
 ## Data (JSON)
 
