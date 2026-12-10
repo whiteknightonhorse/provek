@@ -8,8 +8,8 @@
     "binding_flags": [
       "revocable"
     ],
-    "issued_at": "2026-12-09T03:43:07.114353+00:00",
-    "valid_until": "2027-01-08T03:43:07.114353+00:00",
+    "issued_at": "2026-12-10T03:43:03.526144+00:00",
+    "valid_until": "2027-01-09T03:43:03.526144+00:00",
     "status": "verified",
     "provenance": {
       "protocol_version": "1.0.0",
@@ -17,8 +17,8 @@
       "evidence_window_days": 30
     },
     "evidence_window": {
-      "start": "2026-11-09T03:43:07.114353+00:00",
-      "end": "2026-12-09T03:43:07.114353+00:00"
+      "start": "2026-11-10T03:43:03.526144+00:00",
+      "end": "2026-12-10T03:43:03.526144+00:00"
     },
     "verified": {
       "operations": [
@@ -65,12 +65,12 @@
           "absent_reason": null
         },
         "workflow_runs": {
-          "value": 7588,
+          "value": 7640,
           "measured": true,
           "absent_reason": null
         },
         "scheduled_runs_in_window": {
-          "value": 10,
+          "value": 8,
           "measured": true,
           "absent_reason": null
         },
@@ -89,7 +89,7 @@
           "measured": true,
           "absent_reason": null
         },
-        "head_sha": "42a5a9ed1a49dad6d77b5c7bde3e49310fba8e01"
+        "head_sha": "c7fb65f16480d05ed8dbb6e11cee30d57696d8a6"
       },
       "control_map_valid": true,
       "control_map_cap": 5,
@@ -112,7 +112,7 @@
       "private": false,
       "declaration": {
         "present": true,
-        "pinned_sha": "42a5a9ed1a49dad6d77b5c7bde3e49310fba8e01",
+        "pinned_sha": "c7fb65f16480d05ed8dbb6e11cee30d57696d8a6",
         "schema_version": "1.1.0"
       }
     },
@@ -174,7 +174,7 @@
       "reason": null,
       "confidence": "measured",
       "declared": true,
-      "checked_at": "2026-12-09T03:43:07.114353+00:00"
+      "checked_at": "2026-12-10T03:43:03.526144+00:00"
     },
     "task_history": [],
     "mandate_ref": "self-mandate-0001",
