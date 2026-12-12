@@ -1,6 +1,6 @@
 {
   "subject_id": "git:whiteknightonhorse/provek",
-  "projection": 40,
+  "projection": 60,
   "passport": {
     "schema_version": "2.0.0",
     "subject_id": "git:whiteknightonhorse/provek",
@@ -8,8 +8,8 @@
     "binding_flags": [
       "revocable"
     ],
-    "issued_at": "2026-12-11T03:43:03.837145+00:00",
-    "valid_until": "2027-01-10T03:43:03.837145+00:00",
+    "issued_at": "2026-12-12T03:43:03.090948+00:00",
+    "valid_until": "2027-01-11T03:43:03.090948+00:00",
     "status": "verified",
     "provenance": {
       "protocol_version": "1.0.0",
@@ -17,14 +17,14 @@
       "evidence_window_days": 30
     },
     "evidence_window": {
-      "start": "2026-11-11T03:43:03.837145+00:00",
-      "end": "2026-12-11T03:43:03.837145+00:00"
+      "start": "2026-11-12T03:43:03.090948+00:00",
+      "end": "2026-12-12T03:43:03.090948+00:00"
     },
     "verified": {
       "operations": [
         {
           "operation": "development_initiation",
-          "level": "L2",
+          "level": "L3",
           "measured": true,
           "confidence": "inferred",
           "limiters_applied": [
@@ -46,11 +46,11 @@
           "limiters_applied": []
         }
       ],
-      "projection": 40,
+      "projection": 60,
       "projection_absent_reason": null,
       "observations": {
         "signed_commit_share": {
-          "value": 0.266,
+          "value": 0.27,
           "measured": true,
           "absent_reason": null
         },
@@ -60,12 +60,12 @@
           "absent_reason": null
         },
         "bot_author_share": {
-          "value": 0.266,
+          "value": 0.27,
           "measured": true,
           "absent_reason": null
         },
         "workflow_runs": {
-          "value": 1720,
+          "value": 1724,
           "measured": true,
           "absent_reason": null
         },
@@ -75,21 +75,21 @@
           "absent_reason": null
         },
         "identity_window_closed": {
-          "value": false,
+          "value": true,
           "measured": true,
           "absent_reason": null
         },
         "unlinked_commit_share": {
-          "value": 0.016,
+          "value": 0.0,
           "measured": true,
           "absent_reason": null
         },
         "unlinked_key_count": {
-          "value": 1,
+          "value": 0,
           "measured": true,
           "absent_reason": null
         },
-        "head_sha": "f9458d6239cafccfc0ff8322cc5d96008996a11c"
+        "head_sha": "3e32317a5b7d780220a09e2232753d5f78327d88"
       },
       "control_map_valid": true,
       "control_map_cap": 5,
@@ -112,7 +112,7 @@
       "private": false,
       "declaration": {
         "present": true,
-        "pinned_sha": "f9458d6239cafccfc0ff8322cc5d96008996a11c",
+        "pinned_sha": "3e32317a5b7d780220a09e2232753d5f78327d88",
         "schema_version": "1.0.0"
       }
     },
