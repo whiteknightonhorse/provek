@@ -8,8 +8,8 @@
     "binding_flags": [
       "revocable"
     ],
-    "issued_at": "2026-12-13T03:43:03.902676+00:00",
-    "valid_until": "2027-01-12T03:43:03.902676+00:00",
+    "issued_at": "2026-12-14T04:10:33.634522+00:00",
+    "valid_until": "2027-01-13T04:10:33.634522+00:00",
     "status": "verified",
     "provenance": {
       "protocol_version": "1.0.0",
@@ -17,8 +17,8 @@
       "evidence_window_days": 30
     },
     "evidence_window": {
-      "start": "2026-11-13T03:43:03.902676+00:00",
-      "end": "2026-12-13T03:43:03.902676+00:00"
+      "start": "2026-11-14T04:10:33.634522+00:00",
+      "end": "2026-12-14T04:10:33.634522+00:00"
     },
     "verified": {
       "operations": [
