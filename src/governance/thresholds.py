@@ -62,12 +62,14 @@ def evaluate(i: Inputs) -> tuple[Verdict, str]:
     A missing input yields NOT_MEASURED - never GO and never STOP. A verifier that decides on data
     it does not have is the defect this whole product exists to expose.
     """
-    if not i.qualifying_candidates.is_measured:
+    # Each input is bound once and tested against None: `Measurement.is_measured` IS
+    # `value is not None`, so the branches are the ones the properties took, now visible to mypy.
+    n = i.qualifying_candidates.value
+    if n is None:
         return Verdict.NOT_MEASURED, (
             "qualifying candidates were not measured: the 2.7 filter over the registry population "
             "has not been run, and an unmeasured input may not decide")
 
-    n = i.qualifying_candidates.value
     if n < CANDIDATES_REVISIT:
         if i.growth_observed is None:
             return Verdict.REVISIT, (
@@ -82,20 +84,22 @@ def evaluate(i: Inputs) -> tuple[Verdict, str]:
     if n < CANDIDATES_GO:
         return Verdict.REVISIT, f"{n} candidates is below the go threshold of {CANDIDATES_GO}"
 
-    if not i.mandates_granted.is_measured:
+    mandates = i.mandates_granted.value
+    if mandates is None:
         return Verdict.NOT_MEASURED, "mandates granted were not measured"
-    if not i.days_since_clock_start.is_measured:
+    days = i.days_since_clock_start.value
+    if days is None:
         return Verdict.NOT_MEASURED, (
             "the clock has not started: it starts at the first "
             f"{OFFERS_BEFORE_CLOCK} offers made, not when intake opened")
 
-    if i.mandates_granted.value >= MANDATES_GO:
+    if mandates >= MANDATES_GO:
         return Verdict.GO, (
-            f"{n} candidates and {i.mandates_granted.value} mandates granted - both thresholds met")
-    if i.days_since_clock_start.value >= CLOCK_DAYS:
+            f"{n} candidates and {mandates} mandates granted - both thresholds met")
+    if days >= CLOCK_DAYS:
         return Verdict.STOP, (
-            f"{CLOCK_DAYS} days elapsed with {i.mandates_granted.value} mandates of "
+            f"{CLOCK_DAYS} days elapsed with {mandates} mandates of "
             f"{MANDATES_GO} - the voluntariness hypothesis is refuted")
     return Verdict.REVISIT, (
-        f"{i.mandates_granted.value} of {MANDATES_GO} mandates, "
-        f"{int(i.days_since_clock_start.value)} of {CLOCK_DAYS} days - still inside the window")
+        f"{mandates} of {MANDATES_GO} mandates, "
+        f"{int(days)} of {CLOCK_DAYS} days - still inside the window")

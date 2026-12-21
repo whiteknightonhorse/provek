@@ -3,7 +3,7 @@
 
 scripts/push.sh runs THIS file with `~/orchestra/lintenv/bin/python`, the hash-pinned install of
 requirements/ci-lint.txt; the instrument is resolved through `sys.executable`. Same shape as the
-pin half of scripts/check_mypy_ceiling.py (T-MY-02).
+pin half of scripts/check_mypy.py (T-MY-02).
 
   exit 0  ruff <v> is the pin
   exit 2  not_measured, three different lines:

@@ -11,9 +11,12 @@ One line per promise, `<step name>: until <date>, <k> days left, stage=OK|WARN|L
   exit 0  every promise is OK
   exit 1  any promise is WARN, LAST_DAY or EXPIRED - the remedy is printed, and it is a decision:
           ratify a new date in DECISIONS.md with the count, or make the step blocking
-  exit 2  the file is unreadable or carries no sentinel at all. That is `not_measured`, never
-          "nothing due": a reader that finds no promises in a file that used to hold one has not
-          found that nothing is promised.
+  exit 0  also: no sentinel AND the file declares `# ADVISORY-NONE:` (D-89) - prints
+          `no dated promise (declared ADVISORY-NONE)`. The absence is stated by the file, not
+          inferred from not finding anything.
+  exit 2  the file is unreadable, or carries no sentinel and no ADVISORY-NONE marker. That is
+          `not_measured`, never "nothing due": a reader that finds no promises in a file that used
+          to hold one has not found that nothing is promised.
 
 The margin is `RENEWAL_MARGIN` from src.liveness.obligations - one constant (L-2). The sentinel text
 is restated here rather than imported from tests/, which this script must not depend on.
@@ -33,6 +36,7 @@ from src.liveness.obligations import RENEWAL_MARGIN  # noqa: E402
 
 WORKFLOW = ROOT / ".github" / "workflows" / "gates.yml"
 SENTINEL = "ADVISORY-UNTIL:"
+NONE_MARKER = re.compile(r"^\s*#\s*ADVISORY-NONE:")
 _DATE = re.compile(re.escape(SENTINEL) + r"\s*(\d{4}-\d{2}-\d{2})")
 _STEP = re.compile(r"^\s*-\s*name:\s*(.+?)\s*$")
 
@@ -81,6 +85,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"not_measured: cannot read {args.file}: {e}")
         return 2
     found = promises(text)
+    if not found and any(NONE_MARKER.match(line) for line in text.splitlines()):
+        print("no dated promise (declared ADVISORY-NONE)")
+        return 0
     if not found:
         print(f"not_measured: no {SENTINEL} sentinel in {args.file} - that is a reading failure, "
               "not 'nothing due'")

@@ -170,8 +170,13 @@ def probe_service_endpoint(order_url: Fact, *, now: datetime | None = None) -> S
                                reachable=Fact(measured=False, reason=order_url.reason),
                                checked_at=None)
     checked_at = (now or datetime.now(timezone.utc)).isoformat()
+    url = order_url.value
+    if not isinstance(url, str):
+        # `declaration._https_url` only ever measures a string. Anything else could not be probed,
+        # which is world 4 below - the same answer `probe_reachable` gave it by raising.
+        return ServiceEndpoint(declared=True, reachable=Fact.unreadable(), checked_at=checked_at)
     try:
-        ok = probe_reachable(order_url.value)
+        ok = probe_reachable(url)
     except Exception:
         # THE ATTEMPT ITSELF FAILED - world 4 ("the check did not run cleanly"), distinct from a plain
         # non-2xx or refused connection, which `probe_reachable` already resolves to `False`

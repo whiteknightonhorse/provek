@@ -4025,6 +4025,8 @@ Superseded for the mechanism by D-85 (2026-11-16): this mirror is a chain of sna
 
 ## D-65. The mypy advisory is re-dated once, to 2026-12-14, with the count that justifies it — and the second extension carries a ceiling
 
+Superseded by D-89 (advisory date and ceiling).
+
 **Source.** Fable ruling PROVEK-STALE-1018 q-1 (2026-10-19) and `T-MY-01-advisory-redated.ruling-1`;
 measured in `evidence/MEASURED-016-mypy-count-before-the-second-date.txt`.
 
@@ -4570,3 +4572,17 @@ Date: 2026-11-24. Source: PROVEK-1117 ruling-4 (T-DEP-07) and ruling-5 (T-DEP-08
 **Supersedes.** In D-86, the sentence "Nothing installs automatically after a fast-forward, so the door is red after an auto-merged npm bump until `npm ci --ignore-scripts` is run on the host."; D-86 carries the marker. The other sentence of that paragraph, about the relay's write path, is not touched by this entry.
 
 Evidence: `evidence/RED-103-dependabot-window-was-not-named.txt`, `evidence/MEASURED-033-dependabot-merges-fell-on-tuesday-after-the-night.txt`.
+
+## D-89. mypy is blocking; the advisory of D-22 / D-65 ended without a third date
+
+Date: 2026-12-21. Source: Fable ruling CI-RED-PROVEK-GATES-1221 ruling-1 (2026-12-21), card T-9989.
+
+**What happened.** The date of D-65, 2026-12-14, fired on 2026-12-15: `tests/test_door_matches_ci.py::test_the_mypy_advisory_state_has_not_expired` compared the day with `ADVISORY_UNTIL` and failed, and the job `reproduce` failed with it. `main` stayed red from then until this entry: 7 scheduled `gates` runs failed, 2026-12-15 to 2026-12-20. D-65 said a second move needs its own decision; the ruling is that there is no third date. The backlog was never repaired under two advisory periods: 28 errors (2026-08-20), 40, 43 (D-65), 41 only because the pin moved to mypy 2.4.1 (`evidence/MEASURED-023-mypy-2-4-1-count.txt`).
+
+**Count before.** 41 errors, `mypy src --ignore-missing-imports` under the pinned `mypy==2.4.1` on the tree of `origin/main` 604d840 (`evidence/MEASURED-034-mypy-count-before-blocking.txt`). All of them are `None` or `object` reaching a comparison, an attribute or a typed parameter.
+
+**Decision.** The errors are fixed in `src/` and the step is blocking in the same pull request. The fixes narrow where the value was already validated (a local bound after the existing check), give a precise annotation where the declared one was wrong (a `TypedDict` for the `**common` call of `read_watch`, `tuple[str, ...]` for the notes of `read_identity`, `_eth_call` takes the RPC URL as `str`), or add an explicit branch that returns what the function already returns for "not measured". No `# type: ignore`, no `cast`, no `Any`, no mypy configuration, no excluded path. Two sites could only be reached by a hand-built `CohortRun` or a re-read in `src/liveness/commitments.py`, and crashed there with a `TypeError`; they now give the finding that already existed (`NOT COMPARED`, the obligation's NOT ASSESSED, and `X LIVENESS:` in `main`), each with a test that failed before. No registry row, passport, verdict or threshold result changes. `scripts/check_mypy_ceiling.py` is now `scripts/check_mypy.py`: exit 0 clean under the pin, 1 on any error, 2 `not_measured`; `CEILING` is gone. `gates.yml` runs it with no `ADVISORY-UNTIL:` sentinel and carries `# ADVISORY-NONE: D-89`, which `scripts/dated_promises.py` reads as "no dated promise". The door (`scripts/push.sh` step 5) runs the same script.
+
+**Not done.** No step of `gates.yml` other than `mypy` changed. The flags (`src --ignore-missing-imports`) are unchanged, so `tests/` and `scripts/` are still not type-checked, and third-party imports without stubs are still not followed. `Fact.value` stays typed `object`; the two readers of it in `src/pipeline.py` and `src/collector/reachability.py` narrow with `isinstance`. D-22 and D-65 are not rewritten; D-65 carries the marker.
+
+**Supersedes.** In D-65, the advisory date 2026-12-14 and Decision 3 (the ceiling keyed by the pin).

@@ -64,13 +64,13 @@ class IdentityRecord:
     notes: tuple[str, ...] = ()
 
 
-def _eth_call(cfg: RegistryConfig, to: str, data: str) -> tuple[bool, str]:
+def _eth_call(rpc_url: str, to: str, data: str) -> tuple[bool, str]:
     """One JSON-RPC eth_call. Returns (ok, payload-or-reason). Never raises outward."""
     body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "eth_call",
                        "params": [{"to": to, "data": data}, "latest"]})
     try:
         p = subprocess.run(["curl", "-s", "--max-time", "20", "-X", "POST",
-                            "-H", "Content-Type: application/json", "-d", body, cfg.rpc_url],
+                            "-H", "Content-Type: application/json", "-d", body, rpc_url],
                            capture_output=True, text=True, timeout=30)
     except (subprocess.SubprocessError, OSError) as e:
         return False, f"rpc transport failure: {type(e).__name__}"
@@ -93,18 +93,20 @@ def read_identity(cfg: RegistryConfig, token_id: int) -> IdentityRecord:
     def unknown() -> Measurement:
         return Measurement(absent=NotMeasured.CHECK_DID_NOT_RUN)
 
-    if not cfg.is_configured:
+    # Bound once: `is_configured` is exactly "both are set", so the locals carry what it checked.
+    rpc_url, registry = cfg.rpc_url, cfg.identity_registry
+    if not (cfg.is_configured and rpc_url and registry):
         return IdentityRecord(str(token_id), unknown(), unknown(),
                               ("registry not configured: ERC8004_RPC_URL / ERC8004_IDENTITY are "
                                "unset. This is 'we never asked', not 'the registry is empty'",))
 
     arg = f"{token_id:064x}"
-    ok, owner = _eth_call(cfg, cfg.identity_registry, SELECTOR_OWNER_OF + arg)
+    ok, owner = _eth_call(rpc_url, registry, SELECTOR_OWNER_OF + arg)
     owner_m = (Measurement(value=int(owner, 16)) if ok
                else Measurement(absent=NotMeasured.UNREADABLE))
-    notes = () if ok else (f"ownerOf: {owner}",)
+    notes: tuple[str, ...] = () if ok else (f"ownerOf: {owner}",)
 
-    ok2, uri = _eth_call(cfg, cfg.identity_registry, SELECTOR_TOKEN_URI + arg)
+    ok2, uri = _eth_call(rpc_url, registry, SELECTOR_TOKEN_URI + arg)
     uri_m = (Measurement(value=len(uri)) if ok2
              else Measurement(absent=NotMeasured.UNREADABLE))
     if not ok2:

@@ -371,6 +371,37 @@ def test_a_comparison_that_could_not_run_does_not_report_the_same_nothing_as_a_c
     assert any(f.startswith("NOT COMPARED") for f in out), out
 
 
+# --- D-89: the None paths mypy named are findings, never a TypeError ----------------------------
+#
+# `read_run` never returns READ without `generated_at`, so these states come only from a hand-built
+# `CohortRun`. Before D-89 each one crashed the comparison with a TypeError (`datetime > None`);
+# now each is reported by a path that already existed.
+
+def test_a_read_emitted_copy_without_a_timestamp_is_not_compared():
+    hand_built = C.CohortRun(C.ReadState.READ, generated_at=None)
+    out = C.findings(_run(ran_days_ago=0), NOW, _watch(), emitted=hand_built)
+    assert any(f.startswith("NOT COMPARED") for f in out), out
+
+
+def test_a_read_shipped_copy_without_a_timestamp_is_not_assessed_rather_than_compared():
+    hand_built = C.CohortRun(C.ReadState.READ, generated_at=None, rows=8)
+    out = C.findings(hand_built, NOW, _watch(), emitted=_run(ran_days_ago=0))
+    assert any("IS UNKNOWN" in f for f in out), out
+    assert not any("RUN NOT SHIPPED" in f or "SHIPPED AHEAD" in f for f in out), out
+
+
+def test_main_reports_a_reading_lost_between_the_sweep_and_the_clean_line(monkeypatch, capsys):
+    """`main` re-reads both files after a clean sweep. A reading missing on the re-read was a
+    TypeError (`None + timedelta`); it is now the red `main` already prints for a finding."""
+    monkeypatch.setattr(C, "sweep", lambda now, root=None: [])
+    monkeypatch.setattr(C, "read_run", lambda path: C.CohortRun(C.ReadState.FILE_ABSENT))
+    monkeypatch.setattr(C, "read_watch", lambda path: _watch())
+    assert C.main() == 1
+    out = capsys.readouterr().out
+    assert out.startswith("X LIVENESS:") and "NOT MEASURED" in out, out
+    assert "None" not in out, out
+
+
 def test_evidence_is_taken_from_the_copy_a_reader_receives():
     """Instrument control, and it has to reach past the constant to the consumer.
 

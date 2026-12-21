@@ -41,6 +41,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from enum import Enum
 from pathlib import Path
+from typing import TypedDict
 
 from src.abs_profile.isotime import parse_iso_ts as _parse_ts
 from src.liveness.obligations import (
@@ -192,6 +193,21 @@ class TargetWatch:
     attempt_at: datetime | None = None
 
 
+class _WatchFields(TypedDict):
+    """The fields of `TargetWatch` that `read_watch` copies from the record whatever its state.
+
+    Typed so that `**common` below is checked field by field; a plain dict literal widened every
+    value to the union of all of them."""
+
+    target: TargetState | None
+    addresses: tuple[str, ...]
+    rows: tuple[str, ...]
+    source_url: str | None
+    attempt: TargetState | None
+    attempt_at: datetime | None
+    attempt_rows: tuple[str, ...]
+
+
 def read_watch(path: Path) -> TargetWatch:
     """Read the watch's record. The file's shape is parsed once, in the module that owns it.
 
@@ -201,7 +217,7 @@ def read_watch(path: Path) -> TargetWatch:
     """
     r = read_record(path)
     attempt_at = _parse_ts(r.attempt_at_raw)
-    common = dict(target=r.target, addresses=r.validation_addresses, rows=r.validation_rows,
+    common: _WatchFields = dict(target=r.target, addresses=r.validation_addresses, rows=r.validation_rows,
                   source_url=r.source_url, attempt=r.attempt, attempt_at=attempt_at,
                   attempt_rows=r.attempt_rows)
     if r.checked_at_raw is None:
@@ -508,21 +524,26 @@ def findings(run: CohortRun, now: datetime, watch: TargetWatch,
     # "The cohort ran" and "the run reached the artefact that ships" are separate facts, and the
     # copy between them is made by hand. A fresh emitted file beside a stale shipped one is the
     # state in which the obligation above reads clean for the wrong reason.
-    if emitted is not None and run.state is ReadState.READ:
-        if emitted.state is not ReadState.READ:
+    # `read_run` returns READ only with a parsed `generated_at`; the None tests below restate that
+    # for the type checker. A READ run without one cannot come from a file, and if one is built by
+    # hand its obligation above already reports NOT ASSESSED (`evidence_unreadable`).
+    run_at = run.generated_at
+    emitted_at = emitted.generated_at if emitted is not None else None
+    if emitted is not None and run.state is ReadState.READ and run_at is not None:
+        if emitted.state is not ReadState.READ or emitted_at is None:
             # A comparison that stands down when half its input is missing prints the same nothing
             # as a comparison that ran and found the copies in step. This module gives six names to
             # failures of one file and gave none to failures of the other. Found by Fable.
             out.append(
                 f"NOT COMPARED: {EMITTED.as_posix()} is {emitted.state.value}, so whether the last "
                 "cohort run reached the copy that ships WAS NOT CHECKED")
-        elif emitted.generated_at > run.generated_at:
+        elif emitted_at > run_at:
             out.append(
                 f"RUN NOT SHIPPED: {EMITTED.as_posix()} was generated at "
-                f"{emitted.generated_at.isoformat()}, later than the build copy at "
-                f"{run.generated_at.isoformat()}. The cohort ran and the reader still holds the "
+                f"{emitted_at.isoformat()}, later than the build copy at "
+                f"{run_at.isoformat()}. The cohort ran and the reader still holds the "
                 "older verdicts")
-        elif emitted.generated_at < run.generated_at:
+        elif emitted_at < run_at:
             # THE OTHER DIRECTION, AND IT IS THE ONLY CROSS-CHECK THIS GATE HAS THE DATA FOR.
             # Every reading above is taken from the shipped copy. Nothing else could say whether
             # that file came out of a cohort run at all - except the file cohort.py actually
@@ -536,8 +557,8 @@ def findings(run: CohortRun, now: datetime, watch: TargetWatch,
             # that refusal.
             out.append(
                 f"SHIPPED AHEAD OF THE RUN: the build copy is stamped "
-                f"{run.generated_at.isoformat()}, later than anything scripts/cohort.py emitted "
-                f"({emitted.generated_at.isoformat()}). Something other than a cohort run last "
+                f"{run_at.isoformat()}, later than anything scripts/cohort.py emitted "
+                f"({emitted_at.isoformat()}). Something other than a cohort run last "
                 "wrote the file this gate takes all of its evidence from, and which is not "
                 "knowable from here")
 
@@ -564,17 +585,28 @@ def main() -> int:
             print(f"  - {p}")
         return 1
     run = read_run(ROOT / SHIPPED)
-    due = run.generated_at + MAX_AGE[Interval.BEFORE_REISSUE]
     watch = read_watch(ROOT / WATCH_RECORD)
-    watch_due = watch.checked_at + MAX_AGE[Interval.WHILE_BLOCKED]
-    print(f"LIVENESS: clean (2 obligations; cohort last shipped {run.generated_at.isoformat()}, "
+    shipped_at, lapse_at = run.generated_at, run.earliest_valid_until
+    checked_at, target = watch.checked_at, watch.target
+    if shipped_at is None or lapse_at is None or checked_at is None or target is None:
+        # A clean sweep should leave none of these unknown, but the files are read a second time
+        # here. A reading that is missing now is reported the way every other one is - a red with
+        # its name - and never printed as `None` on the clean line.
+        print("X LIVENESS:")
+        print(f"  - NOT MEASURED: the sweep was clean but the re-read found the shipped registry "
+              f"{run.state.value} and the watch record {watch.record.value}, so the clean line "
+              "cannot be stated")
+        return 1
+    due = shipped_at + MAX_AGE[Interval.BEFORE_REISSUE]
+    watch_due = checked_at + MAX_AGE[Interval.WHILE_BLOCKED]
+    print(f"LIVENESS: clean (2 obligations; cohort last shipped {shipped_at.isoformat()}, "
           f"re-issue due by {due.isoformat()}, {run.rows} rows lapse "
-          f"{run.earliest_valid_until.isoformat()})")
+          f"{lapse_at.isoformat()})")
     # The clean line carries the READING and not only the fact that a check happened. "The watch
     # ran on time" and "there is still nowhere to publish" are two different pieces of news, and a
     # summary that printed the first alone would leave the second to be looked up.
-    print(f"          {WATCH_COMPONENT}: {watch.target.value} for {BLOCKED_STEP}, read "
-          f"{watch.checked_at.isoformat()}, due again by {watch_due.isoformat()}")
+    print(f"          {WATCH_COMPONENT}: {target.value} for {BLOCKED_STEP}, read "
+          f"{checked_at.isoformat()}, due again by {watch_due.isoformat()}")
     return 0
 
 

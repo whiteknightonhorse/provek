@@ -208,12 +208,11 @@ jobs:
         with:
           python-version: "3.10"
       # Hash-pinned, for the reason written out once in the `tests` job above. mypy's version is
-      # load-bearing here in a way ruff's is not: the step below goes RED if mypy reports ZERO
-      # errors, so a mypy that got BETTER could redden `main` on an afternoon nobody touched this
-      # tree. Pinned, that can only happen when somebody moves the set on purpose - which is the
-      # whole of D-30, and the case that makes the policy worth writing down rather than assuming.
-      # The other direction (T-MY-02): the mypy ceiling is keyed by the pin, so a Dependabot bump
-      # of mypy is red in this job until a count is measured under it - automerge waits, by design.
+      # load-bearing here in a way ruff's is not: a new mypy finds new errors, and the step below
+      # is blocking (D-89), so an unpinned mypy could redden `main` on an afternoon nobody touched
+      # this tree. Pinned, that can only happen when somebody moves the set on purpose - which is
+      # the whole of D-30. A Dependabot bump of mypy that finds new errors is red in this job until
+      # they are fixed - automerge waits, by design.
       # Block scalar for the `: ` reason written out at the `tests` job above.
       - run: |
           pip install --quiet --require-hashes --only-binary=:all: -r requirements/ci-lint.txt
@@ -223,12 +222,11 @@ jobs:
 
       - name: mypy
         # Whole tree. A narrowly scoped type check misses exactly the errors that cross modules.
-        # The four states (ran under the pin / did not run / clean / grew past the ceiling) live in
-        # scripts/check_mypy_ceiling.py and run identically at the door (T-MY-02, D-65). The
-        # sentinel below is held by tests/test_door_matches_ci.py.
-        run: |
-          # ADVISORY-UNTIL: 2026-12-14 - see .github/workflows/README.md
-          python scripts/check_mypy_ceiling.py
+        # Blocking (D-89): the three states (clean under the pin / errors / not measured) live in
+        # scripts/check_mypy.py and run identically at the door. The marker below is held by
+        # tests/test_door_matches_ci.py and read by scripts/dated_promises.py.
+        # ADVISORY-NONE: D-89 - no step of this workflow is advisory
+        run: python scripts/check_mypy.py
 
   reproduce:
     name: reproduce (README's own Run it block, from a fresh clone)

@@ -1,7 +1,8 @@
 """T-MY-01 - `scripts/dated_promises.py` reads the clock ahead of the door.
 
-The live file is asserted to YIELD a promise, never to be OK: asserting exit 0 on the live
-`gates.yml` would be a second clock beside `test_the_mypy_advisory_state_has_not_expired`.
+Since D-89 the live `gates.yml` holds no promise and declares `# ADVISORY-NONE:`, so the reading
+of the live file is "no dated promise", stated by the file - and a file that states nothing at all
+is still not_measured.
 """
 from __future__ import annotations
 
@@ -18,8 +19,11 @@ _spec.loader.exec_module(dp)
 TODAY = "2026-10-19"
 
 
-def _wf(tmp_path, stamp: str | None) -> str:
-    body = "      - name: mypy\n        run: |\n"
+def _wf(tmp_path, stamp: str | None, *, none_marker: bool = False) -> str:
+    body = "      - name: mypy\n"
+    if none_marker:
+        body += "        # ADVISORY-NONE: D-89 - no step of this workflow is advisory\n"
+    body += "        run: |\n"
     if stamp:
         body += f"          # ADVISORY-UNTIL: {stamp} - see README\n"
     body += "          mypy src\n"
@@ -59,11 +63,24 @@ def test_no_sentinel_is_not_measured_not_nothing_due(tmp_path, capsys):
     assert rc == 2 and "not_measured" in out
 
 
+def test_no_sentinel_with_the_advisory_none_marker_is_a_stated_absence(tmp_path, capsys):
+    rc = dp.main(["--file", _wf(tmp_path, None, none_marker=True), "--today", TODAY])
+    out = capsys.readouterr().out
+    assert rc == 0 and "no dated promise (declared ADVISORY-NONE)" in out
+
+
+def test_the_marker_does_not_hide_a_promise_that_is_still_there(tmp_path, capsys):
+    rc = dp.main(["--file", _wf(tmp_path, "2026-10-15", none_marker=True), "--today", TODAY])
+    assert rc == 1 and "stage=EXPIRED" in capsys.readouterr().out
+
+
 def test_an_unreadable_file_is_exit_2(tmp_path, capsys):
     assert dp.main(["--file", str(tmp_path / "absent.yml"), "--today", TODAY]) == 2
     assert "not_measured" in capsys.readouterr().out
 
 
-def test_the_live_workflow_yields_at_least_one_promise():
-    found = dp.promises((ROOT / ".github" / "workflows" / "gates.yml").read_text(encoding="utf-8"))
-    assert len(found) >= 1
+def test_the_live_workflow_declares_that_it_holds_no_promise(capsys):
+    live = ROOT / ".github" / "workflows" / "gates.yml"
+    assert dp.promises(live.read_text(encoding="utf-8")) == []
+    assert dp.main(["--file", str(live), "--today", TODAY]) == 0
+    assert "declared ADVISORY-NONE" in capsys.readouterr().out

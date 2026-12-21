@@ -106,7 +106,8 @@ class GitHubEvidence:
         that only a push starts is not a trace that something starts without a human at the
         keyboard. Without such a trace, a weak signal has no right to justify L3 or above.
         """
-        return self.scheduled_runs_in_window.is_measured and self.scheduled_runs_in_window.value > 0
+        runs = self.scheduled_runs_in_window.value  # None exactly when not measured
+        return runs is not None and runs > 0
 
     @property
     def runtime_trace_read(self) -> bool:
