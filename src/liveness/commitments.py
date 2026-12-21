@@ -524,19 +524,25 @@ def findings(run: CohortRun, now: datetime, watch: TargetWatch,
     # "The cohort ran" and "the run reached the artefact that ships" are separate facts, and the
     # copy between them is made by hand. A fresh emitted file beside a stale shipped one is the
     # state in which the obligation above reads clean for the wrong reason.
-    # `read_run` returns READ only with a parsed `generated_at`; the None tests below restate that
-    # for the type checker. A READ run without one cannot come from a file, and if one is built by
-    # hand its obligation above already reports NOT ASSESSED (`evidence_unreadable`).
+    # `read_run` returns READ only with a parsed `generated_at`; a READ copy without one comes only
+    # from a hand-built `CohortRun`. Either copy missing its stamp is NOT COMPARED, named by which
+    # copy lacks it, and never a silent skip or a `datetime > None` TypeError.
     run_at = run.generated_at
     emitted_at = emitted.generated_at if emitted is not None else None
-    if emitted is not None and run.state is ReadState.READ and run_at is not None:
-        if emitted.state is not ReadState.READ or emitted_at is None:
+    if emitted is not None and run.state is ReadState.READ:
+        if emitted.state is not ReadState.READ or emitted_at is None or run_at is None:
             # A comparison that stands down when half its input is missing prints the same nothing
             # as a comparison that ran and found the copies in step. This module gives six names to
             # failures of one file and gave none to failures of the other. Found by Fable.
+            if emitted.state is not ReadState.READ:
+                why = f"{EMITTED.as_posix()} is {emitted.state.value}"
+            elif emitted_at is None:
+                why = f"{EMITTED.as_posix()} is read and carries no `generated_at`"
+            else:
+                why = "the build copy is read and carries no `generated_at`"
             out.append(
-                f"NOT COMPARED: {EMITTED.as_posix()} is {emitted.state.value}, so whether the last "
-                "cohort run reached the copy that ships WAS NOT CHECKED")
+                f"NOT COMPARED: {why}, so whether the last cohort run reached the copy that ships "
+                "WAS NOT CHECKED")
         elif emitted_at > run_at:
             out.append(
                 f"RUN NOT SHIPPED: {EMITTED.as_posix()} was generated at "

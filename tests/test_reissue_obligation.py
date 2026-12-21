@@ -383,11 +383,21 @@ def test_a_read_emitted_copy_without_a_timestamp_is_not_compared():
     assert any(f.startswith("NOT COMPARED") for f in out), out
 
 
-def test_a_read_shipped_copy_without_a_timestamp_is_not_assessed_rather_than_compared():
+def test_a_read_shipped_copy_without_a_timestamp_is_not_assessed_and_not_compared():
     hand_built = C.CohortRun(C.ReadState.READ, generated_at=None, rows=8)
     out = C.findings(hand_built, NOW, _watch(), emitted=_run(ran_days_ago=0))
     assert any("IS UNKNOWN" in f for f in out), out
+    assert any(f.startswith("NOT COMPARED: the build copy is read and carries no `generated_at`")
+               for f in out), out
     assert not any("RUN NOT SHIPPED" in f or "SHIPPED AHEAD" in f for f in out), out
+
+
+def test_an_unread_emitted_copy_is_still_not_compared_when_the_shipped_copy_has_no_timestamp():
+    """origin/main printed NOT COMPARED here; the first D-89 draft gated the whole comparison on
+    the shipped stamp and dropped it silently (ruling-1 R1)."""
+    hand_built = C.CohortRun(C.ReadState.READ, generated_at=None, rows=8)
+    out = C.findings(hand_built, NOW, _watch(), emitted=C.CohortRun(C.ReadState.NOT_JSON))
+    assert any(f.startswith("NOT COMPARED") for f in out), out
 
 
 def test_main_reports_a_reading_lost_between_the_sweep_and_the_clean_line(monkeypatch, capsys):
