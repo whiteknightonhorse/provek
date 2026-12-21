@@ -74,14 +74,17 @@ WORKFLOW_README = ROOT / ".github" / "workflows" / "README.md"
 # copied constant honest.
 #
 # WHY THIS DATE, since a number nobody can derive is the kind that quietly gets moved. It is 56 days
-# from 2026-10-19, the day the first deadline was re-dated, and the bound that chose it is L-19's:
+# from 2026-12-16, the day the ruling set the date, and the bound that chose it is L-19's:
 # GitHub disables a public repository's `schedule:` after sixty days without repository activity,
 # and that schedule is what runs this suite in the world where nobody pushes. A deadline set past
 # the sixty would be unreachable by the clock in exactly the state it exists for - an expiry that
 # expires only if somebody turns up to watch it. The FIRST deadline, 2026-10-15 (56 days from
 # 2026-08-20), fired as designed at the door on 2026-10-16 and stopped the nightly chain; the date
-# moved once, with a count - see D-65. Moving it again needs a decision of its own.
-ADVISORY_UNTIL = date(2026, 12, 14)
+# moved, with a count - see D-65, to 2026-12-14 (56 days from 2026-10-19). The SECOND deadline,
+# 2026-12-14, fired at the door on 2026-12-15 and the door stopped every night's push to
+# 2026-12-21; the date moved a second time, with a count and two repair cards, see D-89. A further
+# move needs a decision of its own and a count below 41.
+ADVISORY_UNTIL = date(2027, 2, 10)
 
 # The measured baseline on the day the promise was armed, kept so the next reader can tell a
 # baseline that is nearly clean from one that is not: `mypy src --ignore-missing-imports` reported
@@ -92,6 +95,9 @@ BASELINE_2026_08_20 = (28, 7)
 
 # The second reading, taken the day the date was moved: 43 errors in 8 files.
 COUNT_2026_10_19 = (43, 8)   # under the pinned mypy==2.4.0, evidence/MEASURED-016
+
+# The third reading, taken on the day the date was moved a second time: 41 errors in 8 files.
+COUNT_2026_12_21 = (41, 8)   # under the pinned mypy==2.4.1, evidence/MEASURED-034
 
 SENTINEL = "ADVISORY-UNTIL:"
 
@@ -787,7 +793,8 @@ def test_the_mypy_advisory_state_has_not_expired():
         f"mypy has been advisory past {ADVISORY_UNTIL.isoformat()}. Either it is clean and the "
         "step becomes blocking (and joins scripts/push.sh in the same commit), or the baseline is "
         f"still dirty - it was {BASELINE_2026_08_20[0]} errors in {BASELINE_2026_08_20[1]} files "
-        f"on 2026-08-20 and {COUNT_2026_10_19[0]} in {COUNT_2026_10_19[1]} on 2026-10-19 - and a "
+        f"on 2026-08-20, {COUNT_2026_10_19[0]} in {COUNT_2026_10_19[1]} on 2026-10-19 and "
+        f"{COUNT_2026_12_21[0]} in {COUNT_2026_12_21[1]} on 2026-12-21 - and a "
         "new date is ratified in DECISIONS.md with the count that justifies it. Moving the date silently is the failure this test exists to prevent.")
 
 
@@ -845,6 +852,7 @@ def test_the_ceiling_is_keyed_by_the_pinned_mypy():
         f"the mypy pin moved to {pin} and no ceiling is measured under it: measure, add the row "
         "and a COUNT_<date> constant here, same commit (D-65 Decision 3)")
     assert mod.CEILING["2.4.0"] <= COUNT_2026_10_19[0]
+    assert mod.CEILING["2.4.1"] <= COUNT_2026_12_21[0]
 
 
 STUB_MAIN = """\

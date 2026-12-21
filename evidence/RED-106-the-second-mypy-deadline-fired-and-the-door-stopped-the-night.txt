@@ -1,0 +1,33 @@
+tree: 604d8401e8fcefb76b30654b305e44a0fa26acdc
+
+$ ~/orchestra/testenv/bin/python -m pytest tests/test_door_matches_ci.py -q -k advisory_state_has_not_expired   (2026-12-21, before any edit; the second deadline 2026-12-14 has passed)
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_the_mypy_advisory_state_has_not_expired _________________
+
+    def test_the_mypy_advisory_state_has_not_expired():
+        """A TIME BOMB, deliberately, and the reason is the file it is written against.
+    
+        `.github/workflows/README.md` carries a section about a dated condition that expired while
+        every document went on repeating it, kept as a record because "a stale condition in a CI
+        document is how a pipeline comes to be described as dead while it is running". The promise
+        about mypy sat four lines above that section with no date and nothing to fire - the same defect
+        with the clock removed. This is the clock. The way past it is to make mypy blocking, or to move
+        the date deliberately and record why; both are decisions, which is the whole point, and drift
+        is not among the options.
+        """
+        today = datetime.now(timezone.utc).date()
+>       assert today <= ADVISORY_UNTIL, (
+            f"mypy has been advisory past {ADVISORY_UNTIL.isoformat()}. Either it is clean and the "
+            "step becomes blocking (and joins scripts/push.sh in the same commit), or the baseline is "
+            f"still dirty - it was {BASELINE_2026_08_20[0]} errors in {BASELINE_2026_08_20[1]} files "
+            f"on 2026-08-20 and {COUNT_2026_10_19[0]} in {COUNT_2026_10_19[1]} on 2026-10-19 - and a "
+            "new date is ratified in DECISIONS.md with the count that justifies it. Moving the date silently is the failure this test exists to prevent.")
+E       AssertionError: mypy has been advisory past 2026-12-14. Either it is clean and the step becomes blocking (and joins scripts/push.sh in the same commit), or the baseline is still dirty - it was 28 errors in 7 files on 2026-08-20 and 43 in 8 on 2026-10-19 - and a new date is ratified in DECISIONS.md with the count that justifies it. Moving the date silently is the failure this test exists to prevent.
+E       assert datetime.date(2026, 12, 21) <= datetime.date(2026, 12, 14)
+
+tests/test_door_matches_ci.py:786: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_door_matches_ci.py::test_the_mypy_advisory_state_has_not_expired
+1 failed, 37 deselected in 0.15s
+rc=1

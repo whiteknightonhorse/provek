@@ -227,7 +227,7 @@ jobs:
         # scripts/check_mypy_ceiling.py and run identically at the door (T-MY-02, D-65). The
         # sentinel below is held by tests/test_door_matches_ci.py.
         run: |
-          # ADVISORY-UNTIL: 2026-12-14 - see .github/workflows/README.md
+          # ADVISORY-UNTIL: 2027-02-10 - see .github/workflows/README.md
           python scripts/check_mypy_ceiling.py
 
   reproduce:

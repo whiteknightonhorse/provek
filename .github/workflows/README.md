@@ -159,7 +159,7 @@ including the original file read by both gates side by side, is
 analysis completed, not that it found nothing — findings live in the Security tab, and a badge that
 implied otherwise would be a claim stronger than its artefact.
 
-### `mypy` is advisory until **2026-12-14**, and the deadline is armed
+### `mypy` is advisory until **2027-02-10**, and the deadline is armed
 
 The reasoning is unchanged: the codebase has no type-checking baseline, and a gate that fails on
 day one gets disabled by whoever meets it. What changed is that the promise is now executable.
@@ -177,19 +177,21 @@ exactly that. Three things hold it now:
   that could not run printed precisely what a clean baseline prints, so the one reading that could
   end the advisory state was indistinguishable from a crash.
 - **The condition is measured with the pinned mypy, never with whatever the host has.** The host's
-  `~/.local` carries mypy 2.3.1 while the pin is `mypy==2.4.0`; since T-MY-02 the door runs
+  `~/.local` carried mypy 2.3.1 against a `mypy==2.4.0` pin (measured 2026-10-19; the pin is
+  `mypy==2.4.1` now); since T-MY-02 the door runs
   `scripts/check_mypy_ceiling.py` with `~/orchestra/lintenv`, a venv built from the hashed
   `requirements/ci-lint.txt`, exactly as `evidence/MEASURED-016-*` measured it (D-65). A count from
   any other mypy would be a second clock for the same promise (L-2).
 - **The advisory state expires on its own.** `tests/test_door_matches_ci.py` goes red once the date
   passes, and it runs both at the door and on this workflow's daily `schedule:` — so it fires in
   the world where nobody pushes, which is the world where a forgotten promise survives (L-19). The
-  date is 56 days from 2026-10-19 (the first, 2026-10-15, was 56 days from 2026-08-20), chosen to
+  date is 56 days from 2026-12-16, the day the ruling set it (the second, 2026-12-14, was 56 days
+  from 2026-10-19; the first, 2026-10-15, 56 days from 2026-08-20), chosen to
   land inside the sixty after which GitHub disables a public repository's schedule: a deadline past
   that is unreachable by the clock in the exact state it exists for.
 
-**The ceiling.** While the advisory lasts, the backlog may not grow: 43 errors under mypy 2.4.0
-(`CEILING` in `scripts/check_mypy_ceiling.py`, D-65 Decision 3). The ceiling is keyed by the pinned
+**The ceiling.** While the advisory lasts, the backlog may not grow: 41 errors under mypy 2.4.1
+(`CEILING` in `scripts/check_mypy_ceiling.py`, D-65 Decision 3; it was 43 under 2.4.0). The ceiling is keyed by the pinned
 version, so a Dependabot bump of mypy is red in the `lint` job until a count is measured under the
 new pin and added in the same commit — automerge waits, by design. CI runs the script with the
 interpreter that installed `requirements/ci-lint.txt`; the door runs it with `~/orchestra/lintenv`
@@ -205,6 +207,11 @@ baseline that is nearly clean from one that is not.
 **The second reading, measured 2026-10-19 under the pinned `mypy==2.4.0`:** **43 errors across 8
 files** (`evidence/MEASURED-016-*`; the host's 2.3.1 gives the same 43). The backlog did not shrink
 under the advisory — it grew from 28 — and D-65 therefore pairs the new date with a ceiling.
+
+**The third reading, measured 2026-12-21 under the pinned `mypy==2.4.1`:** **41 errors across 8
+files** (`evidence/MEASURED-034-*`). The two fewer came with the pin (`evidence/MEASURED-023-*`),
+not from a repair; nothing was repaired under the second date, and D-89 therefore pairs the third
+date with two repair cards.
 
 The date can be moved. Doing so requires ratifying it in `DECISIONS.md` with the count that
 justifies it, which is a decision; drift is what the deadline removes, not deliberate extension.
@@ -228,7 +235,11 @@ here should know this one was wrong.
 The first mypy deadline, **2026-10-15**, fired exactly as designed: `tests/test_door_matches_ci.py`
 went red at the door on 2026-10-16 (1 failed, 1273 passed). What it cost: the nightly data commit
 stayed unpushed, `scripts/sync_main.sh` refused every night after it ("local ahead by 1"), and the
-published registry stayed at 2026-10-15 for four nights. The date moved **once**, to 2026-12-14,
-ratified in D-65 with a count (43 errors in 8 files, up from 28 in 7). It is written down here so the
-next reader knows a dated promise in this file has already fired once, and that the way past it is a
+published registry stayed at 2026-10-15 for four nights. The date moved to 2026-12-14,
+ratified in D-65 with a count (43 errors in 8 files, up from 28 in 7). The second deadline fired the
+same way on 2026-12-15 (1 failed, 1692 passed, 3 skipped), and the door stopped every night's push
+from 2026-12-15 to 2026-12-21: each nightly data commit was removed and the published registry
+stayed at 2026-12-14 while the door was red. The date moved a second time, to 2027-02-10, ratified
+in D-89 with a count (41 errors in 8 files) and two repair cards. It is written down here so the
+next reader knows a dated promise in this file has already fired twice, and that the way past it is a
 decision with a count, never a quiet edit.

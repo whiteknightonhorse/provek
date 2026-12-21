@@ -4076,6 +4076,8 @@ mypy against the pin before it believes a count, and the ceiling (`CEILING = {"2
 that pin. The operator's 5.3 answer ("mypy in ~/.local") was given under the belief that host == pin and
 is superseded; the 2.3.1 in `~/.local` stays where it is and is not an instrument.
 
+As of 2026-12-21 Decision 1's "the date moves once" is superseded by D-89: the date moved a second time, to 2027-02-10. Decisions 2 and 3 stand.
+
 ## D-66. A second Intelligent Contract is admitted beside the witness, under ADR-0012, without merging the toolchains
 
 **Source.** Fable ruling APIBASE-GENLAYER-1018 q-1 (2026-10-19); operator order 2026-10-18 and the
@@ -4570,3 +4572,19 @@ Date: 2026-11-24. Source: PROVEK-1117 ruling-4 (T-DEP-07) and ruling-5 (T-DEP-08
 **Supersedes.** In D-86, the sentence "Nothing installs automatically after a fast-forward, so the door is red after an auto-merged npm bump until `npm ci --ignore-scripts` is run on the host."; D-86 carries the marker. The other sentence of that paragraph, about the relay's write path, is not touched by this entry.
 
 Evidence: `evidence/RED-103-dependabot-window-was-not-named.txt`, `evidence/MEASURED-033-dependabot-merges-fell-on-tuesday-after-the-night.txt`.
+
+## D-89. The mypy advisory is re-dated a second time, to 2027-02-10, with a count and a carded repair; D-65's "moves once" is superseded
+
+Date: 2026-12-21. Source: Fable rulings PROVEK-MYPY-1216 ruling-1 (2026-12-16) and ruling-2.
+
+**What fired.** The second deadline, 2026-12-14 (D-65), fired as designed. `tests/test_door_matches_ci.py::test_the_mypy_advisory_state_has_not_expired` went red on 2026-12-15 and the door (`scripts/push.sh`, step 7/9: `1 failed, 1692 passed, 3 skipped`) stopped the push of that night and of every night after it, to 2026-12-21. Each night's data commit was removed and the published registry stayed at 2026-12-14. `scripts/dated_promises.py` had warned on 2026-12-08 and on 2026-12-13; no decision was filed before the date. The ruling of 2026-12-16 wrote the card for this entry; the card ran on 2026-12-21. The red run is `evidence/RED-106-the-second-mypy-deadline-fired-and-the-door-stopped-the-night.txt`.
+
+**The count.** Under the pinned `mypy==2.4.1`: 41 errors in 8 files (`evidence/MEASURED-034-mypy-2-4-1-count-at-the-second-deadline.txt`, 2026-12-21), 26 of them in `src/liveness/commitments.py`. It was 43 in 8 files under 2.4.0 on 2026-10-19. The two fewer came with the pin (`evidence/MEASURED-023-mypy-2-4-1-count.txt`), not from a repair: nothing was repaired under the second date.
+
+**Decision 1. The date moves to 2027-02-10.** It is 56 days from 2026-12-16, the day the ruling set it, and the days the card then waited do not extend it. Counted from 2026-12-21 it is inside the sixty days of L-19, the bound D-65 names. The ceiling stays `CEILING["2.4.1"] = 41`.
+
+**Decision 2. The step is not made blocking today.** Blocking needs a count of 0. The 41 are `None` reaching a comparison or an attribute in `src/`; each repair is a `not_measured` branch (invariant 1), not an ignore comment. Doing that as the way out of a stopped night is what D-65 Decision 2 refused, and the reason holds.
+
+**Decision 3. The repair is carded, because a date alone did not produce it.** Two cards are owed before 2027-02-10: the errors outside `src/liveness/commitments.py`, then the errors inside it. Each lowers `CEILING["2.4.1"]` in its own commit; the second makes the step blocking, which the script already demands on a clean run. A further date is not accepted with a count of 41 or more.
+
+**Supersedes.** D-65 Decision 1's "the date moves once"; D-65 carries an "as of 2026-12-21" line. D-65 Decisions 2 and 3 stand.

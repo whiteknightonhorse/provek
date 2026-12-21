@@ -103,7 +103,7 @@ echo "7/9 tests";    "$TESTENV/bin/python" -m pytest tests -q --cov=src --cov-fa
 
 # MYPY IS HERE SINCE T-MY-02, in step 5 above, through the same program CI runs
 # (scripts/check_mypy_ceiling.py): it goes red when the advisory backlog grows past the D-65
-# ceiling or when mypy does not run. The advisory state still expires on 2026-12-14 (D-65).
+# ceiling or when mypy does not run. The advisory state still expires on 2027-02-10 (D-89).
 #
 # THE INSTRUMENT IS ~/orchestra/lintenv, NOT ~/.local. The host's user-site carried mypy 2.3.1
 # against a `mypy==2.4.0` pin (measured 2026-10-19); a shared user-site is not an instrument. The
