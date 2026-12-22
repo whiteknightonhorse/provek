@@ -111,6 +111,18 @@ EXPECTED_12NOV = (
     "party: the operator\u2019s own subject."
 )
 
+# The resolution beside the seventh entry (T-MS-09). Facts: the passport diff 3e32317..f02ec68
+# (projection 40 -> 60, L2 -> L3, unlinked commit share 0.016 -> 0.0, unlinked key count 1 -> 0)
+# and the commit time of c57c779, which by then was outside the 30-day window.
+EXPECTED_12NOV_RESOLVED = (
+    "Resolved, 2026-12-12. The re-measure of that day read the level L3 and the projection 60 "
+    "again. Commit c57c779 was by then older than the 30-day window, and the window held no "
+    "commit that the platform did not attribute to an account (unlinked commit share 0.0; no "
+    "unlinked key). The commit itself is unchanged and stays in the history. The door a commit "
+    "passes on its way to the repository now refuses one whose author is not the identity this "
+    "repository is configured with. We leave the paragraph above as we wrote it."
+)
+
 emitted = pytest.mark.skipif(not CORRECTIONS_PAGE.exists(), reason="site not built in this checkout")
 
 
@@ -182,6 +194,20 @@ def test_registry_carries_exactly_one_correction_line():
     links = re.findall(r'<a\b[^>]*href="([^"]+)"[^>]*>\s*All corrections',
                        REGISTRY_PAGE.read_text(encoding="utf-8"))
     assert links == ["/registry/corrections/"]
+
+
+@emitted
+def test_the_seventh_correction_carries_its_resolution_beside_it():
+    """D-28: the resolution stands after the entry it resolves, never inside it, on the page and in
+    its markdown sibling, and only there."""
+    page = _main_text(CORRECTIONS_PAGE)
+    md = re.sub(r"\s+", " ", CORRECTIONS_MD.read_text(encoding="utf-8").replace("**", "")).strip()
+    for text in (page, md):
+        assert EXPECTED_12NOV_RESOLVED in text
+        start = text.index(EXPECTED_12NOV_RESOLVED)
+        assert text.index(EXPECTED_12NOV) + len(EXPECTED_12NOV) <= start
+        assert start < text.index("Nothing here disappears when we supersede")
+    assert EXPECTED_12NOV_RESOLVED not in _main_text(REGISTRY_PAGE)
 
 
 def test_the_route_is_wired_and_prerendered():

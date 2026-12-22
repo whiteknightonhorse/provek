@@ -150,6 +150,18 @@ export default function Corrections() {
               commit is inside the window; we do not rewrite published history to move it.
               Interested party: the operator&rsquo;s own subject.
             </Strip>
+            {/* THE RESOLUTION - beside the erratum, never inside it (D-28). */}
+            <div className="mt-2 pl-4 border-l-2 border-[var(--color-line-2)]">
+              <p className="text-xs text-[var(--color-ink-3)]">
+                <strong className="text-[var(--color-ink-2)]">Resolved, 2026-12-12.</strong>{" "}
+                The re-measure of that day read the level L3 and the projection 60 again. Commit
+                c57c779 was by then older than the 30-day window, and the window held no commit that
+                the platform did not attribute to an account (unlinked commit share 0.0; no unlinked
+                key). The commit itself is unchanged and stays in the history. The door a commit
+                passes on its way to the repository now refuses one whose author is not the identity
+                this repository is configured with. We leave the paragraph above as we wrote it.
+              </p>
+            </div>
           </div>
         </div>
 

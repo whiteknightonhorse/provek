@@ -1,0 +1,23 @@
+RED-107 - The seventh correction had no resolution beside it although the registry had read 60 again since 2026-12-12 (T-MS-09)
+tree: 88a87f209d86aca49a064805cbdd5b4a0f14a458 (dirty)
+command: ~/orchestra/testenv/bin/python -m pytest -q tests/test_registry_corrections.py, run BEFORE web/src/pages/Corrections.tsx was edited
+2026-12-22T05:45:39Z
+....F...                                                                 [100%]
+=================================== FAILURES ===================================
+_________ test_the_seventh_correction_carries_its_resolution_beside_it _________
+
+    @emitted
+    def test_the_seventh_correction_carries_its_resolution_beside_it():
+        """D-28: the resolution stands after the entry it resolves, never inside it, on the page and in
+        its markdown sibling, and only there."""
+        page = _main_text(CORRECTIONS_PAGE)
+        md = re.sub(r"\s+", " ", CORRECTIONS_MD.read_text(encoding="utf-8").replace("**", "")).strip()
+        for text in (page, md):
+>           assert EXPECTED_12NOV_RESOLVED in text
+E           AssertionError: assert 'Resolved, 2026-12-12. The re-measure of that day read the level L3 and the projection 60 again. Commit c57c779 was by... one whose author is not the identity this repository is configured with. We leave the paragraph above as we wrote it.' in 'Registry › Corrections All corrections Every erratum this project has published, in full and unabridged. Seven exist ... correction. A registry whose past statements can quietly vanish is not one whose present statements anyone can trust.'
+
+tests/test_registry_corrections.py:206: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_registry_corrections.py::test_the_seventh_correction_carries_its_resolution_beside_it
+1 failed, 7 passed in 0.10s
+rc=1
