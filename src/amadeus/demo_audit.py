@@ -243,6 +243,16 @@ def judge(artefact: dict) -> Judgement:
                           "the auditor this classifier is paired with",),
                          Measurement(absent=NotMeasured.CHECK_DID_NOT_RUN))
 
+    sdk = artefact["sdk"] if isinstance(artefact["sdk"], dict) else {}
+    pinned, reported = sdk.get("pinned_version"), sdk.get("reported_version")
+    if not (isinstance(pinned, str) and pinned and isinstance(reported, str) and reported
+            and pinned == reported):
+        return Judgement(DemoVerdict.DEFECT, (),
+                         classify_control(artefact["foreign_payload_control"])[0],
+                         (f"the install did not follow the pin: package.json pins {pinned!r} and "
+                          f"the installed SDK reports {reported!r}",),
+                         Measurement(absent=NotMeasured.CHECK_DID_NOT_RUN))
+
     raw = artefact["readings"]
     readings = tuple(classify_reading(r) for r in raw) if isinstance(raw, list) else ()
     if not readings:

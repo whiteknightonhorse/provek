@@ -102,6 +102,8 @@ claims to show, and each state has its own exit code so a script cannot confuse 
 | `defect` | 3 | our artefact is malformed: our bug, not a finding about anyone else |
 | — | 2 | the demo never started (node or the SDK missing, or an artefact already on disk) |
 
+A run whose installed SDK reports another version than `package.json` pins is `defect`: the install did not follow the lock.
+
 "Their RPC was down" and "we shipped a broken demo" do not share a code. A run whose instrument
 control could not be set up is `not_demonstrated`, never `demonstrated` — the finding above is the
 control's, and a run that failed to establish it must not exit 0 still carrying the claim.
@@ -114,9 +116,9 @@ SDKs dominate a search for the name.
 
 ## Provenance
 
-`@amadeus-protocol/sdk@1.2.0`, MIT, pinned in `package.json` and locked in `package-lock.json`.
-Tarball integrity as published:
-`sha512-4SWs2PsZGXRiX7PlaNpIw1cowRi0h6JwlCvkg1EoFSWlgw6FgwqiR7Xz4vu5HNo3uyyVRDGqupWGegTYdwlGvw==`
-— verified against the downloaded tarball before any of this was written.
+`@amadeus-protocol/sdk@1.10.0`, MIT, pinned in `package.json` and locked in `package-lock.json`.
+Tarball integrity as locked:
+`sha512-9vi1NKKp/9VAvNJghxby5LlnYmKGzbQr8Yzb3/gMUVjlbUi3ugIshwFEw5ta2tQEX4JFmCdd1djgQP0+6ahfMQ==`
+— `npm ci` refuses a tarball that does not match it. The agent reads the pinned version from `package.json` and writes it into the artefact beside the version the installed SDK reports. The shipped `evidence/AMADEUS-DEMO-001.*` is the record of an earlier run under 1.2.0 and is not regenerated when the pin moves.
 
 [sdk]: https://www.npmjs.com/package/@amadeus-protocol/sdk

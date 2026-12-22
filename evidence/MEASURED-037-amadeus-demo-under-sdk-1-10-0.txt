@@ -1,0 +1,52 @@
+# MEASURED-037 - the Amadeus demo run under @amadeus-protocol/sdk 1.10.0 (T-DEP-19, PROVEK-80 ruling-3)
+tree: 2d79819b0cedb1e440d61e569d2ff95c557bf7ab (dirty)
+# (dirty: the T-DEP-19 edits, not yet committed; the run used a copy of the tracked files under /tmp/DEP19-amadeus/tree)
+# commands:
+$ git ls-files -z | tar --null -T - -cf - | tar -xf - -C /tmp/DEP19-amadeus/tree
+$ (cd /tmp/DEP19-amadeus/tree/demo/amadeus && npm ci --ignore-scripts --cache /tmp/DEP19-amadeus/npm-cache)   # exit 0, 'added 11 packages', 0 vulnerabilities, no WARN line
+$ (cd /tmp/DEP19-amadeus/tree && python3 scripts/amadeus_demo.py --out evidence/DEP19-RUN)   # exit 0
+
+sdk.pinned_version = 1.10.0; sdk.reported_version = 1.10.0
+readings transport: chain.getTip answered; chain.getStats answered; chain.getKpi answered
+foreign_payload_control.sdk_threw = False; payload.built = True; payload.byte_length = 707
+onchain_write.state = check_did_not_run (attempted False); verdict = demonstrated
+
+--- runner output ---
+T-2.16 - PROVEK AUDITOR AGENT ON THE AMADEUS PROTOCOL SDK
+taken at        : 2026-12-22T13:01:10.760100+00:00
+verdict         : DEMONSTRATED
+sdk             : @amadeus-protocol/sdk@1.10.0 (reports 1.10.0)
+network         : mainnet via https://mainnet-rpc.ama.one/api
+
+READINGS  (a 200 is not a measurement; the shape is checked, and a body that is not this
+           chain's shape is UNREADABLE rather than a zero)
+  chain.getTip     measured            95755844
+                   entry.header.height = 95755844
+  chain.getStats   measured            95755843
+                   stats.height = 95755843
+  chain.getKpi     measured            500
+                   kpi.block_time = 500
+
+SDK FINDING     : accepts_unvalidated_response
+
+SELF-AUDIT      (ABI-31-4 - the subject of this demo is Provek itself)
+  subject       : git:whiteknightonhorse/provek
+  projection    : 60  (passed through from the passport, NOT recomputed by the agent)
+  passport      : public/passports/git_whiteknightonhorse_provek.json
+  sha256        : ee42be38510830e70c3730e36c169d2c7d015b5d3b2f935991e979fb94c8d7e5
+
+VALIDATION PAYLOAD  (serialised with the SDK's own codec, so the record is TRANSPORTABLE
+                     on Amadeus rails - nothing was sent; see the on-chain write below)
+  built         : True
+  bytes         : 707
+  sha256        : 1f19e97c7186239d42fc6c818b230828a93e226444bb6769d275ff5d1d7e50c8
+  base58        : E8Q3KAPFj3fxfz2vp4CjBjwp5entjbj5EFH8bNFgZMj2S4YB6gAcekkMFE5Wcqhm...
+
+ON-CHAIN WRITE  : check_did_not_run (not attempted)
+  blocker       : no signing key is present: by operator decision this agent is never given one, so it cannot sign - only a public address would ever reach a file
+  blocker       : a write costs AMA and the project holds none: the MVP runs on a budget of approximately zero, and paid dependencies are outside it
+
+FINDINGS
+  - in the instrument control (a local socket serving a reconstructed CKAN envelope) the SDK accepted a 200 whose body was not chain state and returned it as the chain tip; the height a caller would read is `undefined` in JavaScript, recorded here as None
+
+written to evidence/DEP19-RUN.json and evidence/DEP19-RUN.txt

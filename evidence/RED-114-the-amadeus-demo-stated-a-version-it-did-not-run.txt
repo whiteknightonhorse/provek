@@ -1,0 +1,46 @@
+# RED-114 - the Amadeus demo stated a version it did not run (T-DEP-19, PROVEK-80 ruling-3)
+tree: 2d79819b0cedb1e440d61e569d2ff95c557bf7ab (dirty)
+# (dirty: tests/test_amadeus_demo.py only; no other file is edited yet)
+$ ~/orchestra/testenv/bin/python -m pytest tests/test_amadeus_demo.py -q
+....................................FFF                                  [100%]
+=================================== FAILURES ===================================
+_______ test_a_run_whose_installed_sdk_is_not_the_pinned_one_is_a_defect _______
+
+    def test_a_run_whose_installed_sdk_is_not_the_pinned_one_is_a_defect():
+        """Four runs reporting 1.8.0 or 1.10.0 beside a pin of 1.2.0 were judged `demonstrated`."""
+        j = judge(artefact(sdk=sdk_versions("1.10.0", "1.8.0")))
+>       assert j.verdict is DemoVerdict.DEFECT
+E       AssertionError: assert <DemoVerdict.DEMONSTRATED: 'demonstrated'> is <DemoVerdict.DEFECT: 'defect'>
+E        +  where <DemoVerdict.DEMONSTRATED: 'demonstrated'> = Judgement(verdict=<DemoVerdict.DEMONSTRATED: 'demonstrated'>, readings=(Reading(endpoint='chain.getTip', state=<Readin...ld read is `undefined` in JavaScript, recorded here as None',), anchor_height=Measurement(value=80355720, absent=None)).verdict
+E        +  and   <DemoVerdict.DEFECT: 'defect'> = DemoVerdict.DEFECT
+
+tests/test_amadeus_demo.py:375: AssertionError
+______________ test_the_auditor_states_no_sdk_version_of_its_own _______________
+
+    def test_the_auditor_states_no_sdk_version_of_its_own():
+        text = (DEMO_DIR / "auditor.mjs").read_text(encoding="utf-8")
+>       assert auditor_version_problems(text) == []
+E       AssertionError: assert ['`pinned_ver...he pin moves'] == []
+E         
+E         Left contains one more item: '`pinned_version` is a quoted literal: it goes stale when the pin moves'
+E         Use -v to get more diff
+
+tests/test_amadeus_demo.py:404: AssertionError
+________ test_the_readme_names_the_pinned_sdk_and_the_locked_integrity _________
+
+    def test_the_readme_names_the_pinned_sdk_and_the_locked_integrity():
+        readme = (DEMO_DIR / "README.md").read_text(encoding="utf-8")
+        package = json.loads((DEMO_DIR / "package.json").read_text(encoding="utf-8"))
+        lock = json.loads((DEMO_DIR / "package-lock.json").read_text(encoding="utf-8"))
+>       assert readme_pin_problems(readme, package, lock) == []
+E       assert ['README 1.2....lock entry's"] == []
+E         
+E         Left contains 2 more items, first extra item: 'README 1.2.0, package.json 1.8.0, lock 1.8.0'
+E         Use -v to get more diff
+
+tests/test_amadeus_demo.py:432: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_amadeus_demo.py::test_a_run_whose_installed_sdk_is_not_the_pinned_one_is_a_defect
+FAILED tests/test_amadeus_demo.py::test_the_auditor_states_no_sdk_version_of_its_own
+FAILED tests/test_amadeus_demo.py::test_the_readme_names_the_pinned_sdk_and_the_locked_integrity
+3 failed, 36 passed in 0.44s

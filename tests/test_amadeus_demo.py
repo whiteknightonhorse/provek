@@ -9,7 +9,9 @@ must never become a number.
 from __future__ import annotations
 
 import copy
+import json
 import pathlib
+import re
 import sys
 
 import pytest
@@ -353,3 +355,88 @@ def test_the_judgement_does_not_mutate_what_it_was_given():
     before = copy.deepcopy(a)
     judge(a)
     assert a == before
+
+
+# --------------------------------------------------------------------------------------------
+# The pin: what the demo says it runs is what it runs.
+# --------------------------------------------------------------------------------------------
+
+DEMO_DIR = pathlib.Path(__file__).resolve().parents[1] / "demo" / "amadeus"
+SDK_NAME = "@amadeus-protocol/sdk"
+
+
+def sdk_versions(pinned, reported):
+    return {"package": SDK_NAME, "pinned_version": pinned, "reported_version": reported}
+
+
+def test_a_run_whose_installed_sdk_is_not_the_pinned_one_is_a_defect():
+    """Four runs reporting 1.8.0 or 1.10.0 beside a pin of 1.2.0 were judged `demonstrated`."""
+    j = judge(artefact(sdk=sdk_versions("1.10.0", "1.8.0")))
+    assert j.verdict is DemoVerdict.DEFECT
+    assert j.exit_code == DEFECT_EXIT == 3
+    assert any("1.10.0" in f and "1.8.0" in f for f in j.findings)
+
+    assert judge(artefact(sdk=sdk_versions("1.10.0", "1.10.0"))).verdict is DemoVerdict.DEMONSTRATED
+
+    # An absent version is not a match, even when both sides are absent in the same way.
+    broken = [{"package": SDK_NAME}, {"package": SDK_NAME, "pinned_version": "1.10.0"},
+              {"package": SDK_NAME, "reported_version": "1.10.0"},
+              sdk_versions(None, None), sdk_versions("", ""), sdk_versions(None, "1.10.0"),
+              sdk_versions("1.10.0", None), sdk_versions("", "1.10.0"),
+              sdk_versions("1.10.0", "")]
+    for sdk in broken:
+        j = judge(artefact(sdk=sdk))
+        assert j.verdict is DemoVerdict.DEFECT, sdk
+        assert j.exit_code == DEFECT_EXIT, sdk
+
+
+def auditor_version_problems(text):
+    problems = []
+    if "pinned_version" not in text:
+        problems.append("`pinned_version` does not occur: the artefact states no pin")
+    if re.search(r"""pinned_version["'`]?\s*[:=]\s*["'`]""", text):
+        problems.append("`pinned_version` is a quoted literal: it goes stale when the pin moves")
+    return problems
+
+
+def test_the_auditor_states_no_sdk_version_of_its_own():
+    text = (DEMO_DIR / "auditor.mjs").read_text(encoding="utf-8")
+    assert auditor_version_problems(text) == []
+    assert auditor_version_problems(text + "\n      pinned_version: '1.2.0',\n")
+    assert auditor_version_problems(text.replace("pinned_version", "version_of_the_pin"))
+
+
+def readme_pin_problems(readme, package, lock):
+    problems = []
+    pin = package.get("dependencies", {}).get(SDK_NAME)
+    entry = lock.get("packages", {}).get(f"node_modules/{SDK_NAME}", {})
+    if not isinstance(pin, str) or not re.fullmatch(r"\d+\.\d+\.\d+", pin):
+        problems.append(f"package.json does not pin an exact version: {pin!r}")
+    stated = re.findall(re.escape(SDK_NAME) + r"@(\d+\.\d+\.\d+)", readme)
+    if len(stated) != 1:
+        problems.append(f"the README states {len(stated)} versions, not one: {stated}")
+    elif not (stated[0] == pin == entry.get("version")):
+        problems.append(f"README {stated[0]}, package.json {pin}, lock {entry.get('version')}")
+    hashes = re.findall(r"sha512-[A-Za-z0-9+/]+={0,2}", readme)
+    if len(hashes) != 1:
+        problems.append(f"the README carries {len(hashes)} sha512 strings, not one")
+    elif hashes[0] != entry.get("integrity"):
+        problems.append("the README's integrity is not the lock entry's")
+    return problems
+
+
+def test_the_readme_names_the_pinned_sdk_and_the_locked_integrity():
+    readme = (DEMO_DIR / "README.md").read_text(encoding="utf-8")
+    package = json.loads((DEMO_DIR / "package.json").read_text(encoding="utf-8"))
+    lock = json.loads((DEMO_DIR / "package-lock.json").read_text(encoding="utf-8"))
+    assert readme_pin_problems(readme, package, lock) == []
+
+    pin = package["dependencies"][SDK_NAME]
+    other_version = readme.replace(f"{SDK_NAME}@{pin}", f"{SDK_NAME}@0.0.1")
+    assert other_version != readme
+    assert readme_pin_problems(other_version, package, lock)
+
+    integrity = lock["packages"][f"node_modules/{SDK_NAME}"]["integrity"]
+    other_hash = readme.replace(integrity, "sha512-" + "A" * 86 + "==")
+    assert other_hash != readme
+    assert readme_pin_problems(other_hash, package, lock)

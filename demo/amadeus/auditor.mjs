@@ -56,6 +56,17 @@ const ROOT = path.resolve(HERE, '..', '..')
 const SELF_PASSPORT = path.join(ROOT, 'public', 'passports', 'git_whiteknightonhorse_provek.json')
 const TIMEOUT_MS = 20000
 
+/** The SDK version the package.json beside this file pins, or null when it cannot be read. Read,
+ * never typed here: a literal went stale when the pin moved. `demo_audit.py` judges the null. */
+function readPinnedSdkVersion() {
+  try {
+    const manifest = JSON.parse(readFileSync(path.join(HERE, 'package.json'), 'utf-8'))
+    return manifest.dependencies['@amadeus-protocol/sdk'] ?? null
+  } catch {
+    return null
+  }
+}
+
 /** The readings taken, in order. `require` is the path Python re-checks the body against. */
 const READINGS = [
   { endpoint: 'chain.getTip', call: (sdk) => sdk.chain.getTip() },
@@ -352,7 +363,7 @@ async function main() {
     // there is one clock in the record rather than two that can disagree.
     sdk: {
       package: '@amadeus-protocol/sdk',
-      pinned_version: '1.2.0',
+      pinned_version: readPinnedSdkVersion(),
       reported_version: SDK_VERSION,
     },
     network: { name: 'mainnet', rpc_url: rpcUrl },
