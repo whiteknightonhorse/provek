@@ -28,7 +28,7 @@
  */
 import { effectiveStatus } from "../../_lib/status.js";
 import { LIGHT, DARK } from "../../_lib/palette.js";
-import { OP_LABEL, OP_DESC, REASON_TEXT } from "../../_lib/copy.js";
+import { OP_LABEL, OP_DESC, REASON_TEXT, MEASURED_NOTE } from "../../_lib/copy.js";
 
 // MIRROR of web/src/slug.js (T-IN-06): byte-identical, held by tests/test_slug_rule_is_one_place.py.
 const SLUG = /^(?!.*\.\.)[A-Za-z0-9_][A-Za-z0-9_.-]*$/;
@@ -141,13 +141,20 @@ function page(p, slug) {
     party. This is a rehearsal of the protocol, not an independent verification.
   </div>` : "";
 
+  // The count beside the projection: the same "absent" predicate as `opRow`. A passport that lists
+  // no operations gets no line, never a guessed count.
+  const total = (p.verified?.operations ?? []).length;
+  const measured = (p.verified?.operations ?? []).filter((op) => !!op.measured).length;
+  const measuredLine = total === 0 ? "" : `
+      <p class="caveat"><strong>${measured} of ${total} operations measured.</strong> ${esc(measured === total ? MEASURED_NOTE.none_absent : MEASURED_NOTE.some_absent)}</p>`;
+
   const projectionBlock = `
   <section>
     <h2>Autonomy projection</h2>
     <div class="projection">
       ${projection === null
         ? `<span class="slot" aria-hidden="true"></span><span class="visually-hidden">not measured</span>`
-        : `<span class="value">${projection}</span> / 100`}
+        : `<span class="value">${projection}</span> / 100`}${measuredLine}
       <p class="caveat">Measures autonomy. Not reliability, decision quality, profitability, or the
         presence of an accountable party. Full composition on the <a class="full-link" href="/p/${esc(slug)}/">full passport</a>.</p>
     </div>

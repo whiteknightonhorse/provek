@@ -1,0 +1,52 @@
+tree: d65166595add6e49659c14c124b20eec27038c89 (dirty)
+# T-MS-11 red run, 2026-12-22T08:25:35Z: the new tests against the unchanged brief.js and copy.js (the control test no_operations passes, as intended).
+$ python -m pytest tests/test_brief_page_carries_the_vector.py tests/test_brief_copy_matches_passport_page.py -q
+.......FFF.........F.                                                    [100%]
+=================================== FAILURES ===================================
+___________ test_the_projection_names_how_many_operations_it_covers ____________
+
+    def test_the_projection_names_how_many_operations_it_covers():
+        """A reader who stops at the number must have the count before the caveat under it."""
+        block = _projection_block("verified_three_ops")
+>       assert "1 of 3 operations measured." in block
+E       assert '1 of 3 operations measured.' in '\n      <span class="value">60</span> / 100\n      <p class="caveat">Measures autonomy. Not reliability, decision qua...omposition on the <a class="full-link" href="/p/git_whiteknightonhorse_provek/">full passport</a>.</p>\n    </div>\n  '
+
+tests/test_brief_page_carries_the_vector.py:108: AssertionError
+________________ test_an_absent_projection_names_the_count_too _________________
+
+    def test_an_absent_projection_names_the_count_too():
+        block = _projection_block("independent_no_projection")
+>       assert "0 of 3 operations measured." in block
+E       assert '0 of 3 operations measured.' in '\n      <span class="slot" aria-hidden="true"></span><span class="visually-hidden">not measured</span>\n      <p clas...ccountable party. Full composition on the <a class="full-link" href="/p/git_x/">full passport</a>.</p>\n    </div>\n  '
+
+tests/test_brief_page_carries_the_vector.py:115: AssertionError
+_____ test_a_fully_measured_subject_says_every_operation_carries_evidence ______
+
+    def test_a_fully_measured_subject_says_every_operation_carries_evidence():
+        block = _projection_block("all_measured")
+>       assert "3 of 3 operations measured." in block
+E       assert '3 of 3 operations measured.' in '\n      <span class="value">60</span> / 100\n      <p class="caveat">Measures autonomy. Not reliability, decision qua...omposition on the <a class="full-link" href="/p/git_whiteknightonhorse_provek/">full passport</a>.</p>\n    </div>\n  '
+
+tests/test_brief_page_carries_the_vector.py:121: AssertionError
+__________________ test_the_measured_note_is_a_verbatim_copy ___________________
+
+    def test_the_measured_note_is_a_verbatim_copy():
+>       notes = _js_string_map(COPY_JS.read_text(encoding="utf-8"), "MEASURED_NOTE")
+
+tests/test_brief_copy_matches_passport_page.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+js = '/**\n * Copy shared with `web/src/pages/Passport.tsx` and `web/src/components/Measured.tsx`, for the\n * two Function...othing qualified",\n  check_did_not_run: "the check did not run",\n  unreadable: "the source could not be read",\n};\n'
+export_name = 'MEASURED_NOTE'
+
+    def _js_string_map(js: str, export_name: str) -> dict[str, str]:
+>       i = js.index(f"export const {export_name} =")
+E       ValueError: substring not found
+
+tests/test_brief_copy_matches_passport_page.py:22: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_brief_page_carries_the_vector.py::test_the_projection_names_how_many_operations_it_covers
+FAILED tests/test_brief_page_carries_the_vector.py::test_an_absent_projection_names_the_count_too
+FAILED tests/test_brief_page_carries_the_vector.py::test_a_fully_measured_subject_says_every_operation_carries_evidence
+FAILED tests/test_brief_copy_matches_passport_page.py::test_the_measured_note_is_a_verbatim_copy
+4 failed, 17 passed in 1.36s

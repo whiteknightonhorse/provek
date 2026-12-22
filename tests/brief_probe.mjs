@@ -56,10 +56,29 @@ const INDEPENDENT_NO_PROJECTION = {
   },
 };
 
+const ALL_MEASURED = {
+  ...THREE_OPS_PASSPORT,
+  passport: {
+    ...THREE_OPS_PASSPORT.passport,
+    verified: {
+      projection: 60,
+      operations: THREE_OPS_PASSPORT.passport.verified.operations.map((o) => (
+        { ...o, level: "L3", measured: true, confidence: "inferred" })),
+    },
+  },
+};
+
+const NO_OPERATIONS = {
+  ...INDEPENDENT_NO_PROJECTION,
+  passport: { ...INDEPENDENT_NO_PROJECTION.passport, verified: { projection: null, operations: [] } },
+};
+
 const CASES = {
   verified_three_ops: { id: "git_whiteknightonhorse_provek", fixture: THREE_OPS_PASSPORT },
   lapsed_shows_stale: { id: "git_whiteknightonhorse_provek", fixture: LAPSED },
   independent_no_projection: { id: "git_x", fixture: INDEPENDENT_NO_PROJECTION },
+  all_measured: { id: "git_whiteknightonhorse_provek", fixture: ALL_MEASURED },
+  no_operations: { id: "git_x", fixture: NO_OPERATIONS },
   unknown_slug: { id: "git_no_such_subject", fixture: null },
   malformed_id: { id: "not a slug" },
 };

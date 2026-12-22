@@ -31,3 +31,5 @@ corrections-12dec-resolved	/registry/corrections/	has	Resolved, 2026-12-12.
 old-seven-corrections	*	lacks	Seven corrections are on record
 corrections-eight-exist	/registry/corrections/	has	Eight exist today.
 old-absence-note-every-current-subject	/method/notes/not-measured-is-not-zero/	lacks	on every current subject read
+brief-projection-names-its-count	/p/git_whiteknightonhorse_provek/brief	has	operations measured.
+llms-brief-line-names-the-count	/llms.txt	has	the projection with the count of operations measured

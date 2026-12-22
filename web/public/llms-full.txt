@@ -38,15 +38,15 @@
 
 ## Briefs and badges
 
-- [git:whiteknightonhorse/AI-Property-Sales-Platform brief](https://provek.dev/p/git_whiteknightonhorse_AI-Property-Sales-Platform/brief): one-page brief
-- [git:whiteknightonhorse/AIpush brief](https://provek.dev/p/git_whiteknightonhorse_AIpush/brief): one-page brief
-- [git:whiteknightonhorse/APIbase brief](https://provek.dev/p/git_whiteknightonhorse_APIbase/brief): one-page brief
-- [git:whiteknightonhorse/cryptocardhub-defycard brief](https://provek.dev/p/git_whiteknightonhorse_cryptocardhub-defycard/brief): one-page brief
-- [git:whiteknightonhorse/cryptocardhub-public brief](https://provek.dev/p/git_whiteknightonhorse_cryptocardhub-public/brief): one-page brief
-- [git:whiteknightonhorse/gov-auction-report brief](https://provek.dev/p/git_whiteknightonhorse_gov-auction-report/brief): one-page brief
-- [git:whiteknightonhorse/mcp-protocol-tester brief](https://provek.dev/p/git_whiteknightonhorse_mcp-protocol-tester/brief): one-page brief
-- [git:whiteknightonhorse/provek brief](https://provek.dev/p/git_whiteknightonhorse_provek/brief): one-page brief
-- [git:whiteknightonhorse/provek-method brief](https://provek.dev/p/git_whiteknightonhorse_provek-method/brief): one-page brief
+- [git:whiteknightonhorse/AI-Property-Sales-Platform brief](https://provek.dev/p/git_whiteknightonhorse_AI-Property-Sales-Platform/brief): one-page brief: status, each operation with its level or the reason it was not measured, and the projection with the count of operations measured
+- [git:whiteknightonhorse/AIpush brief](https://provek.dev/p/git_whiteknightonhorse_AIpush/brief): one-page brief: status, each operation with its level or the reason it was not measured, and the projection with the count of operations measured
+- [git:whiteknightonhorse/APIbase brief](https://provek.dev/p/git_whiteknightonhorse_APIbase/brief): one-page brief: status, each operation with its level or the reason it was not measured, and the projection with the count of operations measured
+- [git:whiteknightonhorse/cryptocardhub-defycard brief](https://provek.dev/p/git_whiteknightonhorse_cryptocardhub-defycard/brief): one-page brief: status, each operation with its level or the reason it was not measured, and the projection with the count of operations measured
+- [git:whiteknightonhorse/cryptocardhub-public brief](https://provek.dev/p/git_whiteknightonhorse_cryptocardhub-public/brief): one-page brief: status, each operation with its level or the reason it was not measured, and the projection with the count of operations measured
+- [git:whiteknightonhorse/gov-auction-report brief](https://provek.dev/p/git_whiteknightonhorse_gov-auction-report/brief): one-page brief: status, each operation with its level or the reason it was not measured, and the projection with the count of operations measured
+- [git:whiteknightonhorse/mcp-protocol-tester brief](https://provek.dev/p/git_whiteknightonhorse_mcp-protocol-tester/brief): one-page brief: status, each operation with its level or the reason it was not measured, and the projection with the count of operations measured
+- [git:whiteknightonhorse/provek brief](https://provek.dev/p/git_whiteknightonhorse_provek/brief): one-page brief: status, each operation with its level or the reason it was not measured, and the projection with the count of operations measured
+- [git:whiteknightonhorse/provek-method brief](https://provek.dev/p/git_whiteknightonhorse_provek-method/brief): one-page brief: status, each operation with its level or the reason it was not measured, and the projection with the count of operations measured
 - [git:whiteknightonhorse/AI-Property-Sales-Platform badge](https://provek.dev/badge/git_whiteknightonhorse_AI-Property-Sales-Platform.svg): badge, SVG
 - [git:whiteknightonhorse/AIpush badge](https://provek.dev/badge/git_whiteknightonhorse_AIpush.svg): badge, SVG
 - [git:whiteknightonhorse/APIbase badge](https://provek.dev/badge/git_whiteknightonhorse_APIbase.svg): badge, SVG

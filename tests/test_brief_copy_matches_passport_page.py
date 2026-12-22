@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 COPY_JS = ROOT / "web" / "functions" / "_lib" / "copy.js"
 PASSPORT_TSX = ROOT / "web" / "src" / "pages" / "Passport.tsx"
+BRIEF_JS = ROOT / "web" / "functions" / "p" / "[id]" / "brief.js"
 MEASURED_TSX = ROOT / "web" / "src" / "components" / "Measured.tsx"
 
 
@@ -66,6 +67,18 @@ def test_reason_text_is_a_verbatim_copy():
     for key, text in reasons.items():
         assert f'"{text}"' in measured_src, (
             f"REASON_TEXT[{key!r}] = {text!r} is not a verbatim string in Measured.tsx any more")
+
+
+def test_the_measured_note_is_a_verbatim_copy():
+    notes = _js_string_map(COPY_JS.read_text(encoding="utf-8"), "MEASURED_NOTE")
+    assert notes, "MEASURED_NOTE parsed to nothing"
+    passport_src = PASSPORT_TSX.read_text(encoding="utf-8")
+    for key, text in notes.items():
+        assert f'"{text}"' in passport_src, (
+            f"MEASURED_NOTE[{key!r}] = {text!r} is not a verbatim string in Passport.tsx any more")
+    brief_src = BRIEF_JS.read_text(encoding="utf-8")
+    for name, src in (("Passport.tsx", passport_src), ("brief.js", brief_src)):
+        assert "} operations measured." in src, f"{name} no longer prints the count line"
 
 
 def test_the_operation_keys_match_what_a_real_passport_carries():

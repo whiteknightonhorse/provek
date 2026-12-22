@@ -93,6 +93,40 @@ def test_an_absent_projection_says_so_under_its_own_name():
     assert not BARE_LEVEL.search(r["body"])
 
 
+def _projection_block(scenario: str) -> str:
+    body = run(scenario)["body"]
+    return body.split('<div class="projection">', 1)[1].split("</section>", 1)[0]
+
+
+SOME_ABSENT = "The rest are stated as unmeasured, with the reason, rather than scored as zero."
+NONE_ABSENT = "Every operation on this subject carries evidence."
+
+
+def test_the_projection_names_how_many_operations_it_covers():
+    """A reader who stops at the number must have the count before the caveat under it."""
+    block = _projection_block("verified_three_ops")
+    assert "1 of 3 operations measured." in block
+    assert SOME_ABSENT in block
+    assert block.index("1 of 3 operations measured.") < block.index("Measures autonomy.")
+
+
+def test_an_absent_projection_names_the_count_too():
+    block = _projection_block("independent_no_projection")
+    assert "0 of 3 operations measured." in block
+    assert "not measured" in block
+
+
+def test_a_fully_measured_subject_says_every_operation_carries_evidence():
+    block = _projection_block("all_measured")
+    assert "3 of 3 operations measured." in block
+    assert NONE_ABSENT in block
+    assert "The rest are" not in block
+
+
+def test_THE_CONTROL_a_passport_with_no_operations_gets_no_count():
+    assert "operations measured" not in _projection_block("no_operations")
+
+
 def test_it_links_to_the_full_passport():
     r = run("verified_three_ops")
     assert 'href="/p/git_whiteknightonhorse_provek/"' in r["body"]

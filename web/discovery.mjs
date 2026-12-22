@@ -147,7 +147,7 @@ export function buildLlmsTxt(entries, site = SITE, templates = []) {
   // The brief pages and badge SVGs are served per passport; a sitemap lists pages only, so the
   // SVGs are named here and nowhere else.
   const briefLines = entries
-    .map(({ slug, subjectId }) => `- [${subjectId} brief](${site}/p/${slug}/brief): one-page brief`)
+    .map(({ slug, subjectId }) => `- [${subjectId} brief](${site}/p/${slug}/brief): one-page brief: status, each operation with its level or the reason it was not measured, and the projection with the count of operations measured`)
     .join("\n");
   const badgeLines = entries
     .map(({ slug, subjectId }) => `- [${subjectId} badge](${site}/badge/${slug}.svg): badge, SVG`)

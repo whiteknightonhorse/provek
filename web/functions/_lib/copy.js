@@ -21,6 +21,12 @@ export const OP_DESC = {
   treasury_control: "Who can move funds, change destinations, or alter spending rules.",
 };
 
+// The sentence beside "N of M operations measured.", copied from `web/src/pages/Passport.tsx`.
+export const MEASURED_NOTE = {
+  some_absent: "The rest are stated as unmeasured, with the reason, rather than scored as zero.",
+  none_absent: "Every operation on this subject carries evidence.",
+};
+
 export const REASON_TEXT = {
   nothing_qualified: "the check ran and nothing qualified",
   check_did_not_run: "the check did not run",
