@@ -98,6 +98,7 @@ COUNT_2026_10_19 = (43, 8)   # under the pinned mypy==2.4.0, evidence/MEASURED-0
 
 # The third reading, taken on the day the date was moved a second time: 41 errors in 8 files.
 COUNT_2026_12_21 = (41, 8)   # under the pinned mypy==2.4.1, evidence/MEASURED-034
+COUNT_2026_12_22 = (41, 8)   # under the pinned mypy==2.5.0, evidence/MEASURED-036
 
 SENTINEL = "ADVISORY-UNTIL:"
 
@@ -853,6 +854,7 @@ def test_the_ceiling_is_keyed_by_the_pinned_mypy():
         "and a COUNT_<date> constant here, same commit (D-65 Decision 3)")
     assert mod.CEILING["2.4.0"] <= COUNT_2026_10_19[0]
     assert mod.CEILING["2.4.1"] <= COUNT_2026_12_21[0]
+    assert mod.CEILING["2.5.0"] <= COUNT_2026_12_22[0]
 
 
 STUB_MAIN = """\

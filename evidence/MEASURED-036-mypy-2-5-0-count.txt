@@ -1,0 +1,176 @@
+tree: 08644ad198f4510a52bfb803235ce8c4c8d4ddb7
+
+T-MY-06. MEASURED-035 already exists (the witness contract reading), so this file takes the next free number, 036.
+
+$ date -u
+Tue Dec 22 12:01:16 PM UTC 2026
+
+$ git status --porcelain
+(empty)
+
+$ grep -n '^mypy==' requirements/ci-lint.txt
+205:mypy==2.4.1 \
+
+$ grep -n '^CEILING' scripts/check_mypy_ceiling.py
+26:CEILING = {"2.4.0": 43, "2.4.1": 41}
+
+$ git merge-base HEAD origin/dependabot/pip/requirements/mypy-2.5.0   (B)
+2c02f5b1719de284160240af369bb601dab8e73f
+
+$ git diff --stat 2c02f5b1719de284160240af369bb601dab8e73f origin/dependabot/pip/requirements/mypy-2.5.0
+ requirements/ci-lint.txt | 617 ++++++++++++++++++++++++++++-------------------
+ 1 file changed, 364 insertions(+), 253 deletions(-)
+
+$ git diff --stat 2c02f5b1719de284160240af369bb601dab8e73f HEAD -- requirements/ci-lint.txt
+(empty)
+
+$ git show origin/dependabot/pip/requirements/mypy-2.5.0:requirements/ci-lint.txt | grep -n '^mypy=='
+314:mypy==2.5.0 \
+
+$ ls evidence | grep -c 'MEASURED-035'
+1
+
+$ ls evidence | grep -c 'MEASURED-036'
+0
+
+$ ~/orchestra/lintenv/bin/python scripts/check_mypy_ceiling.py  (control, pinned 2.4.1, before any edit)
+src/abs_profile/measured.py:81: error: Unsupported operand types for <= ("float" and "None")  [operator]
+src/abs_profile/measured.py:81: note: Left operand is of type "float | int | None"
+src/governance/thresholds.py:71: error: Unsupported operand types for > ("int" and "None")  [operator]
+src/governance/thresholds.py:71: note: Left operand is of type "float | int | None"
+src/governance/thresholds.py:82: error: Unsupported operand types for > ("int" and "None")  [operator]
+src/governance/thresholds.py:82: note: Left operand is of type "float | int | None"
+src/governance/thresholds.py:92: error: Unsupported operand types for <= ("int" and "None")  [operator]
+src/governance/thresholds.py:92: note: Left operand is of type "float | int | None"
+src/governance/thresholds.py:95: error: Unsupported operand types for <= ("int" and "None")  [operator]
+src/governance/thresholds.py:95: note: Left operand is of type "float | int | None"
+src/governance/thresholds.py:101: error: Argument 1 to "int" has incompatible type "float | int | None"; expected "str | Buffer | SupportsInt | SupportsIndex | SupportsTrunc"  [arg-type]
+src/collector/github.py:109: error: Unsupported operand types for < ("int" and "None")  [operator]
+src/collector/github.py:109: note: Left operand is of type "float | int | None"
+src/transport/erc8004.py:73: error: List item 10 has incompatible type "str | None"; expected "str | bytes | PathLike[str] | PathLike[bytes]"  [list-item]
+src/transport/erc8004.py:102: error: Argument 2 to "_eth_call" has incompatible type "str | None"; expected "str"  [arg-type]
+src/transport/erc8004.py:107: error: Argument 2 to "_eth_call" has incompatible type "str | None"; expected "str"  [arg-type]
+src/transport/erc8004.py:111: error: Incompatible types in assignment (expression has type "tuple[str, ...]", variable has type "tuple[()] | tuple[str]")  [assignment]
+src/liveness/commitments.py:210: error: Argument 2 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "datetime | None"  [arg-type]
+src/liveness/commitments.py:210: error: Argument 2 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "TargetState | None"  [arg-type]
+src/liveness/commitments.py:210: error: Argument 2 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "tuple[str, ...]"  [arg-type]
+src/liveness/commitments.py:210: error: Argument 2 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "str | None"  [arg-type]
+src/liveness/commitments.py:213: error: Argument 3 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "TargetState | None"  [arg-type]
+src/liveness/commitments.py:213: error: Argument 3 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "tuple[str, ...]"  [arg-type]
+src/liveness/commitments.py:213: error: Argument 3 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "str | None"  [arg-type]
+src/liveness/commitments.py:213: error: Argument 3 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "datetime | None"  [arg-type]
+src/liveness/commitments.py:519: error: Unsupported operand types for > ("datetime" and "None")  [operator]
+src/liveness/commitments.py:519: error: Unsupported operand types for < ("datetime" and "None")  [operator]
+src/liveness/commitments.py:519: error: Unsupported left operand type for > ("None")  [operator]
+src/liveness/commitments.py:519: note: Both left and right operands are unions
+src/liveness/commitments.py:522: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:523: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:525: error: Unsupported operand types for < ("datetime" and "None")  [operator]
+src/liveness/commitments.py:525: error: Unsupported operand types for > ("datetime" and "None")  [operator]
+src/liveness/commitments.py:525: error: Unsupported left operand type for < ("None")  [operator]
+src/liveness/commitments.py:525: note: Both left and right operands are unions
+src/liveness/commitments.py:539: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:540: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:567: error: Unsupported operand types for + ("None" and "timedelta")  [operator]
+src/liveness/commitments.py:567: note: Left operand is of type "datetime | None"
+src/liveness/commitments.py:569: error: Unsupported operand types for + ("None" and "timedelta")  [operator]
+src/liveness/commitments.py:569: note: Left operand is of type "datetime | None"
+src/liveness/commitments.py:570: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:571: error: Item "timedelta" of "datetime | timedelta" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:572: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:576: error: Item "None" of "TargetState | None" has no attribute "value"  [union-attr]
+src/liveness/commitments.py:577: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:577: error: Item "timedelta" of "datetime | timedelta" has no attribute "isoformat"  [union-attr]
+src/passport/passport.py:392: error: Item "None" of "NotMeasured | None" has no attribute "value"  [union-attr]
+src/collector/reachability.py:174: error: Argument 1 to "probe_reachable" has incompatible type "object"; expected "str"  [arg-type]
+src/pipeline.py:184: error: Argument "service_url" to "Row" has incompatible type "object"; expected "str | None"  [arg-type]
+src/pipeline.py:186: error: Argument "service_reachable" to "Row" has incompatible type "object"; expected "bool | None"  [arg-type]
+mypy: 41 errors - advisory under ceiling 41 (mypy 2.4.1, pinned)
+rc=0
+
+$ git show origin/dependabot/pip/requirements/mypy-2.5.0:requirements/ci-lint.txt > /tmp/MY06/ci-lint.txt
+$ ~/orchestra/lintenv/bin/python -m venv /tmp/MY06/venv
+$ /tmp/MY06/venv/bin/pip install --quiet --require-hashes --only-binary=:all: -r /tmp/MY06/ci-lint.txt
+rc=0
+
+$ /tmp/MY06/venv/bin/python -m mypy --version
+mypy 2.5.0 (compiled: yes)
+
+$ /tmp/MY06/venv/bin/python -m mypy src --ignore-missing-imports --no-error-summary
+src/abs_profile/measured.py:81: error: Unsupported operand types for <= ("float" and "None")  [operator]
+src/abs_profile/measured.py:81: note: Left operand is of type "float | int | None"
+src/governance/thresholds.py:71: error: Unsupported operand types for > ("int" and "None")  [operator]
+src/governance/thresholds.py:71: note: Left operand is of type "float | int | None"
+src/governance/thresholds.py:82: error: Unsupported operand types for > ("int" and "None")  [operator]
+src/governance/thresholds.py:82: note: Left operand is of type "float | int | None"
+src/governance/thresholds.py:92: error: Unsupported operand types for <= ("int" and "None")  [operator]
+src/governance/thresholds.py:92: note: Left operand is of type "float | int | None"
+src/governance/thresholds.py:95: error: Unsupported operand types for <= ("int" and "None")  [operator]
+src/governance/thresholds.py:95: note: Left operand is of type "float | int | None"
+src/governance/thresholds.py:101: error: Argument 1 to "int" has incompatible type "float | int | None"; expected "str | Buffer | SupportsInt | SupportsIndex | SupportsTrunc"  [arg-type]
+src/collector/github.py:109: error: Unsupported operand types for < ("int" and "None")  [operator]
+src/collector/github.py:109: note: Left operand is of type "float | int | None"
+src/transport/erc8004.py:73: error: List item 10 has incompatible type "str | None"; expected "str | bytes | PathLike[str] | PathLike[bytes]"  [list-item]
+src/transport/erc8004.py:102: error: Argument 2 to "_eth_call" has incompatible type "str | None"; expected "str"  [arg-type]
+src/transport/erc8004.py:107: error: Argument 2 to "_eth_call" has incompatible type "str | None"; expected "str"  [arg-type]
+src/transport/erc8004.py:111: error: Incompatible types in assignment (expression has type "tuple[str, ...]", variable has type "tuple[()] | tuple[str]")  [assignment]
+src/liveness/commitments.py:210: error: Argument 2 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "datetime | None"  [arg-type]
+src/liveness/commitments.py:210: error: Argument 2 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "TargetState | None"  [arg-type]
+src/liveness/commitments.py:210: error: Argument 2 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "tuple[str, ...]"  [arg-type]
+src/liveness/commitments.py:210: error: Argument 2 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "str | None"  [arg-type]
+src/liveness/commitments.py:213: error: Argument 3 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "TargetState | None"  [arg-type]
+src/liveness/commitments.py:213: error: Argument 3 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "tuple[str, ...]"  [arg-type]
+src/liveness/commitments.py:213: error: Argument 3 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "str | None"  [arg-type]
+src/liveness/commitments.py:213: error: Argument 3 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "datetime | None"  [arg-type]
+src/liveness/commitments.py:519: error: Unsupported operand types for > ("datetime" and "None")  [operator]
+src/liveness/commitments.py:519: error: Unsupported operand types for < ("datetime" and "None")  [operator]
+src/liveness/commitments.py:519: error: Unsupported left operand type for > ("None")  [operator]
+src/liveness/commitments.py:519: note: Both left and right operands are unions
+src/liveness/commitments.py:522: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:523: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:525: error: Unsupported operand types for < ("datetime" and "None")  [operator]
+src/liveness/commitments.py:525: error: Unsupported operand types for > ("datetime" and "None")  [operator]
+src/liveness/commitments.py:525: error: Unsupported left operand type for < ("None")  [operator]
+src/liveness/commitments.py:525: note: Both left and right operands are unions
+src/liveness/commitments.py:539: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:540: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:567: error: Unsupported operand types for + ("None" and "timedelta")  [operator]
+src/liveness/commitments.py:567: note: Left operand is of type "datetime | None"
+src/liveness/commitments.py:569: error: Unsupported operand types for + ("None" and "timedelta")  [operator]
+src/liveness/commitments.py:569: note: Left operand is of type "datetime | None"
+src/liveness/commitments.py:570: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:571: error: Item "timedelta" of "datetime | timedelta" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:572: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:576: error: Item "None" of "TargetState | None" has no attribute "value"  [union-attr]
+src/liveness/commitments.py:577: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:577: error: Item "timedelta" of "datetime | timedelta" has no attribute "isoformat"  [union-attr]
+src/passport/passport.py:392: error: Item "None" of "NotMeasured | None" has no attribute "value"  [union-attr]
+src/collector/reachability.py:174: error: Argument 1 to "probe_reachable" has incompatible type "object"; expected "str"  [arg-type]
+src/pipeline.py:184: error: Argument "service_url" to "Row" has incompatible type "object"; expected "str | None"  [arg-type]
+src/pipeline.py:186: error: Argument "service_reachable" to "Row" has incompatible type "object"; expected "bool | None"  [arg-type]
+rc=1
+
+$ grep -c ': error:'
+41
+
+$ grep ': error:' | cut -d: -f1 | sort | uniq -c | sort -rn
+     26 src/liveness/commitments.py
+      5 src/governance/thresholds.py
+      4 src/transport/erc8004.py
+      2 src/pipeline.py
+      1 src/passport/passport.py
+      1 src/collector/reachability.py
+      1 src/collector/github.py
+      1 src/abs_profile/measured.py
+
+$ grep ': error:' | cut -d: -f1 | sort -u | wc -l  (files)
+8
+
+Difference from the 2.4.1 control, as sorted `file: message` lines with line numbers removed
+(41 lines under 2.4.1, 41 under 2.5.0):
+
+gone under 2.5.0 (comm -23):
+(none: 0)
+
+new under 2.5.0 (comm -13):
+(none: 0)
