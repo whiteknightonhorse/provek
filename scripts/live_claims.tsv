@@ -33,3 +33,8 @@ corrections-eight-exist	/registry/corrections/	has	Eight exist today.
 old-absence-note-every-current-subject	/method/notes/not-measured-is-not-zero/	lacks	on every current subject read
 brief-projection-names-its-count	/p/git_whiteknightonhorse_provek/brief	has	operations measured.
 llms-brief-line-names-the-count	/llms.txt	has	the projection with the count of operations measured
+witness-says-live-reads-are-off	/witness/	has	Live reads are switched off
+witness-saved-records-are-labelled	/witness/	has	not a read made today
+old-witness-reads-go-directly	*	lacks	Reads go directly from your browser
+llms-witness-line-is-dated	/llms.txt	has	As of 2026-12-22 the page shows saved records only
+witness-relay-says-off	/api/witness-submit	has	no check can be written

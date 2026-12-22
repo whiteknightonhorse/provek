@@ -321,7 +321,7 @@
         "operationId": "getWitnessRelay",
         "responses": {
           "200": {
-            "description": "Relay status. `enabled` is false when the operator secret or the rate-limit store is missing; `reason` then says which.",
+            "description": "Relay status. `enabled` is false when submissions are switched off because the contract's network moved, or when the operator secret or the rate-limit store is missing; `reason` then says which.",
             "content": {
               "application/json": {
                 "schema": {

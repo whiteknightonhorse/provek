@@ -346,11 +346,11 @@ written.push(write("/challenge/", page("/challenge/", TITLES["/challenge/"],
   "Free, public verification for any business whose operations run through agents - the same "
   + "pipeline and method as every other request, not a different offer.",
   ldOrganization())));
-// GenLayer Evidence Witness read page (T-PW-01). Same mechanism as every static route above; the
-// chain reads happen in the reader's browser, so the emitted HTML holds the explanation and empty
-// forms and no record.
+// GenLayer Evidence Witness page (T-PW-01). Same mechanism as every static route above. While the live
+// mode is off (CHAIN_STATE, witnessChainConfig.js) the emitted HTML holds the explanation and the saved
+// records, labelled; in the live mode the chain reads happen in the reader's browser.
 written.push(write("/witness/", page("/witness/", TITLES["/witness/"],
-  "Look up records of the GenLayer Evidence Witness contract (Bradbury Phase 2 testnet). "
+  "Saved records of the GenLayer Evidence Witness contract (Bradbury testnet); live reads are off. "
   + "Not Provek's own WitnessRecord pages.",
   ldOrganization())));
 // The description is the page's refusal, not its subject. A summary reading "commission work from a

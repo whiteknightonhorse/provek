@@ -167,7 +167,7 @@ export function buildOpenApi(site = SITE) {
           summary: "Whether the GenLayer Evidence Witness relay is enabled, with its limits.",
           operationId: "getWitnessRelay",
           responses: {
-            200: jsonRes("Relay status. `enabled` is false when the operator secret or the rate-limit store is missing; `reason` then says which.", ref("WitnessRelayStatus")),
+            200: jsonRes("Relay status. `enabled` is false when submissions are switched off because the contract's network moved, or when the operator secret or the rate-limit store is missing; `reason` then says which.", ref("WitnessRelayStatus")),
           },
         },
         post: {

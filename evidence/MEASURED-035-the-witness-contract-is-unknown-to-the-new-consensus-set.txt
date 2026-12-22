@@ -1,0 +1,43 @@
+# MEASURED-035 - the witness contract is unknown to the new consensus set (T-WIT-02, PROVEK-WITNESS-RPC-1208 ruling-1)
+tree: 2c02f5b1719de284160240af369bb601dab8e73f (dirty)
+source: dispatcher readings of 2026-12-22, copied byte for byte
+dns rpc-bradbury.genlayer.com @1.1.1.1: NXDOMAIN  (2026-12-22T10:18:32Z)
+dns rpc-bradbury.genlayer.com @8.8.8.8: NXDOMAIN  (2026-12-22T10:18:32Z)
+is_ghost old_main 0x2E2766cbc3E5e61Ce93bBcdCBb3eAcB82082A019 contract 0x99C23e1794ed35b429161fBEB00967D0c81DC491: true 2026-12-22T10:18:49Z
+is_ghost new_main 0x0f4F0e05475723790E4a2ed0598370783C300926 contract 0x99C23e1794ed35b429161fBEB00967D0c81DC491: false 2026-12-22T10:18:50Z
+gen_call rpc.bradbury.genlayer.com: contract not found at address 0x99C23e1794ed35b429161fBEB00967D0c81DC491 2026-12-22T10:19:05Z
+tx 06ab4278640e2d34547dea084133371974ed6edafd1e6dbc9963381b144a36a2: FINALIZED FINISHED_WITH_RETURN (record, to 0x99C23e1794ed35b429161fBEB00967D0c81DC491) 2026-12-22T10:18:56Z
+tx 3c2af1cbae29bab7c8747d190bfe4e6c864ac38d72959a9f02b39fe1f26587d1: FINALIZED FINISHED_WITH_RETURN (record, to 0x99C23e1794ed35b429161fBEB00967D0c81DC491) 2026-12-22T10:18:58Z
+tx fb1c6a3d98e4bb41bb7c45ea9c367558727f1e751dfa7423cc0dda7cff0ece86: FINALIZED FINISHED_WITH_RETURN (record, to 0x99C23e1794ed35b429161fBEB00967D0c81DC491) 2026-12-22T10:19:01Z
+tx 9db09de355c88fc1b187f71fcd9b8f5a21b6a073821ecae90daf6c03480a75bd: FINALIZED FINISHED_WITH_RETURN (deploy, to 0x99C23e1794ed35b429161fBEB00967D0c81DC491) 2026-12-22T10:19:03Z
+
+--- raw: dig
+$ dig @1.1.1.1 rpc-bradbury.genlayer.com A  [2026-12-22T10:18:32Z]
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 46628
+;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; AUTHORITY SECTION:
+genlayer.com.		1800	IN	SOA	becky.ns.cloudflare.com. dns.cloudflare.com. 2423271188 10000 2400 604800 1800
+
+$ dig @8.8.8.8 rpc-bradbury.genlayer.com A  [2026-12-22T10:18:32Z]
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 42280
+;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 512
+;; AUTHORITY SECTION:
+genlayer.com.		1800	IN	SOA	becky.ns.cloudflare.com. dns.cloudflare.com. 2423271188 10000 2400 604800 1800
+
+--- raw: chain reads. isGhostContract by viem through rpc.testnet-chain.genlayer.com; getTransaction by genlayer-js 2.0.0-rc.3 with its unchanged testnetBradbury preset; ids are written without the 0x prefix
+## chain via rpc.testnet-chain.genlayer.com 2026-12-22T10:18:49Z block 1190506
+## gen_call via rpc.bradbury.genlayer.com, genlayer-js rc.3 client with that endpoint, one after another
+1 gen_call rpc.bradbury.genlayer.com: contract not found at address 0x99C23e1794ed35b429161fBEB00967D0c81DC491 2026-12-22T10:19:05Z
+2 gen_call rpc.bradbury.genlayer.com: contract not found at address 0x99C23e1794ed35b429161fBEB00967D0c81DC491 2026-12-22T10:19:06Z
+3 gen_call rpc.bradbury.genlayer.com: contract not found at address 0x99C23e1794ed35b429161fBEB00967D0c81DC491 2026-12-22T10:19:06Z
+4 gen_call rpc.bradbury.genlayer.com: rate limit exceeded for method: gen_call 2026-12-22T10:19:06Z
+
+--- browser, 2026-12-22 about 10:20Z: scan.bradbury.genlayer.com titles the network "Testnet Bradbury (Phase 3)" and names the consensus contract 0x0f4F0e05475723790E4a2ed0598370783C300926

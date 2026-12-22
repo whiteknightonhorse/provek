@@ -1,4 +1,5 @@
-/** `/witness/` - read path and lifecycle view for the GenLayer Evidence Witness.
+/** `/witness/` - the GenLayer Evidence Witness: saved records now, read path and lifecycle view
+ * when the live mode is on.
  *
  * THIS IS NOT PROVEK'S WITNESSRECORD. The site already uses the word for its own records at
  * `/w/<id>/` (spec 4.2-bis point 4, D-50) and that is untouched. This page reads a different
@@ -6,14 +7,19 @@
  * evidence URL on their own and must agree on PASS or FAIL. Every heading and label here says
  * "GenLayer Evidence Witness" so the two are never confused.
  *
- * NOTHING ON THIS PAGE IS FABRICATED. The server-rendered HTML carries the explanation, the
- * contract address (a fact from `deployment.json`) and empty forms - no record, no status, no
- * example row. Every value in a result card, the criteria list and the lifecycle comes from an RPC
- * response received in this session, and a failed read shows the RPC's own error text.
+ * ONE SWITCH, `CHAIN_STATE.live` (`witnessChainConfig.js`). It is off: the contract's network moved
+ * (PROVEK-WITNESS-RPC-1208 ruling-1). The server-rendered HTML then carries the explanation, the
+ * contract address and the saved records of `deployment.json`, labelled as a saved copy with the date
+ * they were read, and nothing else that was not measured. No request for a record, a check or the
+ * relay's status leaves the page.
+ *
+ * NOTHING ON THIS PAGE IS FABRICATED. In the live mode every value in a result card, the criteria
+ * list and the lifecycle comes from an RPC response received in that session, and a failed read shows
+ * the RPC's own error text.
  *
  * THE PAGE HOLDS NO KEY AND SIGNS NOTHING. `witness(...)` is operator-only on the contract, so the
  * "Request a check" form posts to `/api/witness-submit`, a rate-limited relay that signs with the
- * Provek operator key on the server. Everything the page then shows is still read from the chain. */
+ * Provek operator key on the server. Everything the page then shows is read from the chain. */
 
 import { useEffect, useRef, useState } from "react";
 import { Page, Strip } from "../components/Chrome";
@@ -22,7 +28,9 @@ import {
   CONTRACT_ADDRESS, DEFAULT_SUBJECT, NETWORK_LABEL, UNDETERMINED_EXPLANATION,
   explorerAddressUrl, explorerTxUrl, expectedLabel, matchRecords, parseIdList,
   parseTxHash, readableError, relayOutcome, resultCard, safeHref, summariseTx, trackStep, trackUrl, txFromQuery,
+  LIVE_READS_LEAD, SAVED_ON, SAVED_RECORDS,
 } from "../witnessView.js";
+import { CHAIN_STATE, RPC_URL } from "../witnessChainConfig.js";
 import type { Match, Observed, ResultCard, TxFound, TxSummary } from "../witnessView.js";
 
 const POLL_MS = 4000;
@@ -500,44 +508,124 @@ function RequestCheck({ criteria }: { criteria: CriteriaState }) {
   );
 }
 
+function Heading({ ending }: { ending: string }) {
+  return (
+    <>
+      <h1 className="text-2xl font-semibold tracking-tight">GenLayer Evidence Witness</h1>
+      <p className="mt-2 text-sm text-[var(--color-ink-2)]">
+        An Intelligent Contract on GenLayer. Each validator independently fetches an evidence URL
+        and the validators must agree on PASS or FAIL before the contract writes a record. {ending}
+      </p>
+      <p className="mt-2 text-xs text-[var(--color-ink-3)]">
+        Do not confuse it with Provek&apos;s own WitnessRecord pages under{" "}
+        <code className="font-mono">/w/</code>, which are a different thing.
+      </p>
+    </>
+  );
+}
+
+function ContractBox({ criteria }: { criteria: React.ReactNode }) {
+  return (
+    <dl className="mt-5 bg-[var(--color-paper)] border border-[var(--color-line)] px-4 py-2">
+      <Field label="Contract">
+        <Mono>{CONTRACT_ADDRESS}</Mono>{" "}
+        <a href={explorerAddressUrl(CONTRACT_ADDRESS)} target="_blank" rel="noopener noreferrer" className="text-[var(--color-accent)] hover:underline text-xs">explorer</a>
+      </Field>
+      <Field label="Network">{NETWORK_LABEL}</Field>
+      <Field label="Supported criteria">{criteria}</Field>
+    </dl>
+  );
+}
+
+function ResetNote() {
+  return (
+    <Strip tone="warn">
+      Redeployed on Bradbury Phase 2 on 2026-10-28 after GenLayer reset the testnet on
+      2026-10-24. Records written before the reset were not carried over; their deployment record is kept in the repository
+      (deployment.json, previous_deployments).
+    </Strip>
+  );
+}
+
+/** The page with the live mode off. It calls no hook of the live mode and sends no request of its own. */
+function SavedWitness() {
+  return (
+    <Page>
+      <div className="max-w-[46rem]">
+        <Heading ending="Until the network moved, this page read that contract live and could request a new check through a relay. Today it shows a saved copy of its records." />
+        <ContractBox criteria="not read: live reads are switched off" />
+
+        <div className="mt-8">
+          <Strip tone="warn">
+            <p>
+              Live reads are switched off. Measured on {CHAIN_STATE.measured}: the RPC name this page read from,
+              rpc-bradbury.genlayer.com, no longer resolves, and the Bradbury nodes that answer contract reads
+              now run a newer consensus deployment and answer that this contract is not found.
+            </p>
+            <p className="mt-2">
+              The contract&apos;s transactions are still on chain 4221. On {CHAIN_STATE.measured} the transaction of
+              the first record below read FINALIZED through the consensus contracts it was written under.
+            </p>
+            <p className="mt-2">No new check can be requested here.</p>
+          </Strip>
+        </div>
+        <div className="mt-3">
+          <ResetNote />
+        </div>
+
+        <section aria-labelledby="saved-h" className="mt-10">
+          <h2 id="saved-h" className="text-lg font-semibold tracking-tight">Saved records</h2>
+          <p className="mt-1 text-sm text-[var(--color-ink-2)]">
+            These three records were read from the contract on {SAVED_ON}, when each transaction was
+            FINALIZED. They are a saved copy from the deployment record (deployment.json, live_records),
+            not a read made today.
+          </p>
+          <div className="mt-4 space-y-6">
+            {SAVED_RECORDS.map((r) => {
+              const card = resultCard(r.witness_id, r);
+              return card.ok ? (
+                <div key={r.witness_id}>
+                  <RecordCard card={card} />
+                  <dl className="bg-[var(--color-paper)] border-x border-b border-[var(--color-line)] px-4 py-2">
+                    <Field label="Transaction"><Mono>{`0x${r.tx}`}</Mono></Field>
+                    <Field label="Status when saved"><Mono>{r.tx_status}</Mono></Field>
+                  </dl>
+                </div>
+              ) : null;
+            })}
+          </div>
+        </section>
+
+        <p className="mt-10 text-xs text-[var(--color-ink-3)]">
+          Bradbury is a test network: a record here is a testnet fact, not a Provek score.
+        </p>
+      </div>
+    </Page>
+  );
+}
+
 export default function Witness() {
+  return CHAIN_STATE.live ? <LiveWitness /> : <SavedWitness />;
+}
+
+function LiveWitness() {
   const criteria = useCriteria();
   return (
     <Page>
       <div className="max-w-[46rem]">
-        <h1 className="text-2xl font-semibold tracking-tight">GenLayer Evidence Witness</h1>
-        <p className="mt-2 text-sm text-[var(--color-ink-2)]">
-          An Intelligent Contract on GenLayer. Each validator independently fetches an evidence URL
-          and the validators must agree on PASS or FAIL before the contract writes a record. This page reads
-          that contract, shows what it holds, and can request a new check through a relay.
-        </p>
-        <p className="mt-2 text-xs text-[var(--color-ink-3)]">
-          Do not confuse it with Provek&apos;s own WitnessRecord pages under{" "}
-          <code className="font-mono">/w/</code>, which are a different thing.
-        </p>
+        <Heading ending="This page reads that contract, shows what it holds, and can request a new check through a relay." />
 
-        <dl className="mt-5 bg-[var(--color-paper)] border border-[var(--color-line)] px-4 py-2">
-          <Field label="Contract">
-            <Mono>{CONTRACT_ADDRESS}</Mono>{" "}
-            <a href={explorerAddressUrl(CONTRACT_ADDRESS)} target="_blank" rel="noopener noreferrer" className="text-[var(--color-accent)] hover:underline text-xs">explorer</a>
-          </Field>
-          <Field label="Network">{NETWORK_LABEL}</Field>
-          <Field label="Supported criteria"><Criteria state={criteria} /></Field>
-        </dl>
+        <ContractBox criteria={<Criteria state={criteria} />} />
 
         <RequestCheck criteria={criteria} />
         <div className="mt-8">
-          <Strip tone="warn">
-            Redeployed on Bradbury Phase 2 on 2026-10-28 after GenLayer reset the testnet on
-            2026-10-24. Records written before the reset were not carried over; their deployment record is kept in the repository
-            (deployment.json, previous_deployments).
-          </Strip>
+          <ResetNote />
         </div>
         <LookUp />
         <Tracker />
 
         <p className="mt-10 text-xs text-[var(--color-ink-3)]">
-          Reads go directly from your browser to the Bradbury Phase 2 RPC (rpc-bradbury.genlayer.com); there
+          {LIVE_READS_LEAD} ({new URL(RPC_URL).host}); there
           is no Provek server in between. Only a request for a new check goes through Provek&apos;s relay. Bradbury is a test network: a record here is a testnet
           fact, not a Provek score.
         </p>

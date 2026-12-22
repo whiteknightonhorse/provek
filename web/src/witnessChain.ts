@@ -5,10 +5,10 @@
  * must never execute it. The page therefore prerenders as plain HTML and the chain code loads only
  * once a reader looks something up.
  *
- * READS GO DIRECTLY TO THE BRADBURY RPC. `https://rpc-bradbury.genlayer.com` answers a browser
+ * READS WENT DIRECTLY TO THE BRADBURY RPC. `https://rpc-bradbury.genlayer.com` answered a browser
  * origin with `access-control-allow-origin: *` (measured, `evidence/MEASURED-015-*`), so no
- * forwarding function is needed and none exists. There is no account, key or secret here: every
- * call is a read. */
+ * forwarding function was needed and none exists. As of 2026-12-22 the name does not resolve and the
+ * live mode is off (CHAIN_STATE). There is no account, key or secret here: every call is a read. */
 import { CONTRACT_ADDRESS } from "./witnessView.js";
 import { bradburyChain } from "./witnessChainConfig.js";
 

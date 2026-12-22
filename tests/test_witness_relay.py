@@ -181,6 +181,36 @@ def test_health_reports_enabled_with_the_derived_operator_and_the_contract():
     assert probe("route_get_uses_the_same_handler")["result"]["body"]["enabled"] is False
 
 
+# ---------------------------------------------------------------- the switch (PROVEK-WITNESS-RPC-1208 ruling-1)
+
+OFF = "no check can be written"
+
+
+def test_with_the_switch_off_the_route_answers_off_without_the_key_the_library_or_the_rpc():
+    g, p = probe("route_switched_off_get"), probe("route_switched_off_post")
+    assert g["result"]["status"] == 200
+    b = g["result"]["body"]
+    assert b["enabled"] is False and b["operator"] is None
+    assert b["funded"] == "not_measured" and b["fee_quote"] == "not_measured"
+    assert b["contract"] == DEPLOYMENT["contract_address"]
+    assert b["limits"] == {"per_ip_per_hour": 3, "per_day_global": 50}
+    assert OFF in b["reason"]
+    assert p["result"]["status"] == 503
+    assert p["result"]["body"]["ok"] is False and OFF in p["result"]["body"]["error"]
+    for r in (g, p):
+        assert r["result"]["headers"]["cache-control"] == "no-store"
+        assert r["seen"] == {"loadGenlayer": 0, "keyReads": 0, "fetches": 0, "getBalance": 0, "writeContract": 0}
+        no_key_in(r)
+
+
+def test_with_the_switch_passed_as_on_the_route_reaches_the_old_handlers():
+    g = probe("route_switched_on_get")
+    assert g["result"]["status"] == 200
+    assert g["result"]["body"]["enabled"] is True and g["result"]["body"]["operator"] == "0x" + "12" * 20
+    p = probe("route_switched_on_post")
+    assert p["result"]["status"] == 202 and p["seen"]["writeContract"] == 1
+
+
 # ---------------------------------------------------------------- v0.6 fees: the quote, the balance, the 503
 
 QUOTE_GEN = "0.100000000000010352"  # the D2 quote, wei 100000000000010352 (evidence/MEASURED-017-*)

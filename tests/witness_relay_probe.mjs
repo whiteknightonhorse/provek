@@ -78,7 +78,30 @@ const post = async (env, deps, body, opts) => snap(await relay.handlePost({ requ
 const envOk = (kv) => ({ GL_OPERATOR_KEY: FAKE_KEY, WITNESS_RL: kv });
 const out = (result, extra = {}) => ({ result, logs, ...extra });
 
+/** The route with every way out counted: the mocks, the global `fetch` (stubbed, so nothing leaves
+ * the host even if the route ignores the mocks) and each read of the operator key in `env`. */
+async function viaRoute(method, live) {
+  const seen = { loadGenlayer: 0, keyReads: 0, fetches: 0 };
+  globalThis.fetch = async () => { seen.fetches += 1; throw new Error("no network in a test"); };
+  const { deps, calls } = mockDeps();
+  const load = deps.loadGenlayer;
+  deps.loadGenlayer = async () => { seen.loadGenlayer += 1; return load(); };
+  const env = { WITNESS_RL: kvStub() };
+  Object.defineProperty(env, "GL_OPERATOR_KEY", { enumerable: true, get: () => { seen.keyReads += 1; return FAKE_KEY; } });
+  const args = live === undefined ? [deps] : [deps, live];
+  const res = method === "GET"
+    ? await route.onRequestGet({ env }, ...args)
+    : await route.onRequestPost({ request: req(GOOD), env }, ...args);
+  return out(await snap(res), {
+    seen: { ...seen, getBalance: calls.getBalance.length, writeContract: calls.writeContract.length },
+  });
+}
+
 const CASES = {
+  route_switched_off_get: () => viaRoute("GET"),
+  route_switched_off_post: () => viaRoute("POST"),
+  route_switched_on_get: () => viaRoute("GET", true),
+  route_switched_on_post: () => viaRoute("POST", true),
   health_enabled: async () => {
     const { deps, calls } = mockDeps();
     const r = await snap(await relay.handleGet({ env: envOk(kvStub()) }, deps));

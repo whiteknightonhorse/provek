@@ -5,9 +5,9 @@ Three things are proven here, each against the thing a reader actually receives:
 1. THE HELPERS (`web/src/witnessView.js`) are run under Node by `tests/witness_view_probe.mjs`
    against `tests/fixtures/witness_bradbury_reads.json` - responses captured from the live Bradbury
    RPC on 2026-10-12 (`evidence/MEASURED-015-*`), not hand-typed. No live network in this file.
-2. THE EMITTED PAGE: `web/dist/witness/index.html` exists, says "GenLayer Evidence Witness", names the
-   deployed contract and carries NO record value - every record on that page comes from an RPC
-   response in the reader's browser, so the static HTML holding one would be a fabrication.
+2. THE EMITTED PAGE: `web/dist/witness/index.html` exists, says "GenLayer Evidence Witness" and names
+   the deployed contract. While the live mode is off (`CHAIN_STATE`, PROVEK-WITNESS-RPC-1208
+   ruling-1) it carries the records of `deployment.json`, labelled as a saved copy, and no form.
 3. THE PINS: `genlayer-js` is an exact version in `package.json` and the lockfile agrees; the
    contract constants equal `deployment.json`; no forwarding function exists (the RPC allows a
    browser origin, measured) and the page footer says so.
@@ -50,6 +50,38 @@ def test_the_fixture_is_the_contracts_own_answer_for_a_deployed_record():
                   "checked_at", "observation"):
             assert resp[f] == rec[f], f"{key}.{f}: fixture {resp[f]!r} != deployment.json {rec[f]!r}"
     assert json.loads(FIXTURE["list_by_subject_raw"]) == [r["witness_id"] for r in DEPLOYMENT["live_records"]]
+
+
+# ---------------------------------------------------------------- the switch and the saved copy
+
+SAVED_FIELDS = ("witness_id", "subject_id", "criterion", "evidence_url", "expected", "evidence_digest",
+                "observation", "result", "checked_at", "tx", "tx_status")
+
+
+def saved_record_problems(saved, live) -> list[str]:
+    """Where `SAVED_RECORDS` differs from `deployment.json` `live_records`; empty when it does not."""
+    if not saved:
+        return ["there are no saved records"]
+    problems = []
+    if len(saved) != len(live):
+        problems.append(f"{len(saved)} saved records, the deployment record lists {len(live)}")
+    for i, (s, r) in enumerate(zip(saved, live, strict=False)):
+        problems += [f"record {i}: {f} differs" for f in SAVED_FIELDS if f not in s or s[f] != r[f]]
+    return problems
+
+
+def test_the_switch_is_off_and_dated():
+    assert probe("chain_state") == {"live": False, "measured": "2026-12-22"}
+
+
+def test_the_saved_records_equal_the_deployment_record():
+    saved, live = probe("saved_records"), DEPLOYMENT["live_records"]
+    assert saved_record_problems(saved, live) == []
+    changed = [dict(r) for r in saved]
+    changed[1]["evidence_digest"] = "0" * 64
+    assert saved_record_problems(changed, live), "a changed digest did not register"
+    assert saved_record_problems(saved[:-1], live), "a missing record did not register"
+    assert saved_record_problems([], live), "an empty list did not register"
 
 
 # ---------------------------------------------------------------- helpers
@@ -336,19 +368,24 @@ def test_the_emitted_page_names_the_contract_network_and_explorer():
     assert DEPLOYMENT["contract_address"] in html
     assert "GenLayer testnet Bradbury Phase 2 (chain 4221)" in html
     assert DEPLOYMENT["explorer_url"] in html
-    assert "Reads go directly from your browser to the Bradbury Phase 2 RPC (" + DEPLOYMENT["rpc_url"].removeprefix("https://") + ")" in html
+    assert "Live reads are switched off" in html
+    assert "rpc-bradbury.genlayer.com, no longer resolves" in html
+    assert "Reads go directly from your browser" not in html
     assert "Redeployed on Bradbury Phase 2 on 2026-10-28 after GenLayer reset the testnet on 2026-10-24" in html
     assert "previous_deployments" in html and "while it still answers" not in html
 
 
-def test_the_emitted_page_carries_no_record_value():
-    """Every record on this page comes from an RPC response in the reader's session. A witness id,
-    an evidence digest or a PASS/FAIL badge in the STATIC html would be data nobody read."""
+def test_the_emitted_page_carries_the_saved_records_and_calls_them_saved():
+    """With live reads off the static page shows the deployment record's records, and says they are a
+    saved copy rather than a read."""
     html = _page()
     for r in DEPLOYMENT["live_records"]:
-        assert r["witness_id"] not in html
-        assert r["evidence_digest"] not in html
-    assert not re.search(r">\s*(PASS|FAIL)\s*<", html)
+        assert r["witness_id"] in html
+        assert r["evidence_digest"] in html
+        assert "0x" + r["tx"] in html
+    assert "not a read made today" in html and "Saved records" in html
+    assert len(re.findall(r">\s*PASS\s*<", html)) == 2
+    assert len(re.findall(r">\s*FAIL\s*<", html)) == 1
 
 
 def test_the_page_is_in_the_sitemap_and_the_nav_and_never_called_a_witness_record():
@@ -365,10 +402,11 @@ def test_the_page_prerenders_once_and_has_unique_ids():
     assert len(ids) == len(set(ids)), sorted({i for i in ids if ids.count(i) > 1})
 
 
-def test_the_emitted_page_has_the_request_form_and_the_relay_note_but_no_enabled_state():
+def test_the_emitted_page_offers_no_check_and_no_lookup_while_the_switch_is_off():
     html = _page()
-    assert "Request a check" in html and "rate-limited relay" in html
-    assert "temporarily disabled" not in html  # relay state is read in the browser, never baked in
+    assert "No new check can be requested here." in html
+    for offered in ("Request a check", "Look up records for a subject", "Track a transaction", "<form"):
+        assert offered not in html, offered
 
 
 def test_the_chain_client_is_not_in_the_entry_bundle():

@@ -22,6 +22,53 @@ export const NETWORK_LABEL = "GenLayer testnet Bradbury Phase 2 (chain 4221)";
 export const EXPLORER_BASE = "https://scan.bradbury.genlayer.com";
 export const DEFAULT_SUBJECT = "git:whiteknightonhorse/provek";
 
+/** The records of `deployment.json` `live_records`, shown while the live mode is off (`CHAIN_STATE`).
+ *  A saved copy read from the contract on `SAVED_ON`, not a read made by this session;
+ *  `tests/test_witness_page.py` compares it field by field. `tx` has no `0x` prefix
+ *  (`scripts/secret_scan.sh` blocks that literal); the page adds it. */
+export const SAVED_ON = "2026-10-28";
+export const SAVED_RECORDS = Object.freeze([
+  Object.freeze({
+    witness_id: "4c76714ac8273e260f6e9d58b4b3ace90eff0b56bb22301975c9698aa606cd1f",
+    subject_id: "git:whiteknightonhorse/provek",
+    criterion: "artifact_hash",
+    evidence_url: "https://raw.githubusercontent.com/whiteknightonhorse/provek/5e28d5f933329c124c058996da28b2abd4da5d37/LICENSE",
+    expected: "c61e9a12ff00f711d1d42a15430de1f7191c369adcc20cab7d33e7c1cbcf8660",
+    evidence_digest: "c61e9a12ff00f711d1d42a15430de1f7191c369adcc20cab7d33e7c1cbcf8660",
+    observation: "status=200",
+    result: "PASS",
+    checked_at: "2026-10-28T09:11:56Z",
+    tx: "06ab4278640e2d34547dea084133371974ed6edafd1e6dbc9963381b144a36a2",
+    tx_status: "FINALIZED",
+  }),
+  Object.freeze({
+    witness_id: "5d29505503b6186a0a75fd0131aa02aaed7f7bd82c22d6a932a0666d879dd1f9",
+    subject_id: "git:whiteknightonhorse/provek",
+    criterion: "url_reachable",
+    evidence_url: "https://provek.dev/",
+    expected: "",
+    evidence_digest: "3ce51f190f5730efa6da01ea2f17ef279f22762be2ab3f6d16eb58efa5d6d084",
+    observation: "status=200",
+    result: "PASS",
+    checked_at: "2026-10-28T09:15:01Z",
+    tx: "3c2af1cbae29bab7c8747d190bfe4e6c864ac38d72959a9f02b39fe1f26587d1",
+    tx_status: "FINALIZED",
+  }),
+  Object.freeze({
+    witness_id: "0dd5d3827df4c87c434c51dca54fad31e69d9c5964096d4961a3e844204397f3",
+    subject_id: "git:whiteknightonhorse/provek",
+    criterion: "artifact_hash",
+    evidence_url: "https://raw.githubusercontent.com/whiteknightonhorse/provek/5e28d5f933329c124c058996da28b2abd4da5d37/LICENSE",
+    expected: "0000000000000000000000000000000000000000000000000000000000000000",
+    evidence_digest: "c61e9a12ff00f711d1d42a15430de1f7191c369adcc20cab7d33e7c1cbcf8660",
+    observation: "sha256 mismatch",
+    result: "FAIL",
+    checked_at: "2026-10-28T09:19:50Z",
+    tx: "fb1c6a3d98e4bb41bb7c45ea9c367558727f1e751dfa7423cc0dda7cff0ece86",
+    tx_status: "FINALIZED",
+  }),
+]);
+
 /** Statuses from the GenLayer consensus docs (v0.6) that end the watch. FINALIZED, UNDETERMINED and
  *  CANCELED are the three the order names; the two timeout statuses are the "timeout status" case. */
 export const TERMINAL_STATUSES = [
@@ -38,6 +85,10 @@ export const KNOWN_STATUSES = [
 export const UNDETERMINED_EXPLANATION =
   "Validators could not agree, typically because the evidence URL was unavailable to them; "
   + "no record was written.";
+
+/** The start of the live mode's footer. Rendered only while `CHAIN_STATE.live` is true; the page
+ *  appends the RPC host from `RPC_URL`. */
+export const LIVE_READS_LEAD = "Reads go directly from your browser to the Bradbury Phase 2 RPC";
 
 const TX_HASH = /^0x[0-9a-fA-F]{64}$/;
 

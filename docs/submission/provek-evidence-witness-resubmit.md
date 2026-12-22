@@ -1,5 +1,7 @@
 # Provek Evidence Witness: resubmission
 
+Status, 2026-12-22: the evidence links below describe the deployment of 2026-10-28. The network's read nodes no longer answer for this address; see `integrations/genlayer-witness/deploy/README.md`, "State, 2026-12-22".
+
 The Portal steward returned the Intelligent Contract submission on 2026-10-23. The reason, as recorded in
 `DECISIONS.md` D-76: "A leader could report `fetch="error"` for a URL that served a real body; a wrong `expected`
 made both sides say FAIL, the validator agreed, and the record stored the leader's false fetch state."

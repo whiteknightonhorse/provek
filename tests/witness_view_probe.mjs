@@ -21,6 +21,8 @@ const CASES = {
     try { cfg.bradburyChain({ id: 1 }); } catch (e) { refused = String(e.message); }
     return { id: c.id, http: c.rpcUrls.default.http, preset_http: gl.testnetBradbury.rpcUrls.default.http, name: c.name, preset_name: gl.testnetBradbury.name, rpc_url: cfg.RPC_URL, refused };
   },
+  chain_state: async () => (await import("../web/src/witnessChainConfig.js")).CHAIN_STATE ?? null,
+  saved_records: () => v.SAVED_RECORDS ?? null,
   pass_card: () => card("get_result_pass"),
   fail_card: () => card("get_result_fail"),
   id_list: () => v.parseIdList(fx.list_by_subject_raw),

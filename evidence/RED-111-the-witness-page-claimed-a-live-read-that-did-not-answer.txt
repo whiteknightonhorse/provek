@@ -1,0 +1,95 @@
+# RED-111 - the Witness page claimed a live read that did not answer (T-WIT-02, PROVEK-WITNESS-RPC-1208 ruling-1)
+tree: 2c02f5b1719de284160240af369bb601dab8e73f (dirty)
+# (dirty: the four test files only; every source file is the unedited tree of that commit, and web/dist was built from it)
+command: ~/orchestra/testenv/bin/python -m pytest tests/test_witness_page.py tests/test_witness_relay.py -q
+utc: 2026-12-22T10:26:38Z
+
+ M tests/test_witness_page.py
+ M tests/test_witness_relay.py
+ M tests/witness_relay_probe.mjs
+ M tests/witness_view_probe.mjs
+?? evidence/RED-111-the-witness-page-claimed-a-live-read-that-did-not-answer.txt
+
+.FF.................................FF..F..........FF................... [ 93%]
+.....                                                                    [100%]
+=================================== FAILURES ===================================
+_______________________ test_the_switch_is_off_and_dated _______________________
+
+    def test_the_switch_is_off_and_dated():
+>       assert probe("chain_state") == {"live": False, "measured": "2026-12-22"}
+E       AssertionError: assert None == {'live': False, 'measured': '2026-12-22'}
+E        +  where None = probe('chain_state')
+
+tests/test_witness_page.py:74: AssertionError
+______________ test_the_saved_records_equal_the_deployment_record ______________
+
+    def test_the_saved_records_equal_the_deployment_record():
+        saved, live = probe("saved_records"), DEPLOYMENT["live_records"]
+>       assert saved_record_problems(saved, live) == []
+E       AssertionError: assert ['there are no saved records'] == []
+E         
+E         Left contains one more item: 'there are no saved records'
+E         Use -v to get more diff
+
+tests/test_witness_page.py:79: AssertionError
+________ test_the_emitted_page_names_the_contract_network_and_explorer _________
+
+    def test_the_emitted_page_names_the_contract_network_and_explorer():
+        html = _page()
+        assert DEPLOYMENT["contract_address"] in html
+        assert "GenLayer testnet Bradbury Phase 2 (chain 4221)" in html
+        assert DEPLOYMENT["explorer_url"] in html
+>       assert "Live reads are switched off" in html
+E       assert 'Live reads are switched off' in '<!doctype html>\n<html lang="en">\n  <head>\n    <meta charset="UTF-8" />\n    <meta name="viewport" content="width=d...at":"2026-12-22T03:43:11.393004+00:00","operations_measured":0,"operations_total":3}]}}</script>\n  </body>\n</html>\n'
+
+tests/test_witness_page.py:371: AssertionError
+_____ test_the_emitted_page_carries_the_saved_records_and_calls_them_saved _____
+
+    def test_the_emitted_page_carries_the_saved_records_and_calls_them_saved():
+        """With live reads off the static page shows the deployment record's records, and says they are a
+        saved copy rather than a read."""
+        html = _page()
+        for r in DEPLOYMENT["live_records"]:
+>           assert r["witness_id"] in html
+E           assert '4c76714ac8273e260f6e9d58b4b3ace90eff0b56bb22301975c9698aa606cd1f' in '<!doctype html>\n<html lang="en">\n  <head>\n    <meta charset="UTF-8" />\n    <meta name="viewport" content="width=d...at":"2026-12-22T03:43:11.393004+00:00","operations_measured":0,"operations_total":3}]}}</script>\n  </body>\n</html>\n'
+
+tests/test_witness_page.py:383: AssertionError
+_ test_the_emitted_page_offers_no_check_and_no_lookup_while_the_switch_is_off __
+
+    def test_the_emitted_page_offers_no_check_and_no_lookup_while_the_switch_is_off():
+        html = _page()
+>       assert "No new check can be requested here." in html
+E       assert 'No new check can be requested here.' in '<!doctype html>\n<html lang="en">\n  <head>\n    <meta charset="UTF-8" />\n    <meta name="viewport" content="width=d...at":"2026-12-22T03:43:11.393004+00:00","operations_measured":0,"operations_total":3}]}}</script>\n  </body>\n</html>\n'
+
+tests/test_witness_page.py:407: AssertionError
+_ test_with_the_switch_off_the_route_answers_off_without_the_key_the_library_or_the_rpc _
+
+    def test_with_the_switch_off_the_route_answers_off_without_the_key_the_library_or_the_rpc():
+        g, p = probe("route_switched_off_get"), probe("route_switched_off_post")
+        assert g["result"]["status"] == 200
+        b = g["result"]["body"]
+>       assert b["enabled"] is False and b["operator"] is None
+E       assert (True is False)
+
+tests/test_witness_relay.py:193: AssertionError
+_____ test_with_the_switch_passed_as_on_the_route_reaches_the_old_handlers _____
+
+    def test_with_the_switch_passed_as_on_the_route_reaches_the_old_handlers():
+        g = probe("route_switched_on_get")
+        assert g["result"]["status"] == 200
+>       assert g["result"]["body"]["enabled"] is True and g["result"]["body"]["operator"] == "0x" + "12" * 20
+E       AssertionError: assert (True is True and '0xe1c12190dD...FbcA0f2dBff47' == '0x1212121212...2121212121212'
+E         
+E         - 0x1212121212121212121212121212121212121212
+E         + 0xe1c12190dDe01Ff533437350CC6FbcA0f2dBff47)
+
+tests/test_witness_relay.py:209: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_witness_page.py::test_the_switch_is_off_and_dated - Asserti...
+FAILED tests/test_witness_page.py::test_the_saved_records_equal_the_deployment_record
+FAILED tests/test_witness_page.py::test_the_emitted_page_names_the_contract_network_and_explorer
+FAILED tests/test_witness_page.py::test_the_emitted_page_carries_the_saved_records_and_calls_them_saved
+FAILED tests/test_witness_page.py::test_the_emitted_page_offers_no_check_and_no_lookup_while_the_switch_is_off
+FAILED tests/test_witness_relay.py::test_with_the_switch_off_the_route_answers_off_without_the_key_the_library_or_the_rpc
+FAILED tests/test_witness_relay.py::test_with_the_switch_passed_as_on_the_route_reaches_the_old_handlers
+7 failed, 70 passed in 17.11s

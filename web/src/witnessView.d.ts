@@ -4,6 +4,12 @@ export declare const CHAIN_ID: number;
 export declare const NETWORK_LABEL: string;
 export declare const EXPLORER_BASE: string;
 export declare const DEFAULT_SUBJECT: string;
+export declare const LIVE_READS_LEAD: string;
+export declare const SAVED_ON: string;
+export declare const SAVED_RECORDS: readonly Readonly<{
+  witness_id: string; subject_id: string; criterion: string; evidence_url: string; expected: string;
+  evidence_digest: string; observation: string; result: string; checked_at: string; tx: string; tx_status: string;
+}>[];
 export declare const TERMINAL_STATUSES: string[];
 export declare const KNOWN_STATUSES: string[];
 export declare const UNDETERMINED_EXPLANATION: string;

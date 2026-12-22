@@ -1,7 +1,7 @@
 {
   "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
   "name": "Provek",
-  "description": "Provek verifies claims about AI agents and projects from public evidence and publishes passports at provek.dev. On request from the operator, its relay writes an evidence check to the Provek Evidence Witness Intelligent Contract on the GenLayer Bradbury Phase 2 testnet, where validators recompute the record. Only the operator can request a record; the contract runs on a test network; a record is a validator-checked observation, not a Provek score.",
+  "description": "Provek verifies claims about AI agents and projects from public evidence and publishes passports at provek.dev. It also deployed the Provek Evidence Witness Intelligent Contract on the GenLayer Bradbury testnet on 2026-10-28, where validators recompute an evidence check before a record is written. As of 2026-12-22 the relay that requested checks is switched off and the network's read nodes do not answer for this contract; the saved records are shown at https://provek.dev/witness/. The contract is on a test network; a record is a validator-checked observation, not a Provek score.",
   "image": "https://provek.dev/apple-touch-icon.png",
   "services": [
     { "name": "web", "endpoint": "https://provek.dev" },

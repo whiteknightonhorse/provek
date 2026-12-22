@@ -54,7 +54,7 @@ mode). Results are stored on-chain, immutably, and can be read back at any later
 
 It is deployed on **GenLayer Testnet Bradbury Phase 2** (chain id `4221`) at
 [`0x99C23e1794ed35b429161fBEB00967D0c81DC491`](https://scan.bradbury.genlayer.com/address/0x99C23e1794ed35b429161fBEB00967D0c81DC491) —
-see "How to deploy" and `deploy/README.md` for the full, measured record.
+see "How to deploy" and `deploy/README.md` for the full, measured record. As of 2026-12-22 the network's read nodes no longer answer for this address; see `deploy/README.md`, "State, 2026-12-22".
 
 A public page that reads this contract and relays the operator's write requests exists in the Provek product repository and is documented there; it is not part of this repository.
 
@@ -326,7 +326,7 @@ URL, deploy transaction, the three PASS/PASS/FAIL records (as of 2026-10-28, Bra
 needed to reach them — is recorded in `deploy/README.md` ("Deployment record") and
 `deploy/deployment.json`, both written directly from the dispatcher's own transcripts.
 This section does not repeat that record; see it for the full, current detail. In short: **network**
-GenLayer Testnet Bradbury Phase 2, chain id `4221`, RPC `https://rpc-bradbury.genlayer.com`; **contract**
+GenLayer Testnet Bradbury Phase 2, chain id `4221`, RPC `https://rpc-bradbury.genlayer.com` (as deployed; the name no longer resolves as of 2026-12-22); **contract**
 [`0x99C23e1794ed35b429161fBEB00967D0c81DC491`](https://scan.bradbury.genlayer.com/address/0x99C23e1794ed35b429161fBEB00967D0c81DC491);
 **deploy tx** ACCEPTED, validators MAJORITY_AGREE, execution FINISHED_WITH_RETURN, from commit
 `11474b4cfc94dada3a3e5301d19d1262713027ac`.

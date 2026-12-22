@@ -40,5 +40,5 @@ def test_the_description_claims_nothing_that_does_not_run():
     d = reg()["description"].lower()
     for banned in ("cannot fake", "accepted", "guarantee"):
         assert banned not in d, banned
-    for stated in ("only the operator can request a record", "test network", "not a provek score"):
+    for stated in ("the relay that requested checks is switched off", "test network", "not a provek score"):
         assert stated in d, stated
