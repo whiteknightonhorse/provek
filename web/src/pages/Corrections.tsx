@@ -1,4 +1,4 @@
-/** The corrections log, in full. All seven corrections this project has ever published, byte-for-byte.
+/** The corrections log, in full. All eight corrections this project has ever published, byte-for-byte.
  *
  * WHY THIS PAGE EXISTS (the corrections-log step of the phase-2 plan). `/registry/` used to carry both errata in full,
  * as two `<Strip>` blocks above the table - honest, and increasingly not what a reader who has
@@ -36,7 +36,7 @@ export default function Corrections() {
 
         <h1 className="text-2xl font-semibold tracking-tight">All corrections</h1>
         <p className="mt-2 text-sm text-[var(--color-ink-2)]">
-          Every erratum this project has published, in full and unabridged. Seven exist today.
+          Every erratum this project has published, in full and unabridged. Eight exist today.
         </p>
 
         {/* THE MOVE, NAMED. A reader who bookmarked or quoted the original location on `/registry/`
@@ -51,6 +51,8 @@ export default function Corrections() {
           from the registry because its project no longer exists. We added the sixth on 2026-10-26, for a
           method note that stated two live author counts the registry did not show.
           We added the seventh on 2026-11-18, for a change of 2026-11-12 that had no notice of its own.
+          We added the eighth on 2026-12-22, for a method note that stated a registry count the registry
+          did not show.
         </p>
 
         <div className="mt-6 space-y-4">
@@ -162,6 +164,19 @@ export default function Corrections() {
                 this repository is configured with. We leave the paragraph above as we wrote it.
               </p>
             </div>
+          </div>
+
+          <div>
+            <Strip tone="warn">
+              <strong>Correction, 2026-12-22.</strong> The method note on the six states of absence
+              said that &ldquo;two of three operations on every current subject read
+              not_measured&rdquo;. The registry did not show that. At the note&rsquo;s last edit on
+              2026-10-26, three of nine subjects had one of three operations measured and six had
+              none; on 2026-12-22, five of nine have one and four have none. The sentence
+              understated what is absent. The note now gives the count with its date. No score,
+              threshold or rule changed. Interested party: the operator&rsquo;s own instrument; found
+              by our own read of the registry on 2026-11-25.
+            </Strip>
           </div>
         </div>
 

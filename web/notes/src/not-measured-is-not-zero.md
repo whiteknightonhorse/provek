@@ -68,7 +68,12 @@
   },
   "lifecycle": {
     "status": "current",
-    "corrections": []
+    "corrections": [
+      {
+        "on": "2026-12-22",
+        "what": "An earlier version said that two of three operations read not_measured for every current subject. The registry did not show that; the count is now given with its date, and the corrections log records it."
+      }
+    ]
   },
   "keys_absent_reason": "nothing_on_topic_in_base",
   "keys_absent_detail": "The keyword base holds no row whose subject is the distinction between kinds of absence: zero question rows and no statement row about measurement discipline. The nearest cluster is audit ('ai agent audit process', 'what is an ai audit'), which is a different subject. Putting an audit key in this note's title would make a page whose string and whose measured demand are about different things - the defect the base's own generic_term rule was written to catch."
@@ -90,7 +95,7 @@ The passport distinguishes six states of absence, the values of `NotMeasured` in
 
 Each measurement carries exactly one of: a value, or the reason it is absent. A `Measurement` dataclass enforces this by rejecting any instance that is both empty and doubled. One return value meaning two states of the world caused seven defects in the operator's systems, including a twelve-week outage where "no news" and "the source is dead" returned identically, hiding the failure from monitoring.
 
-As [the method](/method/) specifies, every operation must show either a level or `not_measured` with its reason. Two of three operations on every current subject read `not_measured`. The table looks sparse, and that sparseness is the truth staying visible. An interface rendering absence as zero would reintroduce the defect: "the source is dead" mistaken for "nothing matched".
+As [the method](/method/) specifies, every operation must show either a level or `not_measured` with its reason. As of 2026-12-22, five of the nine subjects in the registry have one of three operations measured and four have none; every operation that is not measured reads `not_measured` with its reason. The table looks sparse, and that sparseness is the truth staying visible. An interface rendering absence as zero would reintroduce the defect: "the source is dead" mistaken for "nothing matched".
 
 An instrument that cannot see a quantity still answers HTTP 200 with an empty list, indistinguishable from a true zero at the point of reading. A conclusion drawn from such an instrument is not evidence, and it becomes more dangerous when it happens to be correct.
 
@@ -136,7 +141,7 @@ A passport's per-operation table embodies decision D-03: every unmeasured operat
 
 L-10 names a trap beside the states: the wrong source was asked. An endpoint answers HTTP 200 with an empty list, indistinguishable from true zero at the point of reading. A conclusion drawn from an instrument that cannot see the quantity is not evidence. Before recording absence, the instrument must be shown able to see presence. This extends the project's foundational rule from L-1: "no news" and "the source is dead" must never read the same.
 
-The table stays sparse by design. Two of three operations on current subjects read `not_measured`, and that sparsity is the truth the artifact must keep visible. This rendering prevents the collapse that caused seven production defects across the operator's systems.
+The table stays sparse by design. As of 2026-12-22, no subject in the registry has more than one of three operations measured, and that sparsity is the truth the artifact must keep visible. This rendering prevents the collapse that caused seven production defects across the operator's systems.
 
 Beside the per-operation table sits the control map, detailing what was inspected, what lay out of reach and why, and what an undiscovered path would look like. Coverage statements anchor measurement in reality rather than assumption.
 

@@ -13,6 +13,8 @@ import re
 import subprocess
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
 PAGES = WEB / "src" / "pages"
@@ -127,14 +129,35 @@ def test_note_bodies_carry_no_task_or_ruling_ids_of_the_kinds_the_audit_named():
             assert phrase not in text, f"{note.name}: {phrase!r}"
 
 
+# T-MS-10: the absence note's registry count ---------------------------------------------------
+
+def test_the_absence_note_does_not_say_two_of_three_on_every_current_subject():
+    """The registry never showed it: some subjects have no operation measured. A later capture of
+    this note must not bring the sentence back, in the source or on the emitted page."""
+    phrases = ("on every current subject read", "on current subjects read")
+    source = _read(WEB / "notes" / "src" / "not-measured-is-not-zero.md")
+    for phrase in phrases:
+        assert phrase not in source, f"note source: {phrase!r}"
+    built = WEB / "dist" / "method" / "notes" / "not-measured-is-not-zero" / "index.html"
+    if not built.exists():
+        pytest.skip("site not built in this checkout")
+    page = _read(built)
+    for phrase in phrases:
+        assert phrase not in page, f"emitted note page: {phrase!r}"
+    assert "Corrected." in page
+    assert "The registry did not show that; the count is now given with its date" in page
+
+
 # the corrections, the template title --------------------------------------------------------
 
-def test_the_corrections_count_is_seven_everywhere_it_is_printed():
+def test_the_corrections_count_is_eight_everywhere_it_is_printed():
     for page in ("Corrections.tsx", "Registry.tsx"):
         src = _read(PAGES / page)
         assert "Three corrections" not in src and "Three exist" not in src, page
-    assert "Seven exist today" in _read(PAGES / "Corrections.tsx")
-    assert "Seven corrections are on record" in _read(PAGES / "Registry.tsx")
+    assert "Eight exist today" in _read(PAGES / "Corrections.tsx")
+    assert "Eight corrections are on record" in _read(PAGES / "Registry.tsx")
+    assert "Seven" + " exist today" not in _read(PAGES / "Corrections.tsx")
+    assert "Seven" + " corrections are on record" not in _read(PAGES / "Registry.tsx")
     assert "Six" + " exist today" not in _read(PAGES / "Corrections.tsx")
     assert "Six" + " corrections are on record" not in _read(PAGES / "Registry.tsx")
 

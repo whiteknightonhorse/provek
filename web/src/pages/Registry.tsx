@@ -66,9 +66,9 @@ export default function Registry({ reg }: { reg: R }) {
           `tests/test_registry_corrections.py`. */}
       <div className="mt-5">
         <Strip tone="warn">
-          Seven corrections are on record for this registry.{" "}
+          Eight corrections are on record for this registry.{" "}
           <a href="/registry/corrections/" className="text-[var(--color-accent)] hover:underline">
-            All corrections (7) →
+            All corrections (8) →
           </a>
         </Strip>
       </div>

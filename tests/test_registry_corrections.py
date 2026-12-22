@@ -123,6 +123,19 @@ EXPECTED_12NOV_RESOLVED = (
     "repository is configured with. We leave the paragraph above as we wrote it."
 )
 
+# The eighth entry (T-MS-10): the absence note said two of three operations on every current
+# subject read not_measured. Counts from the passports at 94d9006 (2026-10-26: three of nine with
+# one operation measured, six with none) and at 6502142 (2026-12-22: five and four).
+EXPECTED_EIGHTH = (
+    "Correction, 2026-12-22. The method note on the six states of absence said that \u201ctwo of "
+    "three operations on every current subject read not_measured\u201d. The registry did not show "
+    "that. At the note\u2019s last edit on 2026-10-26, three of nine subjects had one of three "
+    "operations measured and six had none; on 2026-12-22, five of nine have one and four have "
+    "none. The sentence understated what is absent. The note now gives the count with its date. No "
+    "score, threshold or rule changed. Interested party: the operator\u2019s own instrument; found "
+    "by our own read of the registry on 2026-11-25."
+)
+
 emitted = pytest.mark.skipif(not CORRECTIONS_PAGE.exists(), reason="site not built in this checkout")
 
 
@@ -135,7 +148,7 @@ def _main_text(html_path: Path) -> str:
 
 
 @emitted
-def test_all_seven_corrections_are_preserved_byte_for_byte_on_the_corrections_page():
+def test_all_eight_corrections_are_preserved_byte_for_byte_on_the_corrections_page():
     text = _main_text(CORRECTIONS_PAGE)
     assert EXPECTED_25AUG in text, "the 2026-08-25 erratum's text drifted from what was moved here"
     assert EXPECTED_31AUG in text, "the 2026-08-31 erratum's text drifted from what was moved here"
@@ -144,10 +157,11 @@ def test_all_seven_corrections_are_preserved_byte_for_byte_on_the_corrections_pa
     assert EXPECTED_26OCT in text, "the 2026-10-26 correction's text drifted from what was published"
     assert EXPECTED_26OCT_NOTE in text, "the 2026-10-26 note correction's text drifted from what was published"
     assert EXPECTED_12NOV in text, "the 2026-11-12 correction's text drifted from what was published"
+    assert EXPECTED_EIGHTH in text, "the eighth correction's text drifted from what was published"
 
 
 @pytest.mark.skipif(not CORRECTIONS_MD.exists(), reason="markdown sibling not built in this checkout")
-def test_all_seven_corrections_survive_into_the_no_js_markdown_sibling():
+def test_all_eight_corrections_survive_into_the_no_js_markdown_sibling():
     """"prerender, no JS" is the whole point of moving this content to its own page - the markdown
     twin `web/markdown.mjs` derives from every page is what proves a reader (or a crawler) with no
     JavaScript still gets the exact same words."""
@@ -162,6 +176,7 @@ def test_all_seven_corrections_survive_into_the_no_js_markdown_sibling():
     assert EXPECTED_26OCT in text
     assert EXPECTED_26OCT_NOTE in text
     assert EXPECTED_12NOV in text
+    assert EXPECTED_EIGHTH in text
 
 
 @emitted
@@ -177,6 +192,7 @@ def test_the_full_erratum_text_no_longer_lives_on_the_registry_page():
     assert EXPECTED_26OCT not in text
     assert EXPECTED_26OCT_NOTE not in text
     assert EXPECTED_12NOV not in text
+    assert EXPECTED_EIGHTH not in text
     assert "will be re-issued together" not in text
     assert "signature share the published" not in text
     assert "verification of the operator's own project" not in text
@@ -189,8 +205,8 @@ def test_registry_carries_exactly_one_correction_line():
     assert text.count("Erratum, 2026-08-31.") == 0
     assert text.count("Erratum, 2026-09-03.") == 0
     assert text.count("Correction, 2026-09-01.") == 0
-    assert text.count("Seven corrections are on record for this registry.") == 1
-    assert text.count("All corrections (7)") == 1
+    assert text.count("Eight corrections are on record for this registry.") == 1
+    assert text.count("All corrections (8)") == 1
     links = re.findall(r'<a\b[^>]*href="([^"]+)"[^>]*>\s*All corrections',
                        REGISTRY_PAGE.read_text(encoding="utf-8"))
     assert links == ["/registry/corrections/"]

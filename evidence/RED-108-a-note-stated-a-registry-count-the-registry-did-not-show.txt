@@ -1,0 +1,100 @@
+tree: 650214201f0a43aa9074e7eaa8acd45b7934e7cb (dirty)
+# T-MS-10 red run, 2026-12-22T06:15:58Z: the new tests against the unchanged note and pages, after cd web && npm run build.
+$ python -m pytest tests/test_registry_corrections.py tests/test_site_copy_has_no_known_contradictions.py -q
+FF.F..............FF.....                                                [100%]
+=================================== FAILURES ===================================
+_ test_all_eight_corrections_are_preserved_byte_for_byte_on_the_corrections_page _
+
+    @emitted
+    def test_all_eight_corrections_are_preserved_byte_for_byte_on_the_corrections_page():
+        text = _main_text(CORRECTIONS_PAGE)
+        assert EXPECTED_25AUG in text, "the 2026-08-25 erratum's text drifted from what was moved here"
+        assert EXPECTED_31AUG in text, "the 2026-08-31 erratum's text drifted from what was moved here"
+        assert EXPECTED_03SEP in text, "the 2026-09-03 erratum's text drifted from what was published"
+        assert EXPECTED_01SEP in text, "the 2026-09-01 correction's text drifted from what was published"
+        assert EXPECTED_26OCT in text, "the 2026-10-26 correction's text drifted from what was published"
+        assert EXPECTED_26OCT_NOTE in text, "the 2026-10-26 note correction's text drifted from what was published"
+        assert EXPECTED_12NOV in text, "the 2026-11-12 correction's text drifted from what was published"
+>       assert EXPECTED_EIGHTH in text, "the eighth correction's text drifted from what was published"
+E       AssertionError: the eighth correction's text drifted from what was published
+E       assert 'Correction, 2026-12-22. The method note on the six states of absence said that “two of three operations on every curr...or rule changed. Interested party: the operator’s own instrument; found by our own read of the registry on 2026-11-25.' in 'Registry › Corrections All corrections Every erratum this project has published, in full and unabridged. Seven exist ... correction. A registry whose past statements can quietly vanish is not one whose present statements anyone can trust.'
+
+tests/test_registry_corrections.py:160: AssertionError
+______ test_all_eight_corrections_survive_into_the_no_js_markdown_sibling ______
+
+    @pytest.mark.skipif(not CORRECTIONS_MD.exists(), reason="markdown sibling not built in this checkout")
+    def test_all_eight_corrections_survive_into_the_no_js_markdown_sibling():
+        """"prerender, no JS" is the whole point of moving this content to its own page - the markdown
+        twin `web/markdown.mjs` derives from every page is what proves a reader (or a crawler) with no
+        JavaScript still gets the exact same words."""
+        # `**bold**` is the one markdown syntax either fixture's own text would collide with (the
+        # converter wraps `<strong>Erratum, ...</strong>` as `**Erratum, ...**`) - stripped the same
+        # way `_main_text` strips HTML tags for the sibling page, so both comparisons judge the WORDS.
+        text = re.sub(r"\s+", " ", CORRECTIONS_MD.read_text(encoding="utf-8").replace("**", "")).strip()
+        assert EXPECTED_25AUG in text
+        assert EXPECTED_31AUG in text
+        assert EXPECTED_03SEP in text
+        assert EXPECTED_01SEP in text
+        assert EXPECTED_26OCT in text
+        assert EXPECTED_26OCT_NOTE in text
+        assert EXPECTED_12NOV in text
+>       assert EXPECTED_EIGHTH in text
+E       AssertionError: assert 'Correction, 2026-12-22. The method note on the six states of absence said that “two of three operations on every curr...or rule changed. Interested party: the operator’s own instrument; found by our own read of the registry on 2026-11-25.' in '# All corrections Both corrections this project has published, in full: the 2026-08-25 evidence-window erratum (with ...tps://provek.dev/registry/corrections/ — this markdown is derived from the page it serves, so the two cannot disagree.'
+
+tests/test_registry_corrections.py:179: AssertionError
+______________ test_registry_carries_exactly_one_correction_line _______________
+
+    @emitted
+    def test_registry_carries_exactly_one_correction_line():
+        text = _main_text(REGISTRY_PAGE)
+        assert text.count("Erratum, 2026-08-25.") == 0
+        assert text.count("Erratum, 2026-08-31.") == 0
+        assert text.count("Erratum, 2026-09-03.") == 0
+        assert text.count("Correction, 2026-09-01.") == 0
+>       assert text.count("Eight corrections are on record for this registry.") == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x2b8c7c90>('Eight corrections are on record for this registry.')
+E        +    where <built-in method count of str object at 0x2b8c7c90> = 'Registry Every business submitted to the method, what could be established about each, and the evidence behind it — a...ability, decision quality, profitability, or the presence of an accountable party. An absent projection is not a zero.'.count
+
+tests/test_registry_corrections.py:208: AssertionError
+___ test_the_absence_note_does_not_say_two_of_three_on_every_current_subject ___
+
+    def test_the_absence_note_does_not_say_two_of_three_on_every_current_subject():
+        """The registry never showed it: some subjects have no operation measured. A later capture of
+        this note must not bring the sentence back, in the source or on the emitted page."""
+        phrases = ("on every current subject read", "on current subjects read")
+        source = _read(WEB / "notes" / "src" / "not-measured-is-not-zero.md")
+        for phrase in phrases:
+>           assert phrase not in source, f"note source: {phrase!r}"
+E           AssertionError: note source: 'on every current subject read'
+E           assert 'on every cu...subject read' not in '---\n{\n  "...coverage}}\n'
+E             
+E             'on every current subject read' is contained here:
+E               perations on every current subject read `not_measured`. The table looks sparse, and that sparseness is the truth staying visible. An interface rendering absence as zero would reintroduce the defect: "the source is dead" mistaken for "nothing matched".
+E             ?           +++++++++++++++++++++++++++++
+E               
+E               An instrument that cannot see a quantity still answers HTTP 200 with an empty list, indistinguishable from a true zero at the point of reading. A conclusion drawn from such an instrument is not evidence, and it becomes more dangerous when it happens to be correct.
+E               ...
+E             
+E             ...Full output truncated (53 lines hidden), use '-vv' to show
+
+tests/test_site_copy_has_no_known_contradictions.py:140: AssertionError
+_________ test_the_corrections_count_is_eight_everywhere_it_is_printed _________
+
+    def test_the_corrections_count_is_eight_everywhere_it_is_printed():
+        for page in ("Corrections.tsx", "Registry.tsx"):
+            src = _read(PAGES / page)
+            assert "Three corrections" not in src and "Three exist" not in src, page
+>       assert "Eight exist today" in _read(PAGES / "Corrections.tsx")
+E       AssertionError: assert 'Eight exist today' in '/** The corrections log, in full. All seven corrections this project has ever published, byte-for-byte.\n *\n * WHY T...ietly vanish is not one whose present statements anyone can trust.\n        </p>\n      </div>\n    </Page>\n  );\n}\n'
+E        +  where '/** The corrections log, in full. All seven corrections this project has ever published, byte-for-byte.\n *\n * WHY T...ietly vanish is not one whose present statements anyone can trust.\n        </p>\n      </div>\n    </Page>\n  );\n}\n' = _read((PosixPath('/home/incubator/incubator/web/src/pages') / 'Corrections.tsx'))
+
+tests/test_site_copy_has_no_known_contradictions.py:157: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_registry_corrections.py::test_all_eight_corrections_are_preserved_byte_for_byte_on_the_corrections_page
+FAILED tests/test_registry_corrections.py::test_all_eight_corrections_survive_into_the_no_js_markdown_sibling
+FAILED tests/test_registry_corrections.py::test_registry_carries_exactly_one_correction_line
+FAILED tests/test_site_copy_has_no_known_contradictions.py::test_the_absence_note_does_not_say_two_of_three_on_every_current_subject
+FAILED tests/test_site_copy_has_no_known_contradictions.py::test_the_corrections_count_is_eight_everywhere_it_is_printed
+5 failed, 20 passed in 1.10s
+rc=1
