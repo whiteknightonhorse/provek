@@ -1,0 +1,44 @@
+# RED-112 - a dismissal basis can go red (T-DEP-16, PROVEK-80 ruling-3)
+tree: d4ff71ac30dbbbbb8e215b8f984d4fc800b4cc6b (dirty)
+# (dirty: the new test file and this file only)
+# planted, for this run only: the real-tree test reads a tmp_path copy of scripts/build_brand_icons.py
+# that carries the line 'from PIL import ImageMath'. The temporary edit of the test:
+73,74c73,79
+< def test_no_file_of_this_tree_imports_or_names_imagemath():
+<     assert problems_with_the_imagemath_basis(_tracked_sources()) == []
+---
+> def test_no_file_of_this_tree_imports_or_names_imagemath(tmp_path):
+>     sources = _tracked_sources()
+>     copy = tmp_path / "build_brand_icons.py"
+>     copy.write_text(sources["scripts/build_brand_icons.py"].replace(
+>         "from PIL import Image,", "from PIL import ImageMath\nfrom PIL import Image,"), encoding="utf-8")
+>     sources["scripts/build_brand_icons.py"] = copy.read_text(encoding="utf-8")
+>     assert problems_with_the_imagemath_basis(sources) == []
+command: ~/orchestra/testenv/bin/python -m pytest tests/test_dismissed_alert_bases_hold.py::test_no_file_of_this_tree_imports_or_names_imagemath -q
+utc: 2026-12-22T10:56:03Z
+
+?? evidence/RED-112-a-dismissal-basis-can-go-red.txt
+?? tests/test_dismissed_alert_bases_hold.py
+
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_no_file_of_this_tree_imports_or_names_imagemath _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-incubator/pytest-87/test_no_file_of_this_tree_impo0')
+
+    def test_no_file_of_this_tree_imports_or_names_imagemath(tmp_path):
+        sources = _tracked_sources()
+        copy = tmp_path / "build_brand_icons.py"
+        copy.write_text(sources["scripts/build_brand_icons.py"].replace(
+            "from PIL import Image,", "from PIL import ImageMath\nfrom PIL import Image,"), encoding="utf-8")
+        sources["scripts/build_brand_icons.py"] = copy.read_text(encoding="utf-8")
+>       assert problems_with_the_imagemath_basis(sources) == []
+E       AssertionError: assert ['scripts/bui...IL.ImageMath'] == []
+E         
+E         Left contains one more item: 'scripts/build_brand_icons.py:19: imports PIL.ImageMath'
+E         Use -v to get more diff
+
+tests/test_dismissed_alert_bases_hold.py:79: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dismissed_alert_bases_hold.py::test_no_file_of_this_tree_imports_or_names_imagemath
+1 failed in 2.65s

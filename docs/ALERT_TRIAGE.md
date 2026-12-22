@@ -450,3 +450,11 @@ filter did cut tags out.
 Until `GET /code-scanning/alerts?state=open` no longer lists `#84`, `#88`, `#90` and `#91`, they
 are `not_measured`, not `clean`. The dismissal of `#86` and `#87` is the dispatcher's act, after
 this file is on main, and is not claimed here.
+
+## Seventh triage act, 2026-12-22 (T-DEP-16) — two alerts about a module this tree does not import, the basis held by a test
+
+This act records a basis. It closes nothing: each alert is dismissed on GitHub by the dispatcher after the operator agrees, and the live state is the API's.
+
+**Dependabot alerts 105, 106 — `pillow` 13.0.0 (GHSA-rr9w-vmjp-9cg9, `ImageMath`), no fixed version published on 2026-12-22. Reason: vulnerable code is not actually used.** Pillow is a test dependency (D-73). Two files import it, `scripts/build_brand_icons.py` and `tests/test_brand_icons_regenerate_from_source.py`; between them they import `Image`, `ImageChops` and `ImageDraw` and nothing else. The input is this repository's own SVG. `tests/test_dismissed_alert_bases_hold.py` goes red when any file imports or names `ImageMath`. A fixed Pillow arrives as an ordinary Dependabot version update; a dismissed alert does not stop it.
+
+What this act does not claim: that Pillow is safe, or that the basis holds for a tree other than the one the test reads.
