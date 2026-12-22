@@ -33,11 +33,16 @@ name: dependabot auto-merge
 # the exclusion would apply to the minor case only. `tests/test_dependabot_auto_merge_polling.py`
 # builds the expected condition from the `package.json` files and compares it for equality.
 #
-# WHY `pull_request_target`. Dependabot's branches live in THIS repository (never a fork), so the
-# elevated-token risk that trigger exists to warn about does not apply here, and it is the trigger
-# that actually carries write permission to call `gh pr merge`.
+# WHY `pull_request`, NOT `pull_request_target`. GitHub blocks `pull_request_target` on public
+# repositories by default since December 2026, and from 2026-12-08 every run of this file ended
+# `startup_failure`, which publishes no check run (D-90). A run that Dependabot triggers on
+# `pull_request` gets a read-only token, and the job's `permissions:` block below raises it for this
+# one job. A pull request from a fork keeps a read-only token and the job's `if:` skips it. Under
+# this trigger the file is read from the pull request's merge ref, so a bump of
+# `dependabot/fetch-metadata` runs the new action in its own pull request, one run earlier than it
+# would after its own auto-merge. The file still never checks out the pull request's code.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 # NARROWED TO THE ONE JOB THAT USES IT (OpenSSF Scorecard's Token-Permissions check, alert #75).

@@ -4588,3 +4588,19 @@ Date: 2026-12-21. Source: Fable rulings PROVEK-MYPY-1216 ruling-1 (2026-12-16) a
 **Decision 3. The repair is carded, because a date alone did not produce it.** Two cards are owed before 2027-02-10: the errors outside `src/liveness/commitments.py`, then the errors inside it. Each lowers `CEILING["2.4.1"]` in its own commit; the second makes the step blocking, which the script already demands on a clean run. A further date is not accepted with a count of 41 or more.
 
 **Supersedes.** D-65 Decision 1's "the date moves once"; D-65 carries an "as of 2026-12-21" line. D-65 Decisions 2 and 3 stand.
+
+## D-90. The Dependabot auto-merge runs on `pull_request`; D-55's merge rule is unchanged
+
+Date: 2026-12-22. Source: Fable rulings PROVEK-80 ruling-1 and ruling-2.
+
+**Measured.** The last successful run of `.github/workflows/dependabot-auto-merge.yml` was 2026-12-01T02:11:03Z. The first failure was 2026-12-08T02:05:22Z (run 47967952442), and by 2026-12-22 there were 36 runs with `startup_failure`, all of this workflow and of the `pull_request_target` event. The run page says: "GitHub restricts `pull_request_target` on public repositories by default. To allow the event trigger, configure an Actions policy." A startup failure publishes no check run, so nothing on the host saw it for two weeks. Sixteen Dependabot pull requests stood open on 2026-12-22 and were merged by hand under the workflow's own rule. The repository's Actions permissions were `allowed_actions: all`, default workflow permission `read`. GitHub's changelog entry for this change was read through a search summary only; the page itself is `not_measured`.
+
+**Decision.** The workflow's trigger is `pull_request`. The job raises its token with its own `permissions:` block (`contents: write`, `pull-requests: write`, `checks: read`). No Actions policy is configured to allow `pull_request_target`. The merge rule does not change: patch and minor only, never an exact pin (D-86), only after every other check run on the head is green. `tests/test_dependabot_auto_merge_polling.py` holds the trigger and the permissions. The host's `actions_watch.sh` reports a workflow whose newest run failed at startup and a Dependabot pull request that is green and still open after 24 hours.
+
+**What the trigger changes.** The workflow file is read from the pull request's merge ref. A pull request from a fork gets a read-only token that the block cannot raise. A bump of `dependabot/fetch-metadata` runs the new action with the write token in its own pull request, where before it ran on the next one.
+
+**As of 2026-12-22.** That a run under this trigger starts and that its token can merge is `check_did_not_run`: the first measurement is the run on the next Dependabot pull request, and the first merge is expected after the window of 2026-12-29.
+
+**Not changed.** D-55, D-86 and the window of D-88.
+
+Evidence: `evidence/RED-110-the-auto-merge-trigger-was-blocked-by-github.txt`.

@@ -1,0 +1,21 @@
+tree: 8b769d7da89b26b3d70105290e85a376cf87bfe2 (dirty)
+# T-DEP-14 red run, 2026-12-22T08:45:43Z: the new trigger test against the unchanged workflow (RED-109 was already taken by T-MS-11, so this is RED-110).
+$ ~/orchestra/testenv/bin/python -m pytest tests/test_dependabot_auto_merge_polling.py -q -k trigger_is_pull_request
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_the_trigger_is_pull_request_and_never_pull_request_target ________
+
+    def test_the_trigger_is_pull_request_and_never_pull_request_target():
+        """D-90. GitHub blocks `pull_request_target` on public repositories by default: from 2026-12-08
+        every run of this workflow ended `startup_failure`, which publishes no check run."""
+>       assert _trigger_problems(yaml.safe_load(WORKFLOW.read_text())) == []
+E       assert ["triggers [{...reopened']}}"] == []
+E         
+E         Left contains one more item: "triggers [{'pull_request_target': {'types': ['opened', 'synchronize', 'reopened']}}] are not {'pull_request': {'types': ['opened', 'synchronize', 'reopened']}}"
+E         Use -v to get more diff
+
+tests/test_dependabot_auto_merge_polling.py:295: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dependabot_auto_merge_polling.py::test_the_trigger_is_pull_request_and_never_pull_request_target
+1 failed, 19 deselected in 0.19s
+rc=1

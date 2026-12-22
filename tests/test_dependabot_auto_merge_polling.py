@@ -268,6 +268,59 @@ def test_an_exact_pin_never_reaches_the_merge_step():
     assert step["if"] == expected, f"the merge step's `if:` is not the exact-pin exclusion:\n{step['if']}\n!=\n{expected}"
 
 
+_TRIGGERS = {"pull_request": {"types": ["opened", "synchronize", "reopened"]}}
+_JOB_PERMISSIONS = {"contents": "write", "pull-requests": "write", "checks": "read"}
+
+
+def _trigger_problems(doc: dict) -> list[str]:
+    """One sentence per way the parsed workflow differs from the trigger and permissions of D-90.
+    YAML 1.1 reads a bare `on` as the boolean True, so either key is read; neither is a problem."""
+    problems = []
+    keys = [k for k in ("on", True) if k in doc]
+    if not keys:
+        problems.append("no trigger key: nothing was measured")
+    elif len(keys) > 1 or doc[keys[0]] != _TRIGGERS:
+        problems.append(f"triggers {[doc[k] for k in keys]!r} are not {_TRIGGERS!r}")
+    job = doc.get("jobs", {}).get("auto-merge", {})
+    if job.get("permissions") != _JOB_PERMISSIONS:
+        problems.append(f"job permissions {job.get('permissions')!r} are not {_JOB_PERMISSIONS!r}")
+    if doc.get("permissions") != {}:
+        problems.append(f"workflow-level permissions {doc.get('permissions')!r} are not an empty mapping")
+    return problems
+
+
+def test_the_trigger_is_pull_request_and_never_pull_request_target():
+    """D-90. GitHub blocks `pull_request_target` on public repositories by default: from 2026-12-08
+    every run of this workflow ended `startup_failure`, which publishes no check run."""
+    assert _trigger_problems(yaml.safe_load(WORKFLOW.read_text())) == []
+
+
+def _trigger_mutations():
+    types = list(_TRIGGERS["pull_request"]["types"])
+
+    def make(triggers):
+        doc = copy.deepcopy(yaml.safe_load(WORKFLOW.read_text()))
+        doc.pop("on", None)
+        doc.pop(True, None)
+        if triggers is not None:
+            doc[True] = triggers
+        return doc
+
+    return [
+        pytest.param(make({"pull_request": {"types": types},
+                           "pull_request_target": {"types": types}}), id="target-beside"),
+        pytest.param(make({"pull_request_target": {"types": types}}), id="target-instead"),
+        pytest.param(make({"pull_request": {}}), id="no-types"),
+        pytest.param(make(None), id="no-trigger"),
+    ]
+
+
+@pytest.mark.parametrize("doc", _trigger_mutations())
+def test_the_trigger_check_can_fail(doc):
+    problems = _trigger_problems(doc)
+    assert any("trigger" in p for p in problems), problems
+
+
 _WINDOW = {"interval": "weekly", "day": "tuesday", "time": "02:00"}
 
 

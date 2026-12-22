@@ -1,6 +1,7 @@
-"""dependabot-auto-merge.yml runs on pull_request_target with write permission. It must never
-check out the PR's code: that would run attacker-controlled files with the elevated token
-(T-0579, audit P6-07). Able to fail: the mutation tests append the forbidden forms to a copy."""
+"""dependabot-auto-merge.yml runs on pull_request with a write token raised by its
+`permissions:` block. It must never check out the PR's code: that
+would run attacker-controlled files with the elevated token (T-0579,
+audit P6-07). Able to fail: the mutation tests append the forbidden forms to a copy."""
 from __future__ import annotations
 
 import re
