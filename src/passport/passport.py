@@ -388,7 +388,7 @@ def build(binding: Binding, scores: list[OperationScore], control_map: ControlMa
                         "confidence": (s.confidence.value if s.is_measured else None),
                         "limiters_applied": list(s.limiters_applied)} for s in scores],
         "projection": projection_value.value if projection_value.is_measured else None,
-        "projection_absent_reason": (None if projection_value.is_measured
+        "projection_absent_reason": (None if projection_value.absent is None
                                      else projection_value.absent.value),
         # THE MEASURED QUANTITIES A LEVEL WAS BUILT FROM. Without these the passport publishes a
         # conclusion and its caveats but not its inputs, so "publishes the evidence behind every

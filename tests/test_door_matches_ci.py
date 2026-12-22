@@ -99,6 +99,7 @@ COUNT_2026_10_19 = (43, 8)   # under the pinned mypy==2.4.0, evidence/MEASURED-0
 # The third reading, taken on the day the date was moved a second time: 41 errors in 8 files.
 COUNT_2026_12_21 = (41, 8)   # under the pinned mypy==2.4.1, evidence/MEASURED-034
 COUNT_2026_12_22 = (41, 8)   # under the pinned mypy==2.5.0, evidence/MEASURED-036
+COUNT_AFTER_T_MY_04 = (26, 1)   # under the pinned mypy==2.5.0, evidence/MEASURED-038
 
 SENTINEL = "ADVISORY-UNTIL:"
 
@@ -855,6 +856,7 @@ def test_the_ceiling_is_keyed_by_the_pinned_mypy():
     assert mod.CEILING["2.4.0"] <= COUNT_2026_10_19[0]
     assert mod.CEILING["2.4.1"] <= COUNT_2026_12_21[0]
     assert mod.CEILING["2.5.0"] <= COUNT_2026_12_22[0]
+    assert mod.CEILING["2.5.0"] <= COUNT_AFTER_T_MY_04[0]
 
 
 STUB_MAIN = """\

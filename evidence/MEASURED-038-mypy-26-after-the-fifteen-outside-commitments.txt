@@ -1,0 +1,256 @@
+tree: 9f7cdc5940d5769192e53bbc81704f477a1b7964 (dirty)
+
+T-MY-04. Steps 1, 3, 4, 7 and 8. The base of the comparison is 9f7cdc5 (the tree line says dirty: these are the card's own edits, not yet committed). RED-115 and MEASURED-038 are the next free numbers (last: RED-114, MEASURED-037).
+
+== step 1: premise, on the clean tree 9f7cdc5 before any edit (transcribed from the run at 2026-12-22 13:25Z)
+$ date -u +%F
+2026-12-22
+$ git status --porcelain
+(empty)
+$ grep -n '^mypy==' requirements/ci-lint.txt
+314:mypy==2.5.0 \
+$ grep -n '^CEILING' scripts/check_mypy_ceiling.py
+26:CEILING = {"2.4.0": 43, "2.4.1": 41, "2.5.0": 41}
+$ ~/orchestra/lintenv/bin/python scripts/check_mypy_ceiling.py
+src/abs_profile/measured.py:81: error: Unsupported operand types for <= ("float" and "None")  [operator]
+src/abs_profile/measured.py:81: note: Left operand is of type "float | int | None"
+src/governance/thresholds.py:71: error: Unsupported operand types for > ("int" and "None")  [operator]
+src/governance/thresholds.py:71: note: Left operand is of type "float | int | None"
+src/governance/thresholds.py:82: error: Unsupported operand types for > ("int" and "None")  [operator]
+src/governance/thresholds.py:82: note: Left operand is of type "float | int | None"
+src/governance/thresholds.py:92: error: Unsupported operand types for <= ("int" and "None")  [operator]
+src/governance/thresholds.py:92: note: Left operand is of type "float | int | None"
+src/governance/thresholds.py:95: error: Unsupported operand types for <= ("int" and "None")  [operator]
+src/governance/thresholds.py:95: note: Left operand is of type "float | int | None"
+src/governance/thresholds.py:101: error: Argument 1 to "int" has incompatible type "float | int | None"; expected "str | Buffer | SupportsInt | SupportsIndex | SupportsTrunc"  [arg-type]
+src/collector/github.py:109: error: Unsupported operand types for < ("int" and "None")  [operator]
+src/collector/github.py:109: note: Left operand is of type "float | int | None"
+src/transport/erc8004.py:73: error: List item 10 has incompatible type "str | None"; expected "str | bytes | PathLike[str] | PathLike[bytes]"  [list-item]
+src/transport/erc8004.py:102: error: Argument 2 to "_eth_call" has incompatible type "str | None"; expected "str"  [arg-type]
+src/transport/erc8004.py:107: error: Argument 2 to "_eth_call" has incompatible type "str | None"; expected "str"  [arg-type]
+src/transport/erc8004.py:111: error: Incompatible types in assignment (expression has type "tuple[str, ...]", variable has type "tuple[()] | tuple[str]")  [assignment]
+src/liveness/commitments.py:210: error: Argument 2 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "datetime | None"  [arg-type]
+src/liveness/commitments.py:210: error: Argument 2 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "TargetState | None"  [arg-type]
+src/liveness/commitments.py:210: error: Argument 2 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "tuple[str, ...]"  [arg-type]
+src/liveness/commitments.py:210: error: Argument 2 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "str | None"  [arg-type]
+src/liveness/commitments.py:213: error: Argument 3 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "TargetState | None"  [arg-type]
+src/liveness/commitments.py:213: error: Argument 3 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "tuple[str, ...]"  [arg-type]
+src/liveness/commitments.py:213: error: Argument 3 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "str | None"  [arg-type]
+src/liveness/commitments.py:213: error: Argument 3 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "datetime | None"  [arg-type]
+src/liveness/commitments.py:519: error: Unsupported operand types for > ("datetime" and "None")  [operator]
+src/liveness/commitments.py:519: error: Unsupported operand types for < ("datetime" and "None")  [operator]
+src/liveness/commitments.py:519: error: Unsupported left operand type for > ("None")  [operator]
+src/liveness/commitments.py:519: note: Both left and right operands are unions
+src/liveness/commitments.py:522: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:523: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:525: error: Unsupported operand types for < ("datetime" and "None")  [operator]
+src/liveness/commitments.py:525: error: Unsupported operand types for > ("datetime" and "None")  [operator]
+src/liveness/commitments.py:525: error: Unsupported left operand type for < ("None")  [operator]
+src/liveness/commitments.py:525: note: Both left and right operands are unions
+src/liveness/commitments.py:539: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:540: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:567: error: Unsupported operand types for + ("None" and "timedelta")  [operator]
+src/liveness/commitments.py:567: note: Left operand is of type "datetime | None"
+src/liveness/commitments.py:569: error: Unsupported operand types for + ("None" and "timedelta")  [operator]
+src/liveness/commitments.py:569: note: Left operand is of type "datetime | None"
+src/liveness/commitments.py:570: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:571: error: Item "timedelta" of "datetime | timedelta" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:572: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:576: error: Item "None" of "TargetState | None" has no attribute "value"  [union-attr]
+src/liveness/commitments.py:577: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:577: error: Item "timedelta" of "datetime | timedelta" has no attribute "isoformat"  [union-attr]
+src/passport/passport.py:392: error: Item "None" of "NotMeasured | None" has no attribute "value"  [union-attr]
+src/collector/reachability.py:174: error: Argument 1 to "probe_reachable" has incompatible type "object"; expected "str"  [arg-type]
+src/pipeline.py:184: error: Argument "service_url" to "Row" has incompatible type "object"; expected "str | None"  [arg-type]
+src/pipeline.py:186: error: Argument "service_reachable" to "Row" has incompatible type "object"; expected "bool | None"  [arg-type]
+mypy: 41 errors - advisory under ceiling 41 (mypy 2.5.0, pinned)
+rc=0
+$ grep ': error:' | cut -d: -f1 | sort | uniq -c | sort -rn
+     26 src/liveness/commitments.py
+      5 src/governance/thresholds.py
+      4 src/transport/erc8004.py
+      2 src/pipeline.py
+      1 src/passport/passport.py
+      1 src/collector/reachability.py
+      1 src/collector/github.py
+      1 src/abs_profile/measured.py
+$ grep -c 'As of 2026-12-22 the pin' DECISIONS.md
+0
+
+== step 3: the probe, /tmp/MY04/probe.py (the fixture repository /tmp/MY04/subject holds three commits m1.py..m3.py dated 2026-12-11..13)
+"""T-MY-04 probe: one JSON line per case. Run with PYTHONPATH naming the tree under test."""
+import dataclasses
+import itertools
+import json
+import shutil
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import src
+from src.abs_profile.identity import Binding, BindingKind
+from src.abs_profile.ladder import L
+from src.abs_profile.evidence import EvidenceClass
+from src.abs_profile.measured import Measurement, NotMeasured
+from src.collector.github import GitHubEvidence
+from src.collector.reachability import probe_service_endpoint
+from src.governance.thresholds import Inputs, evaluate
+from src.passport.passport import Accountability, Fact, Provenance, build
+from src.pipeline import verify
+from src.registry.public_registry import PublicRegistry
+from src.transport.erc8004 import RegistryConfig, _eth_call, read_identity
+from src.transport.file_transport import FileTransport
+from src.verify.control_map import ControlMap, build_coverage
+from src.verify.scorer import score_operation
+
+NOW = datetime(2026, 12, 22, tzinfo=timezone.utc)
+WORK = Path("/tmp/MY04")
+REASONS = list(NotMeasured)
+
+print(f"probing {src.__path__[0]}", file=sys.stderr)
+
+
+def emit(case, fn):
+    try:
+        out = fn()
+    except Exception as e:
+        out = f"raised {type(e).__name__}"
+    print(json.dumps({"case": case, "out": out}, sort_keys=True))
+
+
+def m(v):
+    """A Measurement: a NotMeasured is the absence, anything else the value."""
+    return Measurement(absent=v) if isinstance(v, NotMeasured) else Measurement(value=v)
+
+
+# a. gate_verdict
+for v in [0, 1, 0.5, 39.9, 40, 100, *REASONS]:
+    for floor in (0, 40, 40.5):
+        emit(f"a {v!r} floor={floor}", lambda: m(v).gate_verdict(floor))
+
+# b. thresholds.evaluate
+ABSENT = NotMeasured.CHECK_DID_NOT_RUN
+for c, g, md, d in itertools.product(
+        (ABSENT, 0, 9, 10, 29, 30, 45), (None, False, True),
+        (ABSENT, 0, 4, 5, 9), (ABSENT, 0, 89, 89.5, 90, 400)):
+    def case_b():
+        verdict, why = evaluate(Inputs(m(c), m(md), m(d), growth_observed=g))
+        return [verdict.value, why]
+    emit(f"b candidates={c!r} growth={g} mandates={md!r} days={d!r}", case_b)
+
+# c. runtime trace
+for v in [*REASONS, 0, 1, 7]:
+    def case_c():
+        ev = GitHubEvidence("o/r", False, "cafebabe", m(1.0), m(1), m(0.0), m(3),
+                            scheduled_runs_in_window=m(v))
+        return [ev.has_runtime_trace, ev.runtime_trace_read]
+    emit(f"c scheduled={v!r}", case_c)
+
+# d. passport verified block
+for v in [0, 40, 100, *REASONS]:
+    def case_d():
+        cmap = ControlMap(paths=[], coverage=build_coverage(github_inspected=True))
+        scores = [score_operation("development_initiation", L.L2,
+                                  (EvidenceClass.PLATFORM_OBSERVED,), 5),
+                  score_operation("deployment", None, ())]
+        p = build(Binding(BindingKind.GIT, "a/b"), scores, cmap, m(v),
+                  Provenance("1.0.0", "1.1.0", 30), Accountability(), now=NOW)
+        return p.to_machine()["verified"]
+    emit(f"d projection={v!r}", case_d)
+
+# e. the whole pipeline on one local repository; the run directory has the same path in both runs
+for label, extra in (("plain", {}), ("deployed", {"deployed_digest": "x"})):
+    run = WORK / "run" / label
+    shutil.rmtree(run, ignore_errors=True)
+    state = {}
+
+    def case_e_passport():
+        state["reg"] = PublicRegistry(run / "reg")
+        res = verify(str(WORK / "subject"), Binding(BindingKind.GIT, "a/b"),
+                     FileTransport(run / "out"), state["reg"], now=NOW, **extra)
+        return res.passport.to_machine()
+
+    def case_e_registry():
+        return Path(state["reg"].write(NOW)).read_text(encoding="utf-8")
+
+    emit(f"e {label} passport", case_e_passport)
+    emit(f"e {label} registry", case_e_registry)
+
+# f. service endpoint; none of these reaches DNS
+for label, fact in (
+        ("Fact()", Fact()), ("unreadable", Fact.unreadable()),
+        ("not_declared", Fact(measured=False, reason=NotMeasured.NOT_DECLARED)),
+        ("none_found", Fact.none_found()), ("int", Fact.of(7)),
+        ("bytes", Fact.of(b"https://example.com/")), ("http", Fact.of("http://example.com/")),
+        ("ftp", Fact.of("ftp://x")), ("no host", Fact.of("https://"))):
+    emit(f"f {label}", lambda: probe_service_endpoint(fact, now=NOW).to_machine())
+
+# g. erc8004
+for label, cfg in (("empty", RegistryConfig()),
+                   ("rpc only", RegistryConfig(rpc_url="https://rpc.invalid")),
+                   ("identity only", RegistryConfig(identity_registry="0xabc"))):
+    emit(f"g read_identity {label}", lambda: dataclasses.asdict(read_identity(cfg, 1)))
+emit("g _eth_call empty", lambda: list(_eth_call(RegistryConfig(), "0xabc", "0x")))
+
+== step 4: base run
+$ git archive HEAD | tar -x -C /tmp/MY04/A
+$ python3 --version
+Python 3.10.12
+$ PYTHONPATH=/tmp/MY04/A python3 /tmp/MY04/probe.py > /tmp/MY04/A.jsonl
+$ wc -l /tmp/MY04/A.jsonl
+701 /tmp/MY04/A.jsonl
+$ grep '_eth_call' /tmp/MY04/A.jsonl
+{"case": "g _eth_call empty", "out": "raised TypeError"}
+
+== step 7: edited run
+$ git ls-files -z | xargs -0 -I{} cp --parents -P {} /tmp/MY04/B/
+$ PYTHONPATH=/tmp/MY04/B python3 /tmp/MY04/probe.py > /tmp/MY04/B.jsonl
+$ wc -l /tmp/MY04/A.jsonl /tmp/MY04/B.jsonl
+   701 /tmp/MY04/A.jsonl
+   701 /tmp/MY04/B.jsonl
+  1402 total
+$ diff /tmp/MY04/A.jsonl /tmp/MY04/B.jsonl
+701c701
+< {"case": "g _eth_call empty", "out": "raised TypeError"}
+---
+> {"case": "g _eth_call empty", "out": [false, "rpc url is not configured: the call was not made"]}
+
+== step 8: the count
+$ ~/orchestra/lintenv/bin/python -m mypy src --ignore-missing-imports --no-error-summary
+src/liveness/commitments.py:210: error: Argument 2 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "datetime | None"  [arg-type]
+src/liveness/commitments.py:210: error: Argument 2 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "TargetState | None"  [arg-type]
+src/liveness/commitments.py:210: error: Argument 2 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "tuple[str, ...]"  [arg-type]
+src/liveness/commitments.py:210: error: Argument 2 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "str | None"  [arg-type]
+src/liveness/commitments.py:213: error: Argument 3 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "TargetState | None"  [arg-type]
+src/liveness/commitments.py:213: error: Argument 3 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "tuple[str, ...]"  [arg-type]
+src/liveness/commitments.py:213: error: Argument 3 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "str | None"  [arg-type]
+src/liveness/commitments.py:213: error: Argument 3 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "datetime | None"  [arg-type]
+src/liveness/commitments.py:519: error: Unsupported operand types for > ("datetime" and "None")  [operator]
+src/liveness/commitments.py:519: error: Unsupported operand types for < ("datetime" and "None")  [operator]
+src/liveness/commitments.py:519: error: Unsupported left operand type for > ("None")  [operator]
+src/liveness/commitments.py:519: note: Both left and right operands are unions
+src/liveness/commitments.py:522: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:523: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:525: error: Unsupported operand types for < ("datetime" and "None")  [operator]
+src/liveness/commitments.py:525: error: Unsupported operand types for > ("datetime" and "None")  [operator]
+src/liveness/commitments.py:525: error: Unsupported left operand type for < ("None")  [operator]
+src/liveness/commitments.py:525: note: Both left and right operands are unions
+src/liveness/commitments.py:539: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:540: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:567: error: Unsupported operand types for + ("None" and "timedelta")  [operator]
+src/liveness/commitments.py:567: note: Left operand is of type "datetime | None"
+src/liveness/commitments.py:569: error: Unsupported operand types for + ("None" and "timedelta")  [operator]
+src/liveness/commitments.py:569: note: Left operand is of type "datetime | None"
+src/liveness/commitments.py:570: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:571: error: Item "timedelta" of "datetime | timedelta" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:572: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:576: error: Item "None" of "TargetState | None" has no attribute "value"  [union-attr]
+src/liveness/commitments.py:577: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:577: error: Item "timedelta" of "datetime | timedelta" has no attribute "isoformat"  [union-attr]
+rc=1
+$ grep -c ': error:'
+26
+$ grep ': error:' | cut -d: -f1 | sort | uniq -c | sort -rn
+     26 src/liveness/commitments.py
+
+After this run one space was restored in src/transport/erc8004.py (the line 'body = json.dumps('). Steps 7 and 8 were repeated on the final source: the same diff, one line, and the same 26 errors.

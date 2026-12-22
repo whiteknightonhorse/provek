@@ -76,6 +76,7 @@ class Measurement:
 
     def gate_verdict(self, floor: float) -> str:
         """PASS / FAIL / NOT_MEASURED. An absent measurement is NEVER treated as a failure."""
-        if not self.is_measured:
+        value = self.value
+        if value is None:
             return "NOT_MEASURED"
-        return "PASS" if self.value >= floor else "FAIL"
+        return "PASS" if value >= floor else "FAIL"

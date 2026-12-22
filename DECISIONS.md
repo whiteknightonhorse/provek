@@ -4589,6 +4589,8 @@ Date: 2026-12-21. Source: Fable rulings PROVEK-MYPY-1216 ruling-1 (2026-12-16) a
 
 **Supersedes.** D-65 Decision 1's "the date moves once"; D-65 carries an "as of 2026-12-21" line. D-65 Decisions 2 and 3 stand.
 
+As of 2026-12-22 the pin is `mypy==2.5.0` (T-MY-06, `evidence/MEASURED-036-mypy-2-5-0-count.txt`: 41 errors in 8 files, none gone and none new against 2.4.1). The cards of Decision 3 lower `CEILING["2.5.0"]`, and they are three: T-MY-04 (the 15 outside `src/liveness/commitments.py`), T-MY-05 (18 inside it) and T-MY-07 (the last 8, with the step made blocking), by PROVEK-MYPY-1216 ruling-3.
+
 ## D-90. The Dependabot auto-merge runs on `pull_request`; D-55's merge rule is unchanged
 
 Date: 2026-12-22. Source: Fable rulings PROVEK-80 ruling-1 and ruling-2.

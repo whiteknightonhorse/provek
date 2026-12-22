@@ -66,6 +66,8 @@ class IdentityRecord:
 
 def _eth_call(cfg: RegistryConfig, to: str, data: str) -> tuple[bool, str]:
     """One JSON-RPC eth_call. Returns (ok, payload-or-reason). Never raises outward."""
+    if cfg.rpc_url is None:
+        return False, "rpc url is not configured: the call was not made"
     body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "eth_call",
                        "params": [{"to": to, "data": data}, "latest"]})
     try:
@@ -93,18 +95,19 @@ def read_identity(cfg: RegistryConfig, token_id: int) -> IdentityRecord:
     def unknown() -> Measurement:
         return Measurement(absent=NotMeasured.CHECK_DID_NOT_RUN)
 
-    if not cfg.is_configured:
+    identity = cfg.identity_registry
+    if not cfg.is_configured or identity is None:
         return IdentityRecord(str(token_id), unknown(), unknown(),
                               ("registry not configured: ERC8004_RPC_URL / ERC8004_IDENTITY are "
                                "unset. This is 'we never asked', not 'the registry is empty'",))
 
     arg = f"{token_id:064x}"
-    ok, owner = _eth_call(cfg, cfg.identity_registry, SELECTOR_OWNER_OF + arg)
+    ok, owner = _eth_call(cfg, identity, SELECTOR_OWNER_OF + arg)
     owner_m = (Measurement(value=int(owner, 16)) if ok
                else Measurement(absent=NotMeasured.UNREADABLE))
-    notes = () if ok else (f"ownerOf: {owner}",)
+    notes: tuple[str, ...] = () if ok else (f"ownerOf: {owner}",)
 
-    ok2, uri = _eth_call(cfg, cfg.identity_registry, SELECTOR_TOKEN_URI + arg)
+    ok2, uri = _eth_call(cfg, identity, SELECTOR_TOKEN_URI + arg)
     uri_m = (Measurement(value=len(uri)) if ok2
              else Measurement(absent=NotMeasured.UNREADABLE))
     if not ok2:

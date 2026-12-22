@@ -39,3 +39,12 @@ def test_selectors_are_declared_not_guessed():
     from src.transport import erc8004
     assert erc8004.SELECTOR_OWNER_OF == "0x6352211e"
     assert erc8004.SELECTOR_TOKEN_URI == "0xc87b56dd"
+
+
+def test_an_unconfigured_rpc_url_is_a_reason_and_not_a_crash():
+    """`_eth_call` says it never raises outward; with no RPC url it must answer with the reason."""
+    from src.transport.erc8004 import _eth_call
+
+    ok, reason = _eth_call(RegistryConfig(), "0xabc", "0x")
+    assert ok is False
+    assert "not configured" in reason

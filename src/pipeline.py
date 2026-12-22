@@ -175,14 +175,14 @@ def verify(remote: str, binding: Binding, transport, registry: PublicRegistry,
     machine = p.to_machine()
     ref = transport.publish(binding.as_subject_id(), machine,
                             machine["verified"]["projection"])
+    declared_url = service.order_url.value
+    reached = service_endpoint.reachable.value
     registry.upsert(Row(subject_id=binding.as_subject_id(),
                         status=p.status,   # the passport's own; the row does not recompute it (NEW-1)
                         projection=machine["verified"]["projection"],
                         absent_reason=machine["verified"]["projection_absent_reason"],
                         protocol_version=PROTOCOL_VERSION,
                         valid_until=p.valid_until, passport_ref=ref,
-                        service_url=(service.order_url.value if service.order_url.measured
-                                    else None),
-                        service_reachable=(service_endpoint.reachable.value
-                                           if service_endpoint.reachable.measured else None)))
+                        service_url=declared_url if isinstance(declared_url, str) else None,
+                        service_reachable=reached if isinstance(reached, bool) else None))
     return Result(p, ref, div, findings)
