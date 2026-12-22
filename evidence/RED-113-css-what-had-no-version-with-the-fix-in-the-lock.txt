@@ -1,0 +1,20 @@
+# RED-113 - css-what had no version with the fix in the lock (T-DEP-18, PROVEK-80 ruling-3)
+tree: 4c0f92839cfcb9f0047e8446426b32bf468a0b4f (dirty)
+# (dirty: the new test file and this file only; no file under web/ is edited yet)
+$ ~/orchestra/testenv/bin/python -m pytest tests/test_css_what_override_holds.py -q
+F........                                                                [100%]
+=================================== FAILURES ===================================
+______ test_the_real_tree_overrides_css_what_and_locks_what_it_overrides _______
+
+    def test_the_real_tree_overrides_css_what_and_locks_what_it_overrides():
+>       assert override_problems(*_real()) == []
+E       assert ["`overrides`...t': '8.1.0'}"] == []
+E         
+E         Left contains one more item: "`overrides` is None, not exactly {'css-what': '8.1.0'}"
+E         Use -v to get more diff
+
+tests/test_css_what_override_holds.py:73: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_css_what_override_holds.py::test_the_real_tree_overrides_css_what_and_locks_what_it_overrides
+1 failed, 8 passed in 0.98s
+exit code: 1
