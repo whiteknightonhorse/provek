@@ -30,6 +30,8 @@
     "vite": "^8.4.4"
   },
   "overrides": {
-    "css-what": "8.1.0"
+    "vite-prerender-plugin": {
+      "node-html-parser": "9.0.23"
+    }
   }
 }

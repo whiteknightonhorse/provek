@@ -1,0 +1,25 @@
+tree: 5aab025e384de7eef964c5c699556bf4e7973dd6
+
+T-DEP-20. The tree line above was read before the first edit under web/. web/ is unchanged; the only differences from that tree are the renamed, rewritten guard test:
+
+$ git status --porcelain
+RM tests/test_css_what_override_holds.py -> tests/test_node_html_parser_override_holds.py
+?? evidence/RED-116-domutils-had-no-version-with-the-fix-in-the-lock.txt
+
+$ ~/orchestra/testenv/bin/python -m pytest tests/test_node_html_parser_override_holds.py -q
+F..............                                                          [100%]
+=================================== FAILURES ===================================
+___ test_the_real_tree_overrides_node_html_parser_and_locks_the_fixed_chain ____
+
+    def test_the_real_tree_overrides_node_html_parser_and_locks_the_fixed_chain():
+>       assert override_problems(*_real()) == []
+E       assert ["`overrides`... below 4.1.0"] == []
+E         
+E         Left contains 3 more items, first extra item: "`overrides` is {'css-what': '8.1.0'}, not exactly {'vite-prerender-plugin': {'node-html-parser': '9.0.23'}}"
+E         Use -v to get more diff
+
+tests/test_node_html_parser_override_holds.py:95: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_node_html_parser_override_holds.py::test_the_real_tree_overrides_node_html_parser_and_locks_the_fixed_chain
+1 failed, 14 passed in 0.29s
+exit 1

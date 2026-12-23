@@ -470,3 +470,32 @@ What this act does not claim: that Pillow is safe, or that the basis holds for a
 **What the override costs, named.** 8.1.0 is outside the range `css-select` 5.2.2 declares, and Dependabot does not maintain an override. `css-what` 8.1.0 asks Node `>=20.19.0`; the host runs v20.20.2 and CI runs Node 22. `tests/test_css_what_override_holds.py` goes red when the override and the lock disagree, when a second override appears, and when `css-select` no longer asks a `^6` range: on that day the override is removed, not kept.
 
 **What is not claimed.** That this commit closes the alerts: what closes an alert is the scan, which runs after the push. Until the API shows 101, 102, 103 and code-scanning 81 as `fixed`, they are `not_measured`, not `clean`. That 8.1.0 is safe. Anything about `vite dev`.
+
+Superseded in part by the ninth act (2026-12-23): the override was removed on the day this act named; the guard is now tests/test_node_html_parser_override_holds.py.
+
+## Ninth triage act, 2026-12-23 (T-DEP-20) — six alerts about `domutils`, closed by repair rather than by disposition; the `css-what` override removed as the eighth act said
+
+**Dependabot alerts 107 to 112 — `domutils` 3.2.2, first patched in 4.1.0.** The ranges come from the public advisory records (`api.github.com/advisories`, read again from `api.osv.dev`), not from this repository's alerts table, which was not readable where this was measured.
+
+| alert | advisory | severity | vulnerable range | first patched |
+|---|---|---|---|---|
+| 107 | GHSA-pvqx-4ghw-x6gp | medium | >= 1.5.0, <= 4.0.2 | 4.1.0 |
+| 108 | GHSA-5pwf-qwq7-cwxj | medium | >= 1.0.0, <= 4.0.2 | 4.1.0 |
+| 109 | GHSA-f3vc-4w2g-4762 | medium | >= 1.1.0, <= 4.0.2 | 4.1.0 |
+| 110 | GHSA-qx47-vpjg-465w | medium | >= 3.1.0, <= 4.0.2 | 4.1.0 |
+| 111 | GHSA-42h4-gpjh-8xhf | high | >= 1.3.0, <= 4.0.2 | 4.1.0 |
+| 112 | GHSA-67qx-9g9r-35qr | high | >= 2.8.0, <= 4.0.2 | 4.1.0 |
+
+The chain before: `@preact/preset-vite` → `vite-prerender-plugin` 0.5.13 → `node-html-parser` 6.1.13 → `css-select` 5.2.2 → `domutils` 3.2.2. After: the same first two, then `node-html-parser` 9.0.23 → `css-select` 7.0.0 → `domutils` 4.1.2.
+
+**Why not a smaller step.** No 3.x is outside the ranges: all six end at 4.0.2, and the last 3.x, 3.2.2, is inside each. `domutils` alone was not taken: `css-select` 5.2.2 asks `^3.0.1`, so 4.x would sit outside the range of the package that calls it, `dom-serializer`, `domhandler`, `domelementtype` and `entities` would move with it anyway, and it would need a second override. It was not built.
+
+**Repaired by an override.** `web/package.json` carries `"overrides": {"vite-prerender-plugin": {"node-html-parser": "9.0.23"}}`, and the `css-what` override is gone: `css-select` 7.0.0 asks `^8.0.0` itself, and the locked `css-what` 8.1.0 entry is unchanged. In the lock, `node-html-parser` 6.1.13 → 9.0.23, `css-select` 5.2.2 → 7.0.0, `domutils` 3.2.2 → 4.1.2, `dom-serializer` 2.0.0 → 3.2.0, `domhandler` 5.0.3 → 6.0.1, `domelementtype` 2.3.0 → 3.0.0, `entities` 4.5.0 → 8.1.0 (with 9.0.0 nested under `dom-serializer`), `boolbase` 1.0.0 → 2.0.0, `nth-check` 2.1.1 → 3.0.1, and `he` is removed. The lock is not the output of the host's npm, which rewrites `libc` and `dev` fields across the file: the changed entries were moved into the lock in the tree.
+
+**Measured on the committed lock.** `npm ci` exits 0 and leaves the lock unchanged; the build exits 0 with no warning line; 135 of 135 files of `web/dist` have the sha256 of the build before the change, which was itself built twice with equal results; `npm audit` reports 5 high severity vulnerabilities before and 0 after.
+
+**What the override costs, named.** `node-html-parser` 9.0.23 is three majors outside the `^6.1.12` that `vite-prerender-plugin` 0.5.13 declares, and Dependabot does not maintain an override. The moved packages ask Node `>=20.19.0`; the host runs v20.20.2 and CI runs Node 22. `tests/test_node_html_parser_override_holds.py` goes red when the override and the lock disagree, when a second override appears, and when `vite-prerender-plugin` no longer asks a `^6` range.
+
+**What is not measured.** Whether any function of the chain is called during a build (prerender is off).
+
+**What is not claimed.** That this commit closes the alerts: what closes an alert is the scan, which runs after the push. Until the API shows 107 to 112 as `fixed`, they are `not_measured`, not `clean`.
