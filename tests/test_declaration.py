@@ -14,6 +14,7 @@ socket, the same discipline `tests/test_cohort_l4_requires_signature.py` and
 from __future__ import annotations
 
 import json
+import pathlib
 
 import pytest
 
@@ -375,3 +376,48 @@ def test_the_observations_scanner_actually_fires():
     """Control: a planted `not_declared` inside observations must be caught."""
     poisoned = {"some_quantity": {"value": None, "measured": False, "absent_reason": "not_declared"}}
     assert _find_literal(poisoned, "not_declared")
+
+
+# --------------------------------------------------------------------------------------------
+# OUR OWN DECLARATION - the root provek.json of this repository, read by the same mapper.
+# --------------------------------------------------------------------------------------------
+
+OUR_REPOSITORY = "whiteknightonhorse/provek"
+OUR_DECLARATION = pathlib.Path(__file__).resolve().parents[1] / "provek.json"
+
+
+def test_our_own_declaration_is_valid_and_names_the_channel(monkeypatch):
+    _stub(monkeypatch, 200, OUR_DECLARATION.read_text(encoding="utf-8"))
+    result = decl.collect_declaration(OUR_REPOSITORY, "deadbeef")
+
+    assert result.present is True, result.notes
+    acc = result.accountability
+    for f in (acc.claims_addressee, acc.emergency_stop, acc.insurance, acc.dispute_path):
+        assert f.measured is True and f.confidence == "assumed"
+    assert acc.claims_addressee.value.endswith("(support@provek.dev)")
+    assert acc.dispute_path.value == "contact — (support@provek.dev)"
+    assert acc.emergency_stop.value == (
+        "operator — ssh + service stop halts all automated activity for this repository")
+    assert acc.insurance.value is None and acc.insurance.reason is None
+    s = result.service
+    for f in (s.order_url, s.offering, s.pricing_url, s.terms_url):
+        assert f.reason is NotMeasured.NOT_DECLARED
+
+
+def test_our_own_declaration_moves_nothing_in_verified(monkeypatch):
+    binding = Binding(BindingKind.GIT, OUR_REPOSITORY)
+
+    _stub(monkeypatch, 404, "404: Not Found")
+    empty_acc, _empty_service, empty_claims = decl.apply_declaration(OUR_REPOSITORY, "deadbeef",
+                                                                     None)
+    empty = build(binding, _scores(), ControlMap([], COV), projection(_scores()), PROV,
+                  empty_acc, claims=empty_claims).to_machine()
+
+    _stub(monkeypatch, 200, OUR_DECLARATION.read_text(encoding="utf-8"))
+    our_acc, _our_service, our_claims = decl.apply_declaration(OUR_REPOSITORY, "deadbeef", None)
+    ours = build(binding, _scores(), ControlMap([], COV), projection(_scores()), PROV,
+                 our_acc, claims=our_claims).to_machine()
+
+    assert empty["verified"] == ours["verified"]
+    assert empty["status"] == ours["status"]
+    assert empty["accountability"] != ours["accountability"]

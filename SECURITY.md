@@ -27,16 +27,14 @@ report worth making - by the route below.
 
 ## If you have no GitHub account
 
-**There is no second channel published today, and that is a gap rather than a decision.** No email
-address, key or form belonging to this project's operator appears anywhere in this repository or on
-`provek.dev`; nothing was measured that a reporter could use, and inventing an address here would
-put a contact into a security policy that nobody is reading. This section is `not_measured` until
-the operator supplies a channel and it has been confirmed to receive mail.
+**Write to support@provek.dev.** The address forwards to the operator's mailbox. It was measured,
+not assumed: a test mail sent from an outside address on 2026-12-24 arrived there. That is all that
+was measured. Who else reads that mailbox and how fast an answer comes are `not_measured`, and this
+policy states neither.
 
-Until then the honest instruction is: open a normal public issue saying only that you have
-something to report and asking for a private channel - no details, no reproduction steps. That
-leaks the existence of a finding, which is a real cost, and it is smaller than a report that
-reaches nobody.
+Mail is not encrypted and no key is published here. Send the fact that you have a finding and as
+little detail as lets us answer; the details follow by a route we agree on. The form above stays the
+preferred channel.
 
 ## Scope
 

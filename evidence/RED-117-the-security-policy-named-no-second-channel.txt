@@ -1,0 +1,61 @@
+tree: f6769c6304f3387dbf124ddf581ec13651afd281 (dirty)
+
+T-ACC-01. The new tests run before any edit of SECURITY.md, security.txt or provek.json. The only differences from the tree above are the two test files and this artefact.
+
+$ git status --porcelain
+ M tests/test_declaration.py
+ M tests/test_security_txt_is_served_and_not_expired.py
+?? evidence/RED-117-the-security-policy-named-no-second-channel.txt
+
+$ python3 -m pytest tests/test_security_txt_is_served_and_not_expired.py tests/test_declaration.py -q
+F.F.....................F.                                               [100%]
+=================================== FAILURES ===================================
+_________________________ test_required_fields_present _________________________
+
+    def test_required_fields_present():
+        f = _fields()
+>       assert _contacts() == ["https://github.com/whiteknightonhorse/provek/security/advisories/new",
+                               "mailto:support@provek.dev"]
+E       AssertionError: assert ['https://git...visories/new'] == ['https://git...t@provek.dev']
+E         
+E         Right contains one more item: 'mailto:support@provek.dev'
+E         Use -v to get more diff
+
+tests/test_security_txt_is_served_and_not_expired.py:36: AssertionError
+______________________ test_one_address_on_every_surface _______________________
+
+    def test_one_address_on_every_surface():
+        texts = {p.name: p.read_text(encoding="utf-8")
+                 for p in (ROOT / "SECURITY.md", SEC, ROOT / "provek.json")}
+        for name, text in texts.items():
+            found = set(re.findall(r"[A-Za-z0-9._+-]+@provek\.dev", text))
+>           assert found == {"support@provek.dev"}, f"{name} names {sorted(found)}"
+E           AssertionError: SECURITY.md names []
+E           assert set() == {'support@provek.dev'}
+E             
+E             Extra items in the right set:
+E             'support@provek.dev'
+E             Use -v to get more diff
+
+tests/test_security_txt_is_served_and_not_expired.py:52: AssertionError
+___________ test_our_own_declaration_is_valid_and_names_the_channel ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6c8dc85090>
+
+    def test_our_own_declaration_is_valid_and_names_the_channel(monkeypatch):
+        _stub(monkeypatch, 200, OUR_DECLARATION.read_text(encoding="utf-8"))
+        result = decl.collect_declaration(OUR_REPOSITORY, "deadbeef")
+    
+        assert result.present is True, result.notes
+        acc = result.accountability
+        for f in (acc.claims_addressee, acc.emergency_stop, acc.insurance, acc.dispute_path):
+>           assert f.measured is True and f.confidence == "assumed"
+E           AssertionError: assert (False is True)
+E            +  where False = Fact(value=None, measured=False, reason=<NotMeasured.NOT_DECLARED: 'not_declared'>, confidence=None).measured
+
+tests/test_declaration.py:396: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_security_txt_is_served_and_not_expired.py::test_required_fields_present
+FAILED tests/test_security_txt_is_served_and_not_expired.py::test_one_address_on_every_surface
+FAILED tests/test_declaration.py::test_our_own_declaration_is_valid_and_names_the_channel
+3 failed, 23 passed in 0.41s

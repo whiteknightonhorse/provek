@@ -1,6 +1,10 @@
 {
   "provek_declaration": "1.0.0",
   "accountability": {
+    "claims_addressee": {
+      "type": "natural_person",
+      "contact": "support@provek.dev"
+    },
     "emergency_stop": {
       "exists": true,
       "holder": "operator",
@@ -8,6 +12,10 @@
     },
     "insurance": {
       "exists": false
+    },
+    "dispute_path": {
+      "type": "contact",
+      "detail": "support@provek.dev"
     }
   }
 }

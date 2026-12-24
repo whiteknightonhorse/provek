@@ -38,3 +38,7 @@ witness-saved-records-are-labelled	/witness/	has	not a read made today
 old-witness-reads-go-directly	*	lacks	Reads go directly from your browser
 llms-witness-line-is-dated	/llms.txt	has	As of 2026-12-22 the page shows saved records only
 witness-relay-says-off	/api/witness-submit	has	no check can be written
+security-txt-names-the-mail-channel	/.well-known/security.txt	has	Contact: mailto:support@provek.dev
+security-md-names-the-mail-channel	https://raw.githubusercontent.com/whiteknightonhorse/provek/main/SECURITY.md	has	Write to support@provek.dev
+old-no-second-channel	https://raw.githubusercontent.com/whiteknightonhorse/provek/main/SECURITY.md	lacks	There is no second channel published today
+declaration-names-the-addressee	https://raw.githubusercontent.com/whiteknightonhorse/provek/main/provek.json	has	"contact": "support@provek.dev"

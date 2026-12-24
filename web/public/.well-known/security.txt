@@ -1,4 +1,5 @@
 Contact: https://github.com/whiteknightonhorse/provek/security/advisories/new
+Contact: mailto:support@provek.dev
 Policy: https://github.com/whiteknightonhorse/provek/blob/main/SECURITY.md
 Preferred-Languages: en
 Expires: 2027-10-23T00:00:00.000Z

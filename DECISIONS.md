@@ -2817,6 +2817,7 @@ and the four-world contract in `src/collector/declaration.py` already say everyt
 depend on; nothing here needed rearming. What was missing was a `provek.json` this project's own
 subjects could be measured from, and a place recording why the emptiness that preceded it was a
 correct reading rather than a bug report waiting to be filed again.
+For `provek`: answered by D-91.
 
 
 ## D-45. Specification revision 1.4 is ratified: the phase grid is renumbered, and the §8.3 erratum becomes a norm
@@ -4606,3 +4607,19 @@ Date: 2026-12-22. Source: Fable rulings PROVEK-80 ruling-1 and ruling-2.
 **Not changed.** D-55, D-86 and the window of D-88.
 
 Evidence: `evidence/RED-110-the-auto-merge-trigger-was-blocked-by-github.txt`.
+
+## D-91. Provek names who answers: support@provek.dev
+
+Date: 2026-12-24. Source: Fable ruling BACKLOG-INCUBATOR-1222 ruling-3 and the operator's answers of the same day.
+
+**Declared.** support@provek.dev is the claims addressee (type `natural_person`), the dispute path (type `contact`) and the second security channel. It is written in `provek.json`, `SECURITY.md` and `security.txt`.
+
+**Measured.** One test mail from an outside address arrived on 2026-12-24; an earlier outside mail arrived on 2026-10-20.
+
+**Not measured.** Who else reads the mailbox and how fast an answer comes. No answer time is promised.
+
+**Interested party.** We are the subject here. The declaration is self-declared, carries confidence `assumed`, and cannot move the level, the projection or any count this project publishes about itself; `tests/test_declaration.py` proves it on this file.
+
+**The stale sentence.** From 2026-10-26 to 2026-12-24 `SECURITY.md` and `docs/ALERT_TRIAGE.md` said that no email address of the operator appeared in this repository or on provek.dev, while /apply/ published partners@provek.dev. The sentence is removed from `SECURITY.md`; the triage record keeps it with a dated line beside it.
+
+**Not decided.** A key for encrypted mail, a response time, the declarations of the operator's other repositories.

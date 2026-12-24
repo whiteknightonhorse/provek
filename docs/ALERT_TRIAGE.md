@@ -178,6 +178,8 @@ measured to go. `SECURITY.md` says so and gives the least-bad interim route rath
 an address, and that section stays `not_measured` until the operator supplies a channel and it is
 confirmed to receive mail.
 
+As of 2026-12-24 the gap is closed: `SECURITY.md` names support@provek.dev, measured to receive mail on 2026-12-24 (D-91).
+
 **The finding this file raised against itself is closed.** The first act ended by noting that
 `web/src/App.tsx:281` interpolated an unvalidated route substring into a fetch path, unflagged by
 any scanner, and that *"a finding this triage produced itself is the one most likely to go
