@@ -1,0 +1,171 @@
+tree: e272b61dae344355f047341ed5431f8509bc30e1 (dirty)
+(the tree: src/ is unedited; the only change is the three tests appended to tests/test_reissue_obligation.py)
+$ ~/orchestra/testenv/bin/python -m pytest tests/test_reissue_obligation.py -q
+...........................FF.                                           [100%]
+=================================== FAILURES ===================================
+___ test_an_emitted_reading_marked_read_without_a_timestamp_is_not_compared ____
+
+    def test_an_emitted_reading_marked_read_without_a_timestamp_is_not_compared():
+        """`read_run` never builds this state; the dataclass allows it, and it raised TypeError."""
+>       out = C.findings(_run(ran_days_ago=0), NOW, _watch(),
+                         emitted=C.CohortRun(C.ReadState.READ))
+
+tests/test_reissue_obligation.py:536: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = CohortRun(state=<ReadState.READ: 'read'>, generated_at=datetime.datetime(2026, 8, 20, 12, 0, tzinfo=datetime.timezone.utc), earliest_valid_until=datetime.datetime(2026, 9, 19, 12, 0, tzinfo=datetime.timezone.utc), rows=8)
+now = datetime.datetime(2026, 8, 20, 12, 0, tzinfo=datetime.timezone.utc)
+watch = TargetWatch(record=<RecordState.READ: 'read'>, checked_at=datetime.datetime(2026, 8, 20, 12, 0, tzinfo=datetime.timezo...tState.NO_TARGET: 'no_target'>, addresses=(), rows=(), source_url=None, attempt_rows=(), attempt=None, attempt_at=None)
+emitted = CohortRun(state=<ReadState.READ: 'read'>, generated_at=None, earliest_valid_until=None, rows=None)
+
+    def findings(run: CohortRun, now: datetime, watch: TargetWatch,
+                 emitted: CohortRun | None = None) -> list[str]:
+        """Named findings, or an empty list. Empty means CHECKED AND CLEAN, never "did not look"."""
+        out: list[str] = []
+    
+        if run.state is not ReadState.READ and run.generated_at is None:
+            out.append(
+                f"NOT MEASURED: the shipped registry at {SHIPPED.as_posix()} is {run.state.value}, so "
+                "how long ago the cohort last ran WAS NOT ESTABLISHED. The obligation below is "
+                "reported as NOT ASSESSED for the same reason, and neither line says the cohort failed "
+                "to run - that is a different fact and this instrument cannot see it")
+        elif run.state is not ReadState.READ:
+            # A partial read is not a failed one. `generated_at` parsed, so the interval below IS
+            # assessed on a real measurement, and only the rest of the document is missing.
+            out.append(
+                f"PARTIALLY READ: the shipped registry at {SHIPPED.as_posix()} is {run.state.value}. "
+                "`generated_at` was read, so the interval below is assessed on it; what is unknown is "
+                "everything the missing part would have said")
+    
+        out.extend(declare(run, watch).sweep(now))
+    
+        # THE DEADLINE MUST LAND BEFORE THE LAPSE IT EXISTS TO PREVENT.
+        #
+        # `MAX_AGE[BEFORE_REISSUE]` is derived from a copy of the passport's validity window. This is
+        # the measurement that keeps the copy honest: it compares the interval against the window the
+        # SHIPPED rows actually carry, so shortening the validity anywhere turns into a finding here
+        # instead of into a warning that arrives after the rows have already gone stale.
+        #
+        # The comparison is between two WINDOWS rather than between two instants, so that it does not
+        # silently depend on `cohort.py` stamping `generated_at` and `valid_until` from one clock read.
+        if run.generated_at is not None and run.earliest_valid_until is not None:
+            published_window = run.earliest_valid_until - run.generated_at
+            needed = MAX_AGE[Interval.BEFORE_REISSUE] + RENEWAL_MARGIN
+            if needed > published_window + POLICY_TOLERANCE:
+                out.append(
+                    f"DEADLINE TOO LATE TO ACT ON: the {Interval.BEFORE_REISSUE.value} interval plus a "
+                    f"{RENEWAL_MARGIN.days}-day margin needs {needed.days} days of validity, and the "
+                    f"shipped rows carry {published_window.days}. The re-issue finding would arrive "
+                    f"with less than {RENEWAL_MARGIN.days} days left to act on it: the interval and "
+                    "the published validity window have diverged")
+    
+        if run.rows == 0:
+            out.append("EMPTY SHIPPED REGISTRY: the file was read and lists no subjects. That is a "
+                       "measured zero, not an unread file, and no row can be re-issued from it")
+        elif run.rows and run.earliest_valid_until is None:
+            out.append(
+                f"NOT MEASURED: {run.rows} rows ship and not one carries a readable `valid_until`, so "
+                "the date this obligation exists to beat IS UNKNOWN. The interval above still fires on "
+                "time; what cannot be checked is whether firing on time is early enough")
+    
+        # "The cohort ran" and "the run reached the artefact that ships" are separate facts, and the
+        # copy between them is made by hand. A fresh emitted file beside a stale shipped one is the
+        # state in which the obligation above reads clean for the wrong reason.
+        if emitted is not None and run.state is ReadState.READ:
+            if emitted.state is not ReadState.READ:
+                # A comparison that stands down when half its input is missing prints the same nothing
+                # as a comparison that ran and found the copies in step. This module gives six names to
+                # failures of one file and gave none to failures of the other. Found by Fable.
+                out.append(
+                    f"NOT COMPARED: {EMITTED.as_posix()} is {emitted.state.value}, so whether the last "
+                    "cohort run reached the copy that ships WAS NOT CHECKED")
+>           elif emitted.generated_at > run.generated_at:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: '>' not supported between instances of 'NoneType' and 'datetime.datetime'
+
+src/liveness/commitments.py:519: TypeError
+____ test_a_shipped_reading_marked_read_without_a_timestamp_is_not_compared ____
+
+    def test_a_shipped_reading_marked_read_without_a_timestamp_is_not_compared():
+>       out = C.findings(C.CohortRun(C.ReadState.READ), NOW, _watch(), emitted=_run(ran_days_ago=0))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reissue_obligation.py:542: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+run = CohortRun(state=<ReadState.READ: 'read'>, generated_at=None, earliest_valid_until=None, rows=None)
+now = datetime.datetime(2026, 8, 20, 12, 0, tzinfo=datetime.timezone.utc)
+watch = TargetWatch(record=<RecordState.READ: 'read'>, checked_at=datetime.datetime(2026, 8, 20, 12, 0, tzinfo=datetime.timezo...tState.NO_TARGET: 'no_target'>, addresses=(), rows=(), source_url=None, attempt_rows=(), attempt=None, attempt_at=None)
+emitted = CohortRun(state=<ReadState.READ: 'read'>, generated_at=datetime.datetime(2026, 8, 20, 12, 0, tzinfo=datetime.timezone.utc), earliest_valid_until=datetime.datetime(2026, 9, 19, 12, 0, tzinfo=datetime.timezone.utc), rows=8)
+
+    def findings(run: CohortRun, now: datetime, watch: TargetWatch,
+                 emitted: CohortRun | None = None) -> list[str]:
+        """Named findings, or an empty list. Empty means CHECKED AND CLEAN, never "did not look"."""
+        out: list[str] = []
+    
+        if run.state is not ReadState.READ and run.generated_at is None:
+            out.append(
+                f"NOT MEASURED: the shipped registry at {SHIPPED.as_posix()} is {run.state.value}, so "
+                "how long ago the cohort last ran WAS NOT ESTABLISHED. The obligation below is "
+                "reported as NOT ASSESSED for the same reason, and neither line says the cohort failed "
+                "to run - that is a different fact and this instrument cannot see it")
+        elif run.state is not ReadState.READ:
+            # A partial read is not a failed one. `generated_at` parsed, so the interval below IS
+            # assessed on a real measurement, and only the rest of the document is missing.
+            out.append(
+                f"PARTIALLY READ: the shipped registry at {SHIPPED.as_posix()} is {run.state.value}. "
+                "`generated_at` was read, so the interval below is assessed on it; what is unknown is "
+                "everything the missing part would have said")
+    
+        out.extend(declare(run, watch).sweep(now))
+    
+        # THE DEADLINE MUST LAND BEFORE THE LAPSE IT EXISTS TO PREVENT.
+        #
+        # `MAX_AGE[BEFORE_REISSUE]` is derived from a copy of the passport's validity window. This is
+        # the measurement that keeps the copy honest: it compares the interval against the window the
+        # SHIPPED rows actually carry, so shortening the validity anywhere turns into a finding here
+        # instead of into a warning that arrives after the rows have already gone stale.
+        #
+        # The comparison is between two WINDOWS rather than between two instants, so that it does not
+        # silently depend on `cohort.py` stamping `generated_at` and `valid_until` from one clock read.
+        if run.generated_at is not None and run.earliest_valid_until is not None:
+            published_window = run.earliest_valid_until - run.generated_at
+            needed = MAX_AGE[Interval.BEFORE_REISSUE] + RENEWAL_MARGIN
+            if needed > published_window + POLICY_TOLERANCE:
+                out.append(
+                    f"DEADLINE TOO LATE TO ACT ON: the {Interval.BEFORE_REISSUE.value} interval plus a "
+                    f"{RENEWAL_MARGIN.days}-day margin needs {needed.days} days of validity, and the "
+                    f"shipped rows carry {published_window.days}. The re-issue finding would arrive "
+                    f"with less than {RENEWAL_MARGIN.days} days left to act on it: the interval and "
+                    "the published validity window have diverged")
+    
+        if run.rows == 0:
+            out.append("EMPTY SHIPPED REGISTRY: the file was read and lists no subjects. That is a "
+                       "measured zero, not an unread file, and no row can be re-issued from it")
+        elif run.rows and run.earliest_valid_until is None:
+            out.append(
+                f"NOT MEASURED: {run.rows} rows ship and not one carries a readable `valid_until`, so "
+                "the date this obligation exists to beat IS UNKNOWN. The interval above still fires on "
+                "time; what cannot be checked is whether firing on time is early enough")
+    
+        # "The cohort ran" and "the run reached the artefact that ships" are separate facts, and the
+        # copy between them is made by hand. A fresh emitted file beside a stale shipped one is the
+        # state in which the obligation above reads clean for the wrong reason.
+        if emitted is not None and run.state is ReadState.READ:
+            if emitted.state is not ReadState.READ:
+                # A comparison that stands down when half its input is missing prints the same nothing
+                # as a comparison that ran and found the copies in step. This module gives six names to
+                # failures of one file and gave none to failures of the other. Found by Fable.
+                out.append(
+                    f"NOT COMPARED: {EMITTED.as_posix()} is {emitted.state.value}, so whether the last "
+                    "cohort run reached the copy that ships WAS NOT CHECKED")
+>           elif emitted.generated_at > run.generated_at:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: '>' not supported between instances of 'datetime.datetime' and 'NoneType'
+
+src/liveness/commitments.py:519: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_reissue_obligation.py::test_an_emitted_reading_marked_read_without_a_timestamp_is_not_compared
+FAILED tests/test_reissue_obligation.py::test_a_shipped_reading_marked_read_without_a_timestamp_is_not_compared
+2 failed, 28 passed in 1.48s
+rc=1

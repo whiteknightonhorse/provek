@@ -1,0 +1,222 @@
+tree: e272b61dae344355f047341ed5431f8509bc30e1 (dirty)
+T-MY-05, mypy 2.5.0. Base = git archive of e272b61; edited = tracked files of the working tree.
+
+== step 1: premise, taken before any edit ==
+$ date -u +%F
+2026-12-24
+$ git status --porcelain
+(empty)
+$ grep -n '^CEILING' scripts/check_mypy_ceiling.py
+26:CEILING = {"2.4.0": 43, "2.4.1": 41, "2.5.0": 26}
+$ ~/orchestra/lintenv/bin/python scripts/check_mypy_ceiling.py   (rc=0)
+src/liveness/commitments.py:210: error: Argument 2 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "datetime | None"  [arg-type]
+src/liveness/commitments.py:210: error: Argument 2 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "TargetState | None"  [arg-type]
+src/liveness/commitments.py:210: error: Argument 2 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "tuple[str, ...]"  [arg-type]
+src/liveness/commitments.py:210: error: Argument 2 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "str | None"  [arg-type]
+src/liveness/commitments.py:213: error: Argument 3 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "TargetState | None"  [arg-type]
+src/liveness/commitments.py:213: error: Argument 3 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "tuple[str, ...]"  [arg-type]
+src/liveness/commitments.py:213: error: Argument 3 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "str | None"  [arg-type]
+src/liveness/commitments.py:213: error: Argument 3 to "TargetWatch" has incompatible type "**dict[str, tuple[str, ...] | str | datetime | None]"; expected "datetime | None"  [arg-type]
+src/liveness/commitments.py:519: error: Unsupported operand types for > ("datetime" and "None")  [operator]
+src/liveness/commitments.py:519: error: Unsupported operand types for < ("datetime" and "None")  [operator]
+src/liveness/commitments.py:519: error: Unsupported left operand type for > ("None")  [operator]
+src/liveness/commitments.py:519: note: Both left and right operands are unions
+src/liveness/commitments.py:522: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:523: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:525: error: Unsupported operand types for < ("datetime" and "None")  [operator]
+src/liveness/commitments.py:525: error: Unsupported operand types for > ("datetime" and "None")  [operator]
+src/liveness/commitments.py:525: error: Unsupported left operand type for < ("None")  [operator]
+src/liveness/commitments.py:525: note: Both left and right operands are unions
+src/liveness/commitments.py:539: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:540: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:567: error: Unsupported operand types for + ("None" and "timedelta")  [operator]
+src/liveness/commitments.py:567: note: Left operand is of type "datetime | None"
+src/liveness/commitments.py:569: error: Unsupported operand types for + ("None" and "timedelta")  [operator]
+src/liveness/commitments.py:569: note: Left operand is of type "datetime | None"
+src/liveness/commitments.py:570: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:571: error: Item "timedelta" of "datetime | timedelta" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:572: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:576: error: Item "None" of "TargetState | None" has no attribute "value"  [union-attr]
+src/liveness/commitments.py:577: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:577: error: Item "timedelta" of "datetime | timedelta" has no attribute "isoformat"  [union-attr]
+mypy: 26 errors - advisory under ceiling 26 (mypy 2.5.0, pinned)
+$ grep ": error:" | cut -d: -f1,2 | sort | uniq -c
+      4 src/liveness/commitments.py:210
+      4 src/liveness/commitments.py:213
+      3 src/liveness/commitments.py:519
+      1 src/liveness/commitments.py:522
+      1 src/liveness/commitments.py:523
+      3 src/liveness/commitments.py:525
+      1 src/liveness/commitments.py:539
+      1 src/liveness/commitments.py:540
+      1 src/liveness/commitments.py:567
+      1 src/liveness/commitments.py:569
+      1 src/liveness/commitments.py:570
+      1 src/liveness/commitments.py:571
+      1 src/liveness/commitments.py:572
+      1 src/liveness/commitments.py:576
+      2 src/liveness/commitments.py:577
+split: 8 on the two return lines of read_watch (210, 213), 10 in findings (519-540), 8 in main (567-577)
+numbers taken: RED-118, MEASURED-039
+
+== step 3: the probe, /tmp/MY05/probe.py ==
+"""T-MY-05 probe: read_watch, findings and sweep, one line per case."""
+import json
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from src.liveness import commitments as C
+
+NOW = datetime(2026, 12, 22, 0, 0, 0, tzinfo=timezone.utc)
+BASE = Path("/tmp/MY05")
+AT = NOW.isoformat()
+ADDR = ["0x8004" + "c" * 36, "0x8004" + "d" * 36]
+ROWS = ["| Mainnet | " + ADDR[0] + " |", "| Base | " + ADDR[1] + " |"]
+
+
+def case(name, fn):
+    try:
+        print(name, "::", repr(fn()))
+    except Exception as e:  # every exception, per case
+        print(name, "::", "raised " + type(e).__name__)
+
+
+def rec(measurement, at=AT, attempt="no_target"):
+    return {"source_url": "https://example.invalid/README.md",
+            "last_attempt": {"at": at, "state": attempt}, "measurement": measurement}
+
+
+def full(state, addrs, rows):
+    return {"checked_at": AT, "state": state, "validation_registry_addresses": addrs,
+            "validation_registry_rows": rows}
+
+
+no_key = rec(None)
+del no_key["measurement"]
+records = [
+    ("no_file", None),
+    ("not_json", "{not json"),
+    ("empty_object", {}),
+    ("no_measurement_key", no_key),
+    ("measurement_null", rec(None)),
+    ("no_checked_at", rec({"state": "no_target"})),
+    ("checked_at_int", rec({"checked_at": 1755000000, "state": "no_target"})),
+    ("checked_at_not_time", rec({"checked_at": "yesterday", "state": "no_target"})),
+    ("no_state", rec({"checked_at": AT})),
+    ("unknown_state", rec({"checked_at": AT, "state": "sort of fine"})),
+    ("full_no_target", rec(full("no_target", [], []))),
+    ("full_target_present", rec(full("target_present", ADDR, ROWS), attempt="target_present")),
+    ("attempt_time_bad", rec(full("no_target", [], []), at="yesterday")),
+]
+
+watches = []
+for name, doc in records:
+    path = BASE / "records" / (name + ".json")
+    if doc is None:
+        path.unlink(missing_ok=True)
+    else:
+        path.write_text(doc if isinstance(doc, str) else json.dumps(doc), encoding="utf-8")
+    case("read_watch " + name, lambda: C.read_watch(path))
+    watches.append((name, path))
+
+
+def registry(name, doc):
+    path = BASE / "runs" / (name + ".json")
+    if doc is None:
+        path.unlink(missing_ok=True)
+    else:
+        path.write_text(doc if isinstance(doc, str) else json.dumps(doc), encoding="utf-8")
+    return C.read_run(path)
+
+
+def doc(age, window, rows):
+    gen = NOW - timedelta(days=age)
+    row = {} if window is None else {"valid_until": (gen + timedelta(days=window)).isoformat()}
+    return {"generated_at": gen.isoformat(), "subjects": [dict(row) for _ in range(rows)]}
+
+
+runs = [
+    ("file_absent", registry("absent", None)),
+    ("not_json", registry("not_json", "{not json")),
+    ("no_subjects", registry("no_subjects", {"generated_at": AT})),
+    ("rows_0", registry("rows_0", doc(0, 30, 0))),
+    ("rows_8_no_valid_until", registry("no_vu", doc(0, None, 8))),
+    ("fresh_30", registry("fresh", doc(0, 30, 8))),
+    ("old_40", registry("old", doc(40, 30, 8))),
+    ("window_20", registry("w20", doc(0, 20, 8))),
+    ("read_no_generated_at", C.CohortRun(C.ReadState.READ)),
+]
+
+
+def emitted_for(run):
+    base = run.generated_at or NOW
+
+    def at(delta):
+        return C.CohortRun(C.ReadState.READ, generated_at=base + delta,
+                           earliest_valid_until=base + timedelta(days=30), rows=8)
+
+    return [("none", None), ("not_json", C.CohortRun(C.ReadState.NOT_JSON)),
+            ("same", at(timedelta(0))), ("later", at(timedelta(days=1))),
+            ("earlier", at(timedelta(days=-1))),
+            ("read_no_generated_at", C.CohortRun(C.ReadState.READ))]
+
+
+for rname, run in runs:
+    for ename, emitted in emitted_for(run):
+        for wname, path in watches:
+            case(f"findings run={rname} emitted={ename} watch={wname}",
+                 lambda: C.findings(run, NOW, C.read_watch(path), emitted=emitted))
+
+ROOT = Path(C.__file__).resolve().parents[2]
+case("sweep tracked", lambda: C.sweep(NOW, root=ROOT))
+
+== step 4: base run ==
+$ git archive HEAD | tar -x -C /tmp/MY05/A; PYTHONPATH=/tmp/MY05/A python3 probe.py > A.txt   (rc=0, Python 3.10.12)
+$ wc -l A.txt
+716
+$ grep -c 'raised TypeError' A.txt   (T)
+117
+
+== step 7: edited run ==
+$ PYTHONPATH=/tmp/MY05/B python3 probe.py > B.txt   (rc=0)
+$ wc -l A.txt B.txt
+    716 A.txt
+    716 B.txt
+   1432 total
+$ diff A.txt B.txt | grep -c '^<'
+117
+$ diff A.txt B.txt | grep '^<' | grep -vc 'raised TypeError'
+0
+$ grep -c 'raised' B.txt
+0
+$ diff A.txt B.txt | grep '^>' | grep -vc 'NOT COMPARED: a registry reading is marked read'
+0
+$ diff A.txt B.txt | head -10
+313,325c313,325
+< findings run=rows_0 emitted=read_no_generated_at watch=no_file :: raised TypeError
+< findings run=rows_0 emitted=read_no_generated_at watch=not_json :: raised TypeError
+< findings run=rows_0 emitted=read_no_generated_at watch=empty_object :: raised TypeError
+< findings run=rows_0 emitted=read_no_generated_at watch=no_measurement_key :: raised TypeError
+< findings run=rows_0 emitted=read_no_generated_at watch=measurement_null :: raised TypeError
+< findings run=rows_0 emitted=read_no_generated_at watch=no_checked_at :: raised TypeError
+< findings run=rows_0 emitted=read_no_generated_at watch=checked_at_int :: raised TypeError
+< findings run=rows_0 emitted=read_no_generated_at watch=checked_at_not_time :: raised TypeError
+< findings run=rows_0 emitted=read_no_generated_at watch=no_state :: raised TypeError
+$ diff A.txt B.txt | grep '^>' | head -3
+> findings run=rows_0 emitted=read_no_generated_at watch=no_file :: ["NOT ASSESSED: validation_target_watch's evidence (a run of scripts/watch_validation_registry.py against the ERC-8004 deployment list, recorded in public/erc8004/validation_registry.json) could not be read, so whether it met its while_blocked interval IS UNKNOWN - which is neither silence nor health", 'EMPTY SHIPPED REGISTRY: the file was read and lists no subjects. That is a measured zero, not an unread file, and no row can be re-issued from it', 'NOT COMPARED: a registry reading is marked read and carries no generated_at (public/registry/registry.json), so whether the last cohort run reached the copy that ships WAS NOT CHECKED. read_run() never builds this state; what did is not knowable from here', 'NOT MEASURED: the watch record at public/erc8004/validation_registry.json is check_did_not_run:record_absent, so neither when the ERC-8004 deployment list was last read NOR what it said WAS ESTABLISHED. The obligation below is NOT ASSESSED for the same reason, and none of this says the watch failed to run - that is a different fact and this instrument cannot see it. Remedy: `python3 scripts/watch_validation_registry.py` (the read itself needs no credential), `python3 -m src.liveness.commitments` to see the reading, then `git commit -m ...` public/erc8004/validation_registry.json and `./scripts/push.sh`. No deploy: the record is not part of the site. A run that establishes nothing still writes - into the attempt block, never over the measurement - so it stays committable and this finding stays visible until a run succeeds.']
+> findings run=rows_0 emitted=read_no_generated_at watch=not_json :: ["NOT ASSESSED: validation_target_watch's evidence (a run of scripts/watch_validation_registry.py against the ERC-8004 deployment list, recorded in public/erc8004/validation_registry.json) could not be read, so whether it met its while_blocked interval IS UNKNOWN - which is neither silence nor health", 'EMPTY SHIPPED REGISTRY: the file was read and lists no subjects. That is a measured zero, not an unread file, and no row can be re-issued from it', 'NOT COMPARED: a registry reading is marked read and carries no generated_at (public/registry/registry.json), so whether the last cohort run reached the copy that ships WAS NOT CHECKED. read_run() never builds this state; what did is not knowable from here', 'NOT MEASURED: the watch record at public/erc8004/validation_registry.json is unreadable:not_json, so neither when the ERC-8004 deployment list was last read NOR what it said WAS ESTABLISHED. The obligation below is NOT ASSESSED for the same reason, and none of this says the watch failed to run - that is a different fact and this instrument cannot see it. Remedy: `python3 scripts/watch_validation_registry.py` (the read itself needs no credential), `python3 -m src.liveness.commitments` to see the reading, then `git commit -m ...` public/erc8004/validation_registry.json and `./scripts/push.sh`. No deploy: the record is not part of the site. A run that establishes nothing still writes - into the attempt block, never over the measurement - so it stays committable and this finding stays visible until a run succeeds.']
+> findings run=rows_0 emitted=read_no_generated_at watch=empty_object :: ["NOT ASSESSED: validation_target_watch's evidence (a run of scripts/watch_validation_registry.py against the ERC-8004 deployment list, recorded in public/erc8004/validation_registry.json) could not be read, so whether it met its while_blocked interval IS UNKNOWN - which is neither silence nor health", 'EMPTY SHIPPED REGISTRY: the file was read and lists no subjects. That is a measured zero, not an unread file, and no row can be re-issued from it', 'NOT COMPARED: a registry reading is marked read and carries no generated_at (public/registry/registry.json), so whether the last cohort run reached the copy that ships WAS NOT CHECKED. read_run() never builds this state; what did is not knowable from here', 'NOT MEASURED: the watch record at public/erc8004/validation_registry.json is unreadable:no_last_attempt, so neither when the ERC-8004 deployment list was last read NOR what it said WAS ESTABLISHED. The obligation below is NOT ASSESSED for the same reason, and none of this says the watch failed to run - that is a different fact and this instrument cannot see it. Remedy: `python3 scripts/watch_validation_registry.py` (the read itself needs no credential), `python3 -m src.liveness.commitments` to see the reading, then `git commit -m ...` public/erc8004/validation_registry.json and `./scripts/push.sh`. No deploy: the record is not part of the site. A run that establishes nothing still writes - into the attempt block, never over the measurement - so it stays committable and this finding stays visible until a run succeeds.']
+
+== step 8: the count ==
+$ ~/orchestra/lintenv/bin/python -m mypy src --ignore-missing-imports --no-error-summary   (rc=1)
+src/liveness/commitments.py:577: error: Unsupported operand types for + ("None" and "timedelta")  [operator]
+src/liveness/commitments.py:577: note: Left operand is of type "datetime | None"
+src/liveness/commitments.py:579: error: Unsupported operand types for + ("None" and "timedelta")  [operator]
+src/liveness/commitments.py:579: note: Left operand is of type "datetime | None"
+src/liveness/commitments.py:580: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:581: error: Item "timedelta" of "datetime | timedelta" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:582: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:586: error: Item "None" of "TargetState | None" has no attribute "value"  [union-attr]
+src/liveness/commitments.py:587: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:587: error: Item "timedelta" of "datetime | timedelta" has no attribute "isoformat"  [union-attr]
+errors: 8, all in main() of src/liveness/commitments.py

@@ -201,16 +201,18 @@ def read_watch(path: Path) -> TargetWatch:
     """
     r = read_record(path)
     attempt_at = _parse_ts(r.attempt_at_raw)
-    common = dict(target=r.target, addresses=r.validation_addresses, rows=r.validation_rows,
-                  source_url=r.source_url, attempt=r.attempt, attempt_at=attempt_at,
-                  attempt_rows=r.attempt_rows)
     if r.checked_at_raw is None:
         # No measurement block, or none that got this far. `record` already distinguishes "the file
         # says no measurement has ever been taken" (READ) from "the field was unusable".
-        return TargetWatch(r.state, **common)
+        return TargetWatch(r.state, target=r.target, addresses=r.validation_addresses,
+                           rows=r.validation_rows, source_url=r.source_url, attempt=r.attempt,
+                           attempt_at=attempt_at, attempt_rows=r.attempt_rows)
     checked_at = _parse_ts(r.checked_at_raw)
     state = r.state if checked_at is not None else RecordState.BAD_CHECKED_AT
-    return TargetWatch(state, checked_at=checked_at, **common)
+    return TargetWatch(state, checked_at=checked_at, target=r.target,
+                       addresses=r.validation_addresses, rows=r.validation_rows,
+                       source_url=r.source_url, attempt=r.attempt, attempt_at=attempt_at,
+                       attempt_rows=r.attempt_rows)
 
 
 def declare(run: CohortRun, watch: TargetWatch) -> Registry:
@@ -516,6 +518,14 @@ def findings(run: CohortRun, now: datetime, watch: TargetWatch,
             out.append(
                 f"NOT COMPARED: {EMITTED.as_posix()} is {emitted.state.value}, so whether the last "
                 "cohort run reached the copy that ships WAS NOT CHECKED")
+        elif emitted.generated_at is None or run.generated_at is None:
+            which = " and ".join(
+                path.as_posix() for path, reading in ((SHIPPED, run), (EMITTED, emitted))
+                if reading.generated_at is None)
+            out.append(
+                f"NOT COMPARED: a registry reading is marked read and carries no generated_at "
+                f"({which}), so whether the last cohort run reached the copy that ships WAS NOT "
+                "CHECKED. read_run() never builds this state; what did is not knowable from here")
         elif emitted.generated_at > run.generated_at:
             out.append(
                 f"RUN NOT SHIPPED: {EMITTED.as_posix()} was generated at "

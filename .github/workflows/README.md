@@ -190,8 +190,8 @@ exactly that. Three things hold it now:
   land inside the sixty after which GitHub disables a public repository's schedule: a deadline past
   that is unreachable by the clock in the exact state it exists for.
 
-**The ceiling.** While the advisory lasts, the backlog may not grow: 26 errors under mypy 2.5.0
-(`CEILING` in `scripts/check_mypy_ceiling.py`, D-65 Decision 3; it was 41 under 2.5.0 before T-MY-04, 41 under 2.4.1 and 43 under 2.4.0). The ceiling is keyed by the pinned
+**The ceiling.** While the advisory lasts, the backlog may not grow: 8 errors under mypy 2.5.0
+(`CEILING` in `scripts/check_mypy_ceiling.py`, D-65 Decision 3; it was 26 before T-MY-05, 41 under 2.5.0 before T-MY-04, 41 under 2.4.1 and 43 under 2.4.0). The ceiling is keyed by the pinned
 version, so a Dependabot bump of mypy is red in the `lint` job until a count is measured under the
 new pin and added in the same commit — automerge waits, by design. CI runs the script with the
 interpreter that installed `requirements/ci-lint.txt`; the door runs it with `~/orchestra/lintenv`
@@ -222,6 +222,12 @@ changed between the two readings, and 0 errors are gone and 0 are new under 2.5.
 a `None` or an `object` that an invariant of `Measurement`, `Fact` or `RegistryConfig` already
 excluded, and one was a crash on an unconfigured RPC url. The same probe on the tree before and
 after printed the same lines but that one.
+
+**The sixth reading, measured 2026-12-24 under the pinned `mypy==2.5.0`:** **8 errors in 1 file**
+(`evidence/MEASURED-039-*`). T-MY-05 repaired 18 in `src/liveness/commitments.py`: 8 were a `**dict`
+that hid the argument types, and 10 were a comparison that crashed on a registry reading marked
+`read` without a timestamp, a state no reader builds and that is a named finding now. The 8 left are
+in that module's `main()`.
 
 The date can be moved. Doing so requires ratifying it in `DECISIONS.md` with the count that
 justifies it, which is a decision; drift is what the deadline removes, not deliberate extension.

@@ -527,3 +527,48 @@ def test_the_real_deadline_lands_before_the_real_lapse():
     # is now one implementation of the rule and this test calls it. Found by Fable.
     late = [f for f in C.findings(run, run.generated_at, _watch(at=run.generated_at)) if "DEADLINE TOO LATE" in f]
     assert late == [], late
+
+
+# --- a reading marked `read` with no timestamp is named, not compared (T-MY-05) ------------------
+
+def test_an_emitted_reading_marked_read_without_a_timestamp_is_not_compared():
+    """`read_run` never builds this state; the dataclass allows it, and it raised TypeError."""
+    out = C.findings(_run(ran_days_ago=0), NOW, _watch(),
+                     emitted=C.CohortRun(C.ReadState.READ))
+    assert any(f.startswith("NOT COMPARED") and C.EMITTED.as_posix() in f for f in out), out
+
+
+def test_a_shipped_reading_marked_read_without_a_timestamp_is_not_compared():
+    out = C.findings(C.CohortRun(C.ReadState.READ), NOW, _watch(), emitted=_run(ran_days_ago=0))
+    assert any(f.startswith("NOT COMPARED") and C.SHIPPED.as_posix() in f for f in out), out
+
+
+def test_read_watch_passes_every_field_of_the_record(tmp_path: Path):
+    """Distinct values in every slot, so a swap of two arguments cannot pass."""
+    import json
+
+    from src.transport.erc8004_deployment import read_record
+
+    checked_at = NOW - timedelta(days=2)
+    attempt_at = NOW - timedelta(days=1)
+    p = tmp_path / "record.json"
+    p.write_text(json.dumps({
+        "source_url": "https://example.invalid/README.md",
+        "last_attempt": {"at": attempt_at.isoformat(), "state": "no_target",
+                         "validation_registry_rows": ["attempt row"]},
+        "measurement": {"checked_at": checked_at.isoformat(), "state": "target_present",
+                        "validation_registry_addresses": ["0x8004" + "c" * 36],
+                        "validation_registry_rows": ["measurement row"]},
+    }), encoding="utf-8")
+
+    r = read_record(p)
+    watch = C.read_watch(p)
+    assert watch.record is r.state
+    assert watch.target is r.target
+    assert watch.addresses == r.validation_addresses
+    assert watch.rows == r.validation_rows
+    assert watch.source_url == r.source_url
+    assert watch.attempt is r.attempt
+    assert watch.attempt_rows == r.attempt_rows
+    assert watch.checked_at == checked_at
+    assert watch.attempt_at == attempt_at
