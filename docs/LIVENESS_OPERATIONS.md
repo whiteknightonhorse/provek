@@ -439,7 +439,9 @@ is at the door or in the daily gates run; no module decides what to do about it,
 
 `PROVEK_ONLY=<subject> python3 scripts/cohort.py` measures the named subjects and carries every
 other row forward, and it also carries the document's `generated_at` forward (D-68): the document
-clock is the full cohort's, the new row's own time is its `issued_at`. Re-stamping the document
+clock is the full cohort's, the new row's own time is its `issued_at`. The document also carries
+`written_at`, the time the file was written; after a full run the two are equal, after an
+incremental run `written_at` is later and no row is issued after it (D-94). Re-stamping the document
 from an intake run made the window between `generated_at` and the carried rows' `valid_until`
 shorter than the re-issue need (measured 2026-10-23: 30 d − 1 h 22 min against 30 d, five refused
 commits). With no readable previous `generated_at` the incremental run refuses; run the full cohort.
@@ -447,20 +449,21 @@ commits). With no readable previous `generated_at` the incremental run refuses; 
 ## The nightly re-measure: README.md is a regenerated path
 
 `scripts/cohort.py` rewrites the "What a verdict looks like" fence in `README.md` from the passport
-it names, so the nightly (`~/orchestra/nightly_remeasure.sh`) and the intake tick treat `README.md`
-as a fifth regenerated path next to `public/passports`, `public/registry`, `web/public/data` and
-`public/erc8004`: it lands in the same data commit as the passport, and a night that fails at any
-step before the push restores it (files the night created there are moved to
-`~/orchestra/quarantine/<UTC>-nightly/`, never deleted; paths already dirty before the run are left
-alone). The nightly, intake, `notes_cron` and the publish step share one lock on the tree,
+it names, and writes `web/public/llms.txt`, `web/public/llms-full.txt`,
+`web/public/.well-known/api-catalog` and `web/public/.well-known/ai-catalog.json`, so the nightly
+(`~/orchestra/nightly_remeasure.sh`) and the intake tick treat these five files as regenerated paths
+next to `public/passports`, `public/registry`, `web/public/data` and `public/erc8004`: they land in
+the same data commit as the passports, and a night that fails at any step before the push restores
+them (files the night created there are moved to `~/orchestra/quarantine/<UTC>-nightly/`, never
+deleted). The nightly, intake, `notes_cron` and the publish step share one lock on the tree,
 `~/.provek_tree.lock`: the night waits up to 10 minutes for it, an intake tick that finds it held
 logs `tree busy` and retries on the next tick (not a red), and a publish failure after a successful
 push is retried once after 120 s, then reported as "pushed, NOT deployed".
-Because that is only true while `cohort.py` is the sole writer of `README.md` inside a run, both
-refuse to start when `git status --porcelain -- README.md` is non-empty (the log and the alert
-name it as "README.md changed BEFORE the run"): a hand edit in progress is never swept into a data commit or wiped by the undo. "Tree
-returned" is said only when HEAD and the full `git status` equal the snapshot taken before the run;
-otherwise the nightly log says "INCOMPLETE UNDO" (the Russian "undo incomplete" in
-`cohort_refresh.log`, with the differing paths; "tree returned" appears there only on equality) and intake logs `RESTORE FAILED` with `leftover=`;
-both name the differing paths. What to do: commit or park the hand edit, then re-run
-`bash ~/orchestra/nightly_remeasure.sh`.
+A night refuses to start, by name and before any GitHub call, while `data/subjects.json` or a
+regenerated path is already changed: a hand edit or another run's leftover is never swept into a data
+commit or wiped by the undo. What to do: restore or commit those paths, then run
+`bash ~/orchestra/nightly_remeasure.sh` by hand. "Tree returned" is said only when HEAD and the full
+`git status` equal the snapshot taken before the run; otherwise the nightly log says "INCOMPLETE
+UNDO" (the Russian "undo incomplete" in `cohort_refresh.log`, with the differing paths; "tree
+returned" appears there only on equality) and intake logs `RESTORE FAILED` with `leftover=`; both
+name the differing paths.

@@ -1,0 +1,116 @@
+tree: 6013e7982d28db5306cef435f4a4841a150e3fb5 (dirty)
+T-IN-11 - a new subject could not pass the door. Run 2026-12-25 in a worktree, no network.
+The tree: no non-test file is changed; the dirt is the new tests of four test files.
+The shape (the intake's, 2026-12-24/25): the regenerated paths as at b348ee8~1 (the registry the
+intake found), `git apply --index` of quarantine/20261225T034316Z-nightly/intake-89e0d401.staged.patch
+(one independent subject added; its name is written <quarantined-subject> in the output below), the
+document's generated_at set back to b348ee8~1's value, `npm run build` in web/. The patch does not
+apply to HEAD: the 04:43Z re-measure (b348ee8) moved the registry under it.
+
+== before any change to a test: `pytest tests -q -rf` ==
+FAILED tests/test_discovery_maps_agree.py::test_checked_in_files_match_a_fresh_run_of_the_generator
+FAILED tests/test_discovery_maps_agree.py::test_the_checked_in_ai_catalog_would_have_caught_a_hand_edited_removal
+FAILED tests/test_registry_says_no_independent_subject_until_one_exists.py::test_the_built_registry_says_it_while_every_row_is_the_operators
+FAILED tests/test_stale_on_the_surface.py::test_a_carried_forward_row_would_read_measured_earlier_not_as_of_generated_at
+4 failed, 1769 passed, 3 skipped in 89.65s (0:01:29)
+
+== with the new tests, before any non-test change: `pytest tests -q -rf` ==
+___________ test_checked_in_files_match_a_fresh_run_of_the_generator ___________
+E       AssertionError: the checked-in api-catalog is not what web/discovery.mjs produces right now
+E       assert '{\n  "linkse...  }\n  ]\n}\n' == '{\n  "linkse...  }\n  ]\n}\n'
+E         Skipping 514 identical leading characters in diff, use -v to show
+E         + ports/git_whiteknightonhorse_AI-Property-Sales-Platform.json",
+E         - ports/git_<quarantined-subject>.json",
+E         -           "type": "application/json",
+E         -           "title": "Autonomy passport: git:<quarantined-subject>"
+E         -         },...
+E         ...Full output truncated (59 lines hidden), use '-vv' to show
+tests/test_discovery_maps_agree.py:289: AssertionError
+______________ test_write_emits_the_four_files_for_a_new_subject _______________
+tests/test_discovery_maps_agree.py:331: 
+E       AssertionError: discovery.mjs --write failed: node:fs:487
+E             return binding.readFileUtf8(path, stringToFlags(options.flag));
+E                            ^
+E         Error: ENOENT: no such file or directory, open '--write/registry.json'
+E             at readFileSync (node:fs:487:20)
+E             at file:///home/incubator/incubator-worktrees/T-IN-11/web/discovery.mjs:280:31
+E             at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+E             at async node:internal/modules/esm/loader:647:26
+E             at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+E           errno: -2,
+E           code: 'ENOENT',
+E           syscall: 'open',
+E           path: '--write/registry.json'
+E         }
+E         Node.js v24.24.0
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['node', '/home/incubator/incubator-worktrees/T-IN-11/web/discovery.mjs', '--write', '--data', '...1:5) {\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'open
+tests/test_discovery_maps_agree.py:315: AssertionError
+___ test_the_cohort_run_calls_the_writer_after_the_mirror_to_the_served_tree ___
+E       AssertionError: scripts/cohort.py does not call the discovery writer
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0x3b052670>('["node", "discovery.mjs", "--write"]')
+E        +    where <built-in method count of str object at 0x3b052670> = '"""Cohort B5: passports for the operator\'s production systems (T-2.13, ABI-18-3, ABI-31-4).\n\nSELECTION FOLLOWS SPE...     
+tests/test_discovery_maps_agree.py:354: AssertionError
+____ test_the_checked_in_ai_catalog_would_have_caught_a_hand_edited_removal ____
+E       AssertionError: sanity check failed: the checked-in file was already not what the generator produces
+E       assert '{\n  "specVe...  }\n  ]\n}\n' == '{\n  "specVe...  }\n  ]\n}\n'
+E         Skipping 639 identical leading characters in diff, use -v to show
+E         + sport:git_whiteknightonhorse_AI-Property-Sales-Platform",
+E         - sport:git_<quarantined-subject>",
+E         -       "displayName": "Autonomy passport: git:<quarantined-subject>",
+E         -       "type": "application/json",
+E         -       "url": "https://provek.dev/data/passports/git_<quarantined-subject>.json",...
+E         ...Full output truncated (117 lines hidden), use '-vv' to show
+tests/test_discovery_maps_agree.py:441: AssertionError
+E       KeyError: 'written_at'
+tests/test_incremental_run_keeps_the_cohort_clock.py:49: KeyError
+__________________ test_a_full_emit_has_the_two_clocks_equal ___________________
+E       KeyError: 'written_at'
+tests/test_incremental_run_keeps_the_cohort_clock.py:57: KeyError
+____________ test_the_header_names_both_times_after_a_row_was_added ____________
+E       assert 'Last full re-measure 2026-10-26 00:00:00 UTC; last row added 2026-10-27 05:06:07 UTC.' in '<div class="min-h-screen flex flex-col"><a href="#main" class="sr-only focus:not-sr-only focu
+tests/test_registry_says_no_independent_subject_until_one_exists.py:83: AssertionError
+_____________ test_no_row_is_issued_after_the_document_was_written _____________
+E           AssertionError: git:<quarantined-subject>: issued_at 2026-12-25T03:43:04.255512+00:00 is AFTER the document's own generated_at 2026-12-24 03:43:05.452044+00:00 - a row cannot be measu
+E           assert datetime.datetime(2026, 12, 25, 3, 43, 4, 255512, tzinfo=datetime.timezone.utc) <= datetime.datetime(2026, 12, 24, 3, 43, 5, 452044, tzinfo=datetime.timezone.utc)
+E            +  where datetime.datetime(2026, 12, 25, 3, 43, 4, 255512, tzinfo=datetime.timezone.utc) = <built-in method fromisoformat of type object at 0x146cfc8>('2026-12-25T03:43:04.255512+00:00')
+E            +    where <built-in method fromisoformat of type object at 0x146cfc8> = datetime.fromisoformat
+tests/test_stale_on_the_surface.py:93: AssertionError
+FAILED tests/test_discovery_maps_agree.py::test_checked_in_files_match_a_fresh_run_of_the_generator
+FAILED tests/test_discovery_maps_agree.py::test_write_emits_the_four_files_for_a_new_subject
+FAILED tests/test_discovery_maps_agree.py::test_the_cohort_run_calls_the_writer_after_the_mirror_to_the_served_tree
+FAILED tests/test_discovery_maps_agree.py::test_the_checked_in_ai_catalog_would_have_caught_a_hand_edited_removal
+FAILED tests/test_incremental_run_keeps_the_cohort_clock.py::test_an_incremental_emit_keeps_the_carried_clock_and_says_when_it_was_written
+FAILED tests/test_incremental_run_keeps_the_cohort_clock.py::test_a_full_emit_has_the_two_clocks_equal
+FAILED tests/test_registry_says_no_independent_subject_until_one_exists.py::test_the_header_names_both_times_after_a_row_was_added
+FAILED tests/test_stale_on_the_surface.py::test_no_row_is_issued_after_the_document_was_written
+8 failed, 1772 passed, 3 skipped in 127.93s (0:02:07)
+
+== green: same shape after the change, `node discovery.mjs --write`, written_at = newest issued_at in both copies ==
+1780 passed, 3 skipped in 148.02s (0:02:28)
+
+== mutation 1: Registry.tsx, the sentence condition forced true, in the shape ==
+FAILED tests/test_registry_says_no_independent_subject_until_one_exists.py::test_the_built_registry_carries_the_sentence_exactly_while_every_row_is_the_operators
+FAILED tests/test_registry_says_no_independent_subject_until_one_exists.py::test_a_mixed_registry_does_not_carry_the_sentence
+FAILED tests/test_registry_says_no_independent_subject_until_one_exists.py::test_an_all_affiliated_registry_carries_it_and_an_empty_one_does_not
+3 failed, 3 passed in 1.31s
+
+== mutation 2: the writer call removed from scripts/cohort.py ==
+FAILED tests/test_discovery_maps_agree.py::test_the_cohort_run_calls_the_writer_after_the_mirror_to_the_served_tree
+1 failed, 34 passed in 3.20s
+
+== mutation 3: written_at stamped with the carried clock ==
+FAILED tests/test_incremental_run_keeps_the_cohort_clock.py::test_an_incremental_emit_keeps_the_carried_clock_and_says_when_it_was_written
+1 failed, 6 passed in 1.26s
+
+== mutation 4: four failing tests in a scratch file (since removed), `./scripts/push.sh --gates-only` from step 7 ==
+7/9 tests
+FAILED tests/test_zz_scratch_tin11.py::test_one - AssertionError: assert 1 == 2
+FAILED tests/test_zz_scratch_tin11.py::test_two - AssertionError: assert 1 == 2
+FAILED tests/test_zz_scratch_tin11.py::test_three - AssertionError: assert 1 ...
+FAILED tests/test_zz_scratch_tin11.py::test_four - AssertionError: assert 1 == 2
+Required test coverage of 70% reached. Total coverage: 93.84%
+=========================== short test summary info ============================
+4 failed, 1778 passed, 3 skipped in 176.47s (0:02:56)
+rc=1

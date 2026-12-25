@@ -4127,6 +4127,8 @@ Project submission waits for the live page and at least two live attestations.
 
 ## D-68. An incremental run does not move the cohort clock
 
+*As of 2026-12-25 the document also carries `written_at` (D-94); `generated_at` keeps the meaning given here.*
+
 **Source.** Fable ruling PROVEK-QA-1023 q-1 (2026-10-23); built by `T-IN-02-incremental-run-keeps-the-cohort-clock`.
 
 **Decision.** A `PROVEK_ONLY` run carries the previous document's `generated_at` forward
@@ -4671,3 +4673,17 @@ Date: 2026-12-25. Source: Fable ruling PROVEK-MYPY-1216 ruling-3.
 **Decision 4. The rule for an advisory step stands.** LAW-DOOR-MATCHES-ARBITER is unchanged: a step that becomes advisory carries `ADVISORY-UNTIL:` with a ratified date, and `ADVISORY-STEPS: none` is removed in the same commit.
 
 **Supersedes.** D-65 Decision 3 (the ceiling keyed by the pin) and D-89 Decision 1 (the date 2027-02-10). D-89 Decision 3 is paid. The clean-run trip of D-22 fired on this commit's tree and this commit answers it. D-22, D-65 and D-89 each carry an "As of 2026-12-25" line.
+
+## D-94. The registry document says when it was written, and the cohort writes the discovery files
+
+Date: 2026-12-25. Source: Fable ruling PROVEK-INTAKE-RED-1225 ruling-1; built by `T-IN-11-a-new-subject-passes-the-door`.
+
+**Decision 1.** The registry document carries `written_at`, the time of the run that wrote it. `generated_at` keeps the meaning of D-68. After a full run the two are equal; after an incremental run `written_at` is later and no row is issued after it. The `/registry/` header names both times while they differ to the second.
+
+**Decision 2.** `scripts/cohort.py` writes `llms.txt`, `llms-full.txt`, `.well-known/api-catalog` and `.well-known/ai-catalog.json` through `node discovery.mjs --write`, after the mirror to the served tree. A failed write stops the run.
+
+**Decision 3.** The test of the header sentence follows the data in both directions, and the door prints every failed test.
+
+**Why.** Measured 2026-12-24/25: four intake attempts for the first applicant outside the operator's owners ended `4 failed, 1740 passed`, and the door's `tail -3` printed two of the names. Two mechanisms broke for any new subject. The four discovery files list every passport, were checked in and had no writer: `web/discovery.mjs` only printed a report. And a test demanded `issued_at <= generated_at`, while D-68 carries `generated_at` forward, so every row an incremental run adds is later than it. The other failure was the built-page test, which assumed every row is the operator's.
+
+**What it does not decide.** When a request is admitted; that is the entry `A request is measured only after the repository itself confirms it` (D-92).

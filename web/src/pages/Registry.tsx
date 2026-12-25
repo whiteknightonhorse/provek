@@ -11,6 +11,11 @@ import { effectiveStatus, noIndependentSubjectYet, operationsMeasuredNote, order
 import type { Registry as R } from "../types";
 import { FUNNEL_SENTENCE, INCUBATOR_SENTENCE } from "../copy";
 
+/** `2026-10-26T00:00:00.5+00:00` -> `2026-10-26 00:00:00`, the precision the header prints. */
+function toSecond(t: string) {
+  return t.slice(0, 19).replace("T", " ");
+}
+
 function shortId(id: string) {
   const i = id.indexOf("/");
   return i === -1 ? id : id.slice(i + 1);
@@ -23,6 +28,10 @@ export default function Registry({ reg }: { reg: R }) {
     [reg.subjects, q],
   );
 
+  // The last full re-measure, and the time a row was added after it, if one was (D-94).
+  const full = toSecond(reg.generated_at);
+  const added = reg.written_at && toSecond(reg.written_at) !== full ? toSecond(reg.written_at) : null;
+
   return (
     <Page>
       <h1 className="text-2xl font-semibold tracking-tight">Registry</h1>
@@ -32,9 +41,8 @@ export default function Registry({ reg }: { reg: R }) {
             the method, and what the method could establish about each - which is a different and
             truer sentence. */}
         Every business submitted to the method, what could be established about each, and the
-        evidence behind it &mdash; and, once verified, where you can order from them. Generated
-        {" "}
-        {reg.generated_at.slice(0, 19).replace("T", " ")} UTC.
+        evidence behind it &mdash; and, once verified, where you can order from them.{" "}
+        {added ? `Last full re-measure ${full} UTC; last row added ${added} UTC.` : `Generated ${full} UTC.`}
       </p>
 
       {/* T-78: the fixed funnel sentence, identical on all four surfaces, and the one

@@ -18,13 +18,19 @@
  * resource and nothing more: every entry carries `url`, never `data` - inlining a copy of a
  * document already served at a URL would itself be the second copy LAW #ONE-PLACE forbids.
  *
+ * THE WRITER. `node discovery.mjs --write [--data <dir>] [--out <dir>]` (defaults `public/data` and
+ * `public`, relative to web/) writes llms.txt, llms-full.txt, .well-known/api-catalog and
+ * .well-known/ai-catalog.json, the four files that list every passport; `scripts/cohort.py` calls it.
+ * It does not write openapi.json or the skills index.
+ *
  * STANDALONE ON PURPOSE. `node discovery.mjs [dataDir] [site]` reads a `data/` directory shaped
  * like `web/public/data/` (a `registry.json` and a `passports/` folder) and prints one JSON object
  * with the generated documents (and the OpenAPI description) plus the id sets each is built from - so a test can check for
  * drift without paying for the site's full vite/tsc/ssr build.
  */
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { loadTemplates } from "../templates/emit.mjs";
 import { buildOpenApi, EDGE_APPLY_LIMIT } from "./openapi.mjs";
 
@@ -273,15 +279,54 @@ export function buildAiCatalog(entries, site = SITE) {
   };
 }
 
+/** The registry under `dataDir` and the `entries` every map is rendered from. */
+function readData(dataDir) {
+  const registry = JSON.parse(readFileSync(join(dataDir, "registry.json"), "utf8"));
+  return { registry, entries: passportEntries(registry, join(dataDir, "passports")) };
+}
+
+/** Write the four passport-listing files under `outDir`; returns `[path, "written"|"unchanged"]`.
+ *  The bytes are the ones tests/test_discovery_maps_agree.py compares. */
+export function writeDiscovery(dataDir, outDir, site = SITE) {
+  const { entries } = readData(dataDir);
+  const templates = templateEntries();
+  const json = (doc) => `${JSON.stringify(doc, null, 2)}\n`;
+  const files = [
+    ["llms.txt", buildLlmsTxt(entries, site, templates)],
+    ["llms-full.txt", buildLlmsFullTxt(entries, site, templates)],
+    [".well-known/api-catalog", json(buildApiCatalog(entries, site))],
+    [".well-known/ai-catalog.json", json(buildAiCatalog(entries, site))],
+  ];
+  return files.map(([name, text]) => {
+    const path = join(outDir, name);
+    if (existsSync(path) && readFileSync(path, "utf8") === text) return [path, "unchanged"];
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, text);
+    return [path, "written"];
+  });
+}
+
 const isMain = process.argv[1] && process.argv[1].endsWith("discovery.mjs");
-if (isMain) {
+if (isMain && process.argv[2] === "--write") {
+  const web = dirname(fileURLToPath(import.meta.url));
+  const dirs = { "--data": "public/data", "--out": "public" };
+  const args = process.argv.slice(3);
+  for (let i = 0; i < args.length; i += 2) {
+    if (!(args[i] in dirs) || args[i + 1] === undefined) {
+      throw new Error(`usage: node discovery.mjs --write [--data <dir>] [--out <dir>], got ${args.join(" ")}`);
+    }
+    dirs[args[i]] = args[i + 1];
+  }
+  for (const [path, state] of writeDiscovery(resolve(web, dirs["--data"]), resolve(web, dirs["--out"]))) {
+    console.log(`${path} ${state}`);
+  }
+} else if (isMain) {
   const dataDir = process.argv[2] ?? "public/data";
   const site = process.argv[3] ?? SITE;
-  const registry = JSON.parse(readFileSync(join(dataDir, "registry.json"), "utf8"));
+  const { registry, entries } = readData(dataDir);
   const registrySubjectIds = registry.subjects
     .map((s) => s.subject_id.replace(/[:/]/g, "_"))
     .sort();
-  const entries = passportEntries(registry, join(dataDir, "passports"));
   const templates = templateEntries();
   process.stdout.write(JSON.stringify({
     registrySubjectIds,

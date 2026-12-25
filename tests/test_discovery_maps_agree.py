@@ -300,6 +300,63 @@ def test_checked_in_files_match_a_fresh_run_of_the_generator(live_report):
         "the checked-in ai-catalog.json is not what web/discovery.mjs produces right now")
 
 
+# --- the writer (`--write`): the four checked-in files are one artefact with a writer ------------
+
+FIXTURE_ID = "git:example-org/example-repo"
+FIXTURE_SLUG = "git_example-org_example-repo"
+WRITTEN = ("llms.txt", "llms-full.txt", ".well-known/api-catalog", ".well-known/ai-catalog.json")
+
+
+def _write_maps(data_dir: pathlib.Path, out: pathlib.Path) -> list[str]:
+    result = subprocess.run(
+        ["node", str(DISCOVERY), "--write", "--data", str(data_dir), "--out", str(out)],
+        cwd=str(WEB), capture_output=True, text=True, timeout=30,
+    )
+    assert result.returncode == 0, f"discovery.mjs --write failed: {result.stderr}"
+    return result.stdout.splitlines()
+
+
+def test_write_emits_the_four_files_for_a_new_subject(tmp_path):
+    data = tmp_path / "data"
+    shutil.copytree(DATA_DIR, data)
+    reg_path = data / "registry.json"
+    reg = json.loads(reg_path.read_text(encoding="utf-8"))
+    reg["subjects"].append({**reg["subjects"][0], "subject_id": FIXTURE_ID,
+                            "verifier_affiliation": "independent"})
+    reg["count"] = len(reg["subjects"])
+    reg_path.write_text(json.dumps(reg), encoding="utf-8")
+    (data / "passports" / f"{FIXTURE_SLUG}.json").write_text("{}", encoding="utf-8")
+    out = tmp_path / "out"
+
+    lines = _write_maps(data, out)
+    assert len(lines) == len(WRITTEN) and all(ln.endswith(" written") for ln in lines), lines
+    assert sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()) == sorted(
+        WRITTEN), "the writer owns these four files and no other"
+
+    fresh = _run_discovery(data)
+    expected = {
+        "llms.txt": fresh["llmsTxt"],
+        "llms-full.txt": fresh["llmsFullTxt"],
+        ".well-known/api-catalog": json.dumps(fresh["apiCatalog"], indent=2) + "\n",
+        ".well-known/ai-catalog.json": json.dumps(fresh["aiCatalog"], indent=2) + "\n",
+    }
+    for name, text in expected.items():
+        assert (out / name).read_bytes() == text.encode("utf-8"), name
+        assert FIXTURE_SLUG in text, name
+
+    again = _write_maps(data, out)
+    assert len(again) == len(WRITTEN) and all(ln.endswith(" unchanged") for ln in again), again
+
+
+def test_the_cohort_run_calls_the_writer_after_the_mirror_to_the_served_tree():
+    src = (ROOT / "scripts" / "cohort.py").read_text(encoding="utf-8")
+    call = '["node", "discovery.mjs", "--write"]'
+    assert src.count(call) == 1, "scripts/cohort.py does not call the discovery writer"
+    mirror = src.index('(served / "registry.json").write_bytes')
+    assert mirror < src.index(call) < src.index('readme = Path(__file__)'), (
+        "the writer must run after the mirror (it reads the served tree) and before the README")
+
+
 def test_robots_txt_content_signal_is_the_ratified_value():
     """Fable's ruling fixed these three values; nothing here may change them."""
     text = (WEB / "public" / "robots.txt").read_text(encoding="utf-8")

@@ -76,16 +76,20 @@ def test_the_surface_renders_each_rows_own_issued_at_not_only_the_documents_gene
 
 
 @pytest.mark.skipif(not REGISTRY.exists(), reason="no registry emitted")
-def test_a_carried_forward_row_would_read_measured_earlier_not_as_of_generated_at():
-    """The mechanism the surface test above relies on: `issued_at` on a carried-forward row is
-    strictly older than the document's `generated_at`, so the two dates are never
-    interchangeable and printing the wrong one is detectable, not merely theoretical."""
+def test_no_row_is_issued_after_the_document_was_written():
+    """`written_at` is when the file was written; no row in it can be later. An incremental run adds
+    a row after `generated_at`, the full cohort's clock (D-68), so that is not the bound. A document
+    written before `written_at` existed is held to the old rule."""
     reg = json.loads(REGISTRY.read_text())
-    generated_at = reg["generated_at"]
+    generated_at = datetime.fromisoformat(reg["generated_at"])
+    written_at = reg.get("written_at")
+    bound = datetime.fromisoformat(written_at) if written_at else generated_at
+    name = "written_at" if written_at else "generated_at"
+    assert generated_at <= bound, f"generated_at {generated_at} is AFTER written_at {bound}"
     for row in reg["subjects"]:
         issued_at = row.get("issued_at")
         if issued_at is None:
             continue  # published before T-76; not_measured, not a violation of the rule
-        assert issued_at <= generated_at, (
+        assert datetime.fromisoformat(issued_at) <= bound, (
             f"{row['subject_id']}: issued_at {issued_at} is AFTER the document's own "
-            f"generated_at {generated_at} - a row cannot be measured after the file that holds it")
+            f"{name} {bound} - a row cannot be measured after the file that holds it")

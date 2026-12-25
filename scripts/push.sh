@@ -99,7 +99,13 @@ if [ "$("$TESTENV/bin/python" -c 'import sys; print("%d.%d" % sys.version_info[:
   echo "REFUSED: $TESTENV is not Python 3.12, the version CI's tests and reproduce jobs run - rebuild it (recipe above)." >&2
   exit 1
 fi
-echo "7/9 tests";    "$TESTENV/bin/python" -m pytest tests -q --cov=src --cov-fail-under=70 | tail -3
+# EVERY FAILED TEST IS NAMED, then the last three lines of the rest (T-IN-11). This step used to pipe
+# pytest through `tail -3`, which printed two names of four. The exit code is pytest's own. No quotes
+# around `$(...)`: tests/test_door_matches_ci.py drops quoted text, and the command would leave with it.
+echo "7/9 tests";    out=$("$TESTENV/bin/python" -m pytest tests -q --cov=src --cov-fail-under=70) && rc=0 || rc=$?
+grep -E '^(FAILED|ERROR) ' <<<"$out" || true
+{ grep -vE '^(FAILED|ERROR) ' <<<"$out" || true; } | tail -3
+[ "$rc" -eq 0 ] || exit "$rc"
 
 # MYPY IS HERE SINCE T-MY-02, in step 5 above, through the same program CI runs
 # (scripts/check_mypy_ceiling.py): it is blocking since D-93: red on any error under the pinned mypy

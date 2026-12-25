@@ -30,9 +30,11 @@ def _row(subject_id: str, affiliation: str) -> dict:
     }
 
 
-def _render(rows: list[dict]) -> str:
+def _render(rows: list[dict], written_at: str | None = None) -> str:
     reg = {"generated_at": "2026-10-26T00:00:00+00:00", "disclaimer": "fixture", "count": len(rows),
            "subjects": rows}
+    if written_at is not None:
+        reg["written_at"] = written_at
     script = (
         f"import {{ renderRoute }} from {json.dumps(ENTRY.as_posix())};\n"
         f"process.stdout.write(renderRoute('/registry/', {json.dumps(reg)}, null));\n"
@@ -40,15 +42,18 @@ def _render(rows: list[dict]) -> str:
     p = subprocess.run(["node", "--input-type=module"], input=script, capture_output=True,
                        text=True, cwd=WEB, timeout=60)
     assert p.returncode == 0, p.stderr
-    return " ".join(p.stdout.replace("&#x27;", "'").split())
+    return " ".join(p.stdout.replace("<!-- -->", "").replace("&#x27;", "'").split())
 
 
 @pytest.mark.skipif(not PAGE.exists(), reason="web/dist not built")
-def test_the_built_registry_says_it_while_every_row_is_the_operators():
+def test_the_built_registry_carries_the_sentence_exactly_while_every_row_is_the_operators():
     reg = json.loads((WEB / "public" / "data" / "registry.json").read_text(encoding="utf-8"))
-    assert all(s["verifier_affiliation"] == "same_owner" for s in reg["subjects"]), (
-        "an independent row exists: this sentence must be gone from the page, update this test")
-    assert SENTENCE in " ".join(PAGE.read_text(encoding="utf-8").split())
+    rows = reg["subjects"]
+    expected = bool(rows) and all(s["verifier_affiliation"] == "same_owner" for s in rows)
+    page = " ".join(PAGE.read_text(encoding="utf-8").split())
+    assert (SENTENCE in page) is expected, (
+        f"the served registry has {len(rows)} row(s), every one the operator's: {expected}; "
+        "the built page says otherwise")
 
 
 @pytest.mark.skipif(not ENTRY.exists(), reason="web/dist-ssr not built")
@@ -61,3 +66,20 @@ def test_a_mixed_registry_does_not_carry_the_sentence():
 def test_an_all_affiliated_registry_carries_it_and_an_empty_one_does_not():
     assert SENTENCE in _render([_row("git:a/one", "same_owner"), _row("git:a/two", "same_owner")])
     assert SENTENCE not in _render([])
+
+
+@pytest.mark.skipif(not ENTRY.exists(), reason="web/dist-ssr not built")
+@pytest.mark.parametrize("written_at", [None, "2026-10-26T00:00:00.900000+00:00"],
+                         ids=["absent", "equal-to-the-second"])
+def test_the_header_says_generated_while_no_row_was_added_after_the_full_run(written_at):
+    html = _render([_row("git:a/one", "same_owner")], written_at)
+    assert "Generated 2026-10-26 00:00:00 UTC." in html
+    assert "Last full re-measure" not in html
+
+
+@pytest.mark.skipif(not ENTRY.exists(), reason="web/dist-ssr not built")
+def test_the_header_names_both_times_after_a_row_was_added():
+    html = _render([_row("git:a/one", "same_owner")], "2026-10-27T05:06:07.000001+00:00")
+    assert ("Last full re-measure 2026-10-26 00:00:00 UTC; "
+            "last row added 2026-10-27 05:06:07 UTC.") in html
+    assert "Generated 2026-10-26" not in html

@@ -39,6 +39,24 @@ def test_the_emitter_stamps_the_given_clock_and_leaves_row_times_at_now(tmp_path
     assert reg.to_machine(now)["generated_at"] == now.isoformat()   # full runs unchanged
 
 
+def test_an_incremental_emit_keeps_the_carried_clock_and_says_when_it_was_written(tmp_path):
+    now = T + timedelta(minutes=82)
+    reg = PublicRegistry(tmp_path)
+    reg.upsert(_row("a", T))
+    reg.upsert(_row("b", now))
+    doc = reg.to_machine(now, generated_at=T)
+    assert doc["generated_at"] == T.isoformat()
+    assert doc["written_at"] == now.isoformat()
+    assert max(r["issued_at"] for r in doc["subjects"]) == doc["written_at"]
+
+
+def test_a_full_emit_has_the_two_clocks_equal(tmp_path):
+    reg = PublicRegistry(tmp_path)
+    reg.upsert(_row("a", T))
+    doc = reg.to_machine(T)
+    assert doc["written_at"] == doc["generated_at"] == T.isoformat()
+
+
 def _findings(generated_at: datetime) -> list[str]:
     # nine rows from the 03:43:06 daily run, one measured 82 minutes later by the intake run
     valid_until = T + PASSPORT_VALIDITY

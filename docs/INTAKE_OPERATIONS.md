@@ -65,6 +65,13 @@ the first green publish, or by a tick that finds no request waiting on our red a
 ("queue empty, tree clean"). A run with nothing to commit skips `push.sh` and the publish step and goes
 straight to the live check.
 
+The cohort run writes the four discovery files (`llms.txt`, `llms-full.txt`, `api-catalog`,
+`ai-catalog.json`), so a new subject's commit carries them; what the registry document's clocks say
+after such a run is in [LIVENESS_OPERATIONS.md, "Incremental runs and the
+clock"](LIVENESS_OPERATIONS.md#incremental-runs-and-the-clock). A run that finds its data paths
+already changed defers the request with `verifier_red_tree_dirty_before_run`. The door log of a red
+run is under `~/orchestra/logs/intake_door/`.
+
 ## The repository confirms a request (D-92)
 
 A request that would add a row is measured only after the repository itself confirms it.

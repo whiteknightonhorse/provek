@@ -11,6 +11,7 @@ would read as INDEPENDENT verifications.
 import json
 import os
 import re
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -641,6 +642,16 @@ for src in sorted((out / "passports").glob("*.json")):
     mirrored += 1
 (served / "registry.json").write_bytes((out / "registry" / "registry.json").read_bytes())
 print(f"mirrored to served tree: registry.json + {mirrored} passport(s)")
+
+# THE DISCOVERY FILES ARE WRITTEN, NOT PASTED. llms.txt, llms-full.txt, api-catalog and
+# ai-catalog.json list every passport: one artefact, four homes, no writer until 2026-12-25, so a
+# new subject left all four stale and the door refused its commit. After the mirror, because the
+# generator reads the served tree.
+try:
+    subprocess.run(["node", "discovery.mjs", "--write"],
+                   cwd=Path(__file__).resolve().parents[1] / "web", check=True)
+except (OSError, subprocess.CalledProcessError) as _e:
+    raise SystemExit(f"cohort: the discovery files were not written: {_e}") from None
 
 # THE README FRAGMENT IS EMITTED, NOT PASTED - the same defect as the mirror above, one artefact
 # further out. `public/passports/<name>.json` had THREE homes: the emitted file, the served tree

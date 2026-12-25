@@ -90,6 +90,10 @@ class PublicRegistry:
         measured. An incremental run (`PROVEK_ONLY`) measures one subject and carries the rest
         forward, so it passes the previous document's `generated_at` here: the stamp is
         `generated_at or now`. `now` still decides staleness and nothing else changes.
+
+        `written_at` is the third fact: when this document was written, always `now`. After a full
+        run it equals `generated_at`; after an incremental run it is later, and no row is issued
+        after it.
         """
         out = []
         for r in self._rows.values():
@@ -110,8 +114,9 @@ class PublicRegistry:
                 "operations_measured": r.operations_measured,
                 "operations_total": r.operations_total,
             })
-        return {"generated_at": (generated_at or now).isoformat(), "disclaimer": DISCLAIMER,
-                "count": len(out), "subjects": sorted(out, key=lambda x: x["subject_id"])}
+        return {"generated_at": (generated_at or now).isoformat(), "written_at": now.isoformat(),
+                "disclaimer": DISCLAIMER, "count": len(out),
+                "subjects": sorted(out, key=lambda x: x["subject_id"])}
 
     def write(self, now: datetime, generated_at: datetime | None = None) -> str:
         p = self.root / "registry.json"

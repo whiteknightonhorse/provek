@@ -134,6 +134,9 @@ export interface RegistryRow {
 
 export interface Registry {
   generated_at: string;
+  /** When the file was written. Absent on a document written before the field existed; later than
+   *  `generated_at` after an incremental run added a row (D-94). */
+  written_at?: string;
   disclaimer: string;
   count: number;
   subjects: RegistryRow[];
