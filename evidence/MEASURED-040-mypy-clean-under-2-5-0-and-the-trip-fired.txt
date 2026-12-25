@@ -1,0 +1,46 @@
+tree: 3ec5150c2d072d424955657c020f8a78723279ef (dirty)
+(steps 1 and 3 were read before the first edit, on HEAD 3ec5150 with an empty git status; step 6 after the repair of main() and before the switch)
+
+== step 1: premise
+$ date -u +%F
+2026-12-25
+$ git status --porcelain
+(empty)
+$ grep -n '^mypy==' requirements/ci-lint.txt
+314:mypy==2.5.0 \
+$ grep -n '^CEILING' scripts/check_mypy_ceiling.py
+26:CEILING = {"2.4.0": 43, "2.4.1": 41, "2.5.0": 8}
+$ ~/orchestra/lintenv/bin/python scripts/check_mypy_ceiling.py
+src/liveness/commitments.py:577: error: Unsupported operand types for + ("None" and "timedelta")  [operator]
+src/liveness/commitments.py:577: note: Left operand is of type "datetime | None"
+src/liveness/commitments.py:579: error: Unsupported operand types for + ("None" and "timedelta")  [operator]
+src/liveness/commitments.py:579: note: Left operand is of type "datetime | None"
+src/liveness/commitments.py:580: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:581: error: Item "timedelta" of "datetime | timedelta" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:582: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:586: error: Item "None" of "TargetState | None" has no attribute "value"  [union-attr]
+src/liveness/commitments.py:587: error: Item "None" of "datetime | None" has no attribute "isoformat"  [union-attr]
+src/liveness/commitments.py:587: error: Item "timedelta" of "datetime | timedelta" has no attribute "isoformat"  [union-attr]
+mypy: 8 errors - advisory under ceiling 8 (mypy 2.5.0, pinned)
+rc=0
+$ grep -c 'ADVISORY-UNTIL:' .github/workflows/gates.yml
+1
+$ grep '^## D-' DECISIONS.md | tail -1
+## D-92. A request is measured only after the repository itself confirms it
+last evidence: RED-120, MEASURED-039
+
+== step 3: the tree before (git archive HEAD), python3 -m src.liveness.commitments
+LIVENESS: clean (2 obligations; cohort last shipped 2026-12-25T04:43:06.243408+00:00, re-issue due by 2027-01-17T04:43:06.243408+00:00, 9 rows lapse 2027-01-24T04:43:06.243408+00:00)
+          validation_target_watch: no_target for T-2.15b, read 2026-12-25T04:43:06.002484+00:00, due again by 2027-01-17T04:43:06.002484+00:00
+rc=0
+
+== step 6: the edited tree, python3 -m src.liveness.commitments
+LIVENESS: clean (2 obligations; cohort last shipped 2026-12-25T04:43:06.243408+00:00, re-issue due by 2027-01-17T04:43:06.243408+00:00, 9 rows lapse 2027-01-24T04:43:06.243408+00:00)
+          validation_target_watch: no_target for T-2.15b, read 2026-12-25T04:43:06.002484+00:00, due again by 2027-01-17T04:43:06.002484+00:00
+rc=0
+$ diff A.txt B.txt
+diff rc=0
+
+== step 6: the trip, ~/orchestra/lintenv/bin/python scripts/check_mypy_ceiling.py
+mypy is CLEAN under 2.5.0: drop the ceiling, make the step fully blocking, in this commit (D-22's trip, kept)
+rc=1

@@ -11,7 +11,7 @@ Five jobs, mirroring `scripts/push.sh` so that the checks stop depending on who 
 | `ratchets` | a module with no ABI requirement; a law with no armed gate; Cyrillic on the GitHub surface |
 | `tests` | any test failing, or coverage under 70% |
 | `shipped` | the site failing to build; a dangling link in a page the build emitted |
-| `lint` | ruff findings; mypy above the D-65 ceiling or not running (see below) |
+| `lint` | ruff findings; any mypy error, or mypy not running (see below) |
 | `secrets` | a secret-shaped string anywhere in the tree |
 
 The table said **four** and omitted `shipped` from the day that job was added — the one job that
@@ -159,41 +159,21 @@ including the original file read by both gates side by side, is
 analysis completed, not that it found nothing — findings live in the Security tab, and a badge that
 implied otherwise would be a claim stronger than its artefact.
 
-### `mypy` is advisory until **2027-02-10**, and the deadline is armed
+### `mypy` is blocking since **2026-12-25**
 
-The reasoning is unchanged: the codebase has no type-checking baseline, and a gate that fails on
-day one gets disabled by whoever meets it. What changed is that the promise is now executable.
+`mypy` was advisory from 2026-08-20 to 2026-12-25 under three dated deadlines, two of which fired
+(the record is below). It is blocking now: `scripts/check_mypy_ceiling.py` exits 1 on any error under
+the pinned mypy and 2 when mypy did not run or is not the pin, and CI and the door run the same file
+(D-93).
 
-This section used to end "it becomes blocking once a clean baseline exists — and that promise is
-recorded here rather than left as an intention." Recording it **is** leaving it as an intention.
-Nothing measured the condition, nothing would fire when it was met, and nothing would notice if it
-never was — a rule living only in prose (L-7), four lines above a section kept as a warning about
-exactly that. Three things hold it now:
+The count is measured with the pinned mypy, never with whatever the host has. The host's `~/.local`
+carried mypy 2.3.1 against a `mypy==2.4.0` pin (measured 2026-10-19; the pin is `mypy==2.5.0` now);
+since T-MY-02 the door runs `scripts/check_mypy_ceiling.py` with `~/orchestra/lintenv`, a venv built
+from the hashed `requirements/ci-lint.txt`, exactly as `evidence/MEASURED-016-*` measured it (D-65).
+A count from any other mypy would be a second clock for the same promise (L-2).
 
-- **The condition fires where it can be measured.** The `mypy` step separates three states instead
-  of collapsing them with `|| true`: a clean run **fails** the build and says to make the step
-  blocking and add mypy to `scripts/push.sh`; type errors print a count and pass; mypy failing to
-  start is `not_measured` and fails. That last state is why `|| true` had to go — an instrument
-  that could not run printed precisely what a clean baseline prints, so the one reading that could
-  end the advisory state was indistinguishable from a crash.
-- **The condition is measured with the pinned mypy, never with whatever the host has.** The host's
-  `~/.local` carried mypy 2.3.1 against a `mypy==2.4.0` pin (measured 2026-10-19; the pin is
-  `mypy==2.5.0` now); since T-MY-02 the door runs
-  `scripts/check_mypy_ceiling.py` with `~/orchestra/lintenv`, a venv built from the hashed
-  `requirements/ci-lint.txt`, exactly as `evidence/MEASURED-016-*` measured it (D-65). A count from
-  any other mypy would be a second clock for the same promise (L-2).
-- **The advisory state expires on its own.** `tests/test_door_matches_ci.py` goes red once the date
-  passes, and it runs both at the door and on this workflow's daily `schedule:` — so it fires in
-  the world where nobody pushes, which is the world where a forgotten promise survives (L-19). The
-  date is 56 days from 2026-12-16, the day the ruling set it (the second, 2026-12-14, was 56 days
-  from 2026-10-19; the first, 2026-10-15, 56 days from 2026-08-20), chosen to
-  land inside the sixty after which GitHub disables a public repository's schedule: a deadline past
-  that is unreachable by the clock in the exact state it exists for.
-
-**The ceiling.** While the advisory lasts, the backlog may not grow: 8 errors under mypy 2.5.0
-(`CEILING` in `scripts/check_mypy_ceiling.py`, D-65 Decision 3; it was 26 before T-MY-05, 41 under 2.5.0 before T-MY-04, 41 under 2.4.1 and 43 under 2.4.0). The ceiling is keyed by the pinned
-version, so a Dependabot bump of mypy is red in the `lint` job until a count is measured under the
-new pin and added in the same commit — automerge waits, by design. CI runs the script with the
+**No ceiling.** The ceiling of D-65 ended at 0. A Dependabot bump of mypy is green when the tree is
+clean under the new pin; a bump that is red is repaired by a card. CI runs the script with the
 interpreter that installed `requirements/ci-lint.txt`; the door runs it with `~/orchestra/lintenv`
 and the script refuses any mypy that is not the pin. Rebuild after a pin change:
 `python3 -m venv ~/orchestra/lintenv && ~/orchestra/lintenv/bin/pip install --quiet --require-hashes --only-binary=:all: -r requirements/ci-lint.txt`.
@@ -229,10 +209,12 @@ that hid the argument types, and 10 were a comparison that crashed on a registry
 `read` without a timestamp, a state no reader builds and that is a named finding now. The 8 left are
 in that module's `main()`.
 
-The date can be moved. Doing so requires ratifying it in `DECISIONS.md` with the count that
-justifies it, which is a decision; drift is what the deadline removes, not deliberate extension.
-`scripts/dated_promises.py` reads every `ADVISORY-UNTIL:` sentinel in `gates.yml` and says how many
-days are left, so the renewal-or-blocking decision is visible before the door goes red.
+**The seventh reading, measured 2026-12-25 under the pinned `mypy==2.5.0`:** **0 errors**
+(`evidence/MEASURED-040-*`).
+
+A step that becomes advisory again carries an `ADVISORY-UNTIL:` sentinel with a date ratified in
+`DECISIONS.md`, and the line `ADVISORY-STEPS: none` leaves `gates.yml` in the same commit;
+`scripts/dated_promises.py` reads both.
 
 ## A dated condition that expired, kept as a record
 
@@ -258,4 +240,5 @@ from 2026-12-15 to 2026-12-21: each nightly data commit was removed and the publ
 stayed at 2026-12-14 while the door was red. The date moved a second time, to 2027-02-10, ratified
 in D-89 with a count (41 errors in 8 files) and two repair cards. It is written down here so the
 next reader knows a dated promise in this file has already fired twice, and that the way past it is a
-decision with a count, never a quiet edit.
+decision with a count, never a quiet edit. The third date, 2027-02-10, did not fire: the
+backlog reached 0 on 2026-12-25 and the step became blocking (D-93).

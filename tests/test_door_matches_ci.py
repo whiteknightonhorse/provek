@@ -19,13 +19,13 @@ same tests against the same tree. The table below is the claim; these assertions
 from drifting away from the two files it describes. That is weaker than proving the gates are
 equivalent and much stronger than a sentence in a header.
 
-THE ADVISORY STEP IS THE OTHER HALF. `mypy` runs with its findings suppressed, so it cannot redden
-`main` and therefore needs no counterpart at the door TODAY. The promise that it becomes blocking
-"once a clean baseline exists" lived in `.github/workflows/README.md` with nothing measuring the
-condition and nothing noticing if it were never met - L-7, a rule that lives only in prose, in the
-document describing this project's gates. It is armed here instead: the advisory state carries an
-expiry, this suite goes red on its own once that date passes, and when the step stops being
-advisory the correspondence check above forces mypy through the door in the same commit.
+THE ADVISORY STEP WAS THE OTHER HALF. `mypy` ran with its findings suppressed, and the promise that
+it becomes blocking "once a clean baseline exists" lived in `.github/workflows/README.md` with
+nothing measuring the condition and nothing noticing if it were never met - L-7, a rule that lives
+only in prose, in the document describing this project's gates. It was armed here: the advisory state
+carried an expiry, this suite went red on its own once that date passed, and the correspondence check
+above forced mypy through the door. Since D-93 mypy is clean, the step is blocking and mypy is a door
+row like any other; the rule for an advisory step stays in `divergences` for the next one.
 
 PyYAML is not imported here, and THE REASON PRINTED HERE UNTIL 2026-08-24 HAS LAPSED. It read: the
 CI `tests` job installs only pytest and pytest-cov, so importing it would break this check in one
@@ -59,7 +59,7 @@ import os
 import re
 import subprocess
 import sys
-from datetime import date, datetime, timezone
+from datetime import date
 from pathlib import Path
 
 import yaml
@@ -68,23 +68,6 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "gates.yml"
 DOOR = ROOT / "scripts" / "push.sh"
 WORKFLOW_README = ROOT / ".github" / "workflows" / "README.md"
-
-# The date the advisory state expires. Written ONCE, here, and the assertions below require the two
-# documents that state it to state this same value - the pattern `PASSPORT_VALIDITY` uses to keep a
-# copied constant honest.
-#
-# WHY THIS DATE, since a number nobody can derive is the kind that quietly gets moved. It is 56 days
-# from 2026-12-16, the day the ruling set the date, and the bound that chose it is L-19's:
-# GitHub disables a public repository's `schedule:` after sixty days without repository activity,
-# and that schedule is what runs this suite in the world where nobody pushes. A deadline set past
-# the sixty would be unreachable by the clock in exactly the state it exists for - an expiry that
-# expires only if somebody turns up to watch it. The FIRST deadline, 2026-10-15 (56 days from
-# 2026-08-20), fired as designed at the door on 2026-10-16 and stopped the nightly chain; the date
-# moved, with a count - see D-65, to 2026-12-14 (56 days from 2026-10-19). The SECOND deadline,
-# 2026-12-14, fired at the door on 2026-12-15 and the door stopped every night's push to
-# 2026-12-21; the date moved a second time, with a count and two repair cards, see D-89. A further
-# move needs a decision of its own and a count below 41.
-ADVISORY_UNTIL = date(2027, 2, 10)
 
 # The measured baseline on the day the promise was armed, kept so the next reader can tell a
 # baseline that is nearly clean from one that is not: `mypy src --ignore-missing-imports` reported
@@ -101,6 +84,7 @@ COUNT_2026_12_21 = (41, 8)   # under the pinned mypy==2.4.1, evidence/MEASURED-0
 COUNT_2026_12_22 = (41, 8)   # under the pinned mypy==2.5.0, evidence/MEASURED-036
 COUNT_AFTER_T_MY_04 = (26, 1)   # under the pinned mypy==2.5.0, evidence/MEASURED-038
 COUNT_AFTER_T_MY_05 = (8, 1)   # under the pinned mypy==2.5.0, evidence/MEASURED-039
+COUNT_AFTER_T_MY_07 = (0, 0)   # clean under the pinned mypy==2.5.0, evidence/MEASURED-040
 
 SENTINEL = "ADVISORY-UNTIL:"
 
@@ -159,7 +143,7 @@ CI_GATES: dict[str, Door | Advisory | Capped] = {
     "build the site": Door("npm run build"),
     "gates that read the emitted artefact": Door("-m pytest"),
     "ruff": Door("-m ruff"),
-    "mypy": Capped(ADVISORY_UNTIL, "check_mypy_ceiling.py"),
+    "mypy": Door("check_mypy_ceiling.py"),
     "repository secret scan": Door("scripts/secret_scan.sh"),
     # T-63. The marker is the env var that arms tests/test_reproduce_readme.py - it skips by
     # default (see its own docstring: unguarded, it would clone and run the whole suite, itself
@@ -544,7 +528,7 @@ def test_every_blocking_ci_gate_is_also_at_the_door():
                        DOOR.read_text(encoding="utf-8")) == []
 
 
-def test_the_comparison_is_able_to_fail():
+def test_the_comparison_is_able_to_fail(monkeypatch):
     """L-16: present is not armed, and a checker nobody has seen fire is a promise.
 
     Each control is a divergence that really happened or really could: a blocking step the door
@@ -561,7 +545,7 @@ def test_the_comparison_is_able_to_fail():
     # every step as missing, and the fire it demonstrates would be indiscriminate rather than real.
     assert not door_gap(divergences(blocking, "python3 -m ruff check src\n"))
 
-    # T-MY-02: a Capped row is Door for `must_appear`. The same workflow against a door without the
+    # T-MY-02: the mypy row is matched on its script. The same workflow against a door without the
     # script fires; against a door that runs it, it does not.
     capped = ("jobs:\n  j:\n    steps:\n      - name: mypy\n        run: |\n"
               "          # ADVISORY-UNTIL: 2026-12-14\n          python scripts/check_mypy_ceiling.py\n")
@@ -575,8 +559,10 @@ def test_the_comparison_is_able_to_fail():
     assert any("'ruff' that gates.yml no longer has" not in p for p in divergences(blocking, "x"))
     assert any("'mypy' that gates.yml no longer has" in p for p in divergences(blocking, "x"))
 
-    no_expiry = ("jobs:\n  j:\n    steps:\n      - name: mypy\n"
-                 "        run: mypy src --ignore-missing-imports || true\n")
+    # No row of CI_GATES is advisory since D-93, so this control brings its own for a fixture step.
+    monkeypatch.setitem(CI_GATES, "fixture advisory step", Advisory(date(2027, 1, 1)))
+    no_expiry = ("jobs:\n  j:\n    steps:\n      - name: fixture advisory step\n"
+                 "        run: some-checker src || true\n")
     assert any("no expiry" in p for p in divergences(no_expiry, DOOR.read_text()))
 
 
@@ -742,8 +728,7 @@ def test_hand_written_parser_matches_pyyaml_on_the_live_workflow():
 
 def test_the_mypy_step_body_hand_reads_the_same_text_pyyaml_does():
     """The one field a divergence here would actually be dangerous in: `_mypy_step()["run"]` is
-    what `test_the_date_is_stated_identically_everywhere_it_is_stated` and the two tests after it
-    read the advisory contract out of. `_step_keys`'s block-scalar handling keeps each line's
+    what `test_the_mypy_step_runs_the_script_and_nothing_else` reads the step's contract out of. `_step_keys`'s block-scalar handling keeps each line's
     indent relative to the STEP rather than to the scalar - two spaces wider than PyYAML's, which
     dedents to the scalar's own margin - so the comparison is made after `textwrap.dedent`, which
     is exactly the transform that difference is. A text divergence beyond that uniform indent would
@@ -778,66 +763,24 @@ def test_a_step_defined_by_an_alias_is_a_divergence_the_comparison_can_catch():
     assert pyyaml == [("j", "real gate"), ("j", "real gate")]
 
 
-# --- the advisory step carries an expiry, and the expiry is armed -------------------------------
+# --- mypy is blocking, and no step is advisory (D-93) ---------------------------------------------
 
-def test_the_mypy_advisory_state_has_not_expired():
-    """A TIME BOMB, deliberately, and the reason is the file it is written against.
-
-    `.github/workflows/README.md` carries a section about a dated condition that expired while
-    every document went on repeating it, kept as a record because "a stale condition in a CI
-    document is how a pipeline comes to be described as dead while it is running". The promise
-    about mypy sat four lines above that section with no date and nothing to fire - the same defect
-    with the clock removed. This is the clock. The way past it is to make mypy blocking, or to move
-    the date deliberately and record why; both are decisions, which is the whole point, and drift
-    is not among the options.
-    """
-    today = datetime.now(timezone.utc).date()
-    assert today <= ADVISORY_UNTIL, (
-        f"mypy has been advisory past {ADVISORY_UNTIL.isoformat()}. Either it is clean and the "
-        "step becomes blocking (and joins scripts/push.sh in the same commit), or the baseline is "
-        f"still dirty - it was {BASELINE_2026_08_20[0]} errors in {BASELINE_2026_08_20[1]} files "
-        f"on 2026-08-20, {COUNT_2026_10_19[0]} in {COUNT_2026_10_19[1]} on 2026-10-19 and "
-        f"{COUNT_2026_12_21[0]} in {COUNT_2026_12_21[1]} on 2026-12-21 - and a "
-        "new date is ratified in DECISIONS.md with the count that justifies it. Moving the date silently is the failure this test exists to prevent.")
+def test_no_step_is_advisory_and_the_workflow_says_so():
+    """A declared zero, because a workflow with no sentinel and no statement reads as unmeasured."""
+    assert not [n for n, rule in CI_GATES.items() if isinstance(rule, (Advisory, Capped))]
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert "ADVISORY-STEPS: none" in text
+    assert SENTINEL not in text
 
 
-def test_the_date_is_stated_identically_everywhere_it_is_stated():
-    """One date, three copies, and the copies are checked - L-2 in its cheapest form."""
-    stamp = ADVISORY_UNTIL.isoformat()
-    assert f"{SENTINEL} {stamp}" in _mypy_step()["run"], (
-        "the workflow step must carry the expiry it is governed by, so a reader of the step does "
-        "not have to know this file exists")
-    assert stamp in WORKFLOW_README.read_text(encoding="utf-8"), (
-        "the document that makes the promise must state the date the promise expires")
-
-
-def test_mypy_is_advisory_about_its_findings_and_never_about_whether_it_ran():
-    """The interpretation lives in ONE program (L-2), and the step only calls it.
-
-    `mypy ... || true` suppressed the findings, which was intended; it also suppressed mypy failing
-    to start, which was not. The four states are now `scripts/check_mypy_ceiling.py`'s, run
-    identically by CI and the door; the step must neither re-interpret nor swallow its exit code.
-    """
+def test_the_mypy_step_runs_the_script_and_nothing_else():
+    """The interpretation lives in ONE program (L-2), and the step only calls it."""
     body = _mypy_step()["run"]
     assert "check_mypy_ceiling.py" in body
-    assert SENTINEL in body
+    assert SENTINEL not in body
     assert "|| true" not in body, "`|| true` cannot tell a clean run from a broken one"
     assert not re.search(r"(?m)^\s*mypy src", body), (
         "a bare `mypy src` re-interprets mypy outside the one program that owns the verdict")
-
-
-def test_the_clean_baseline_ends_the_advisory_state_rather_than_being_reported_as_success():
-    """The condition is armed where it can be measured: the script, with the pinned instrument.
-
-    mypy 2.3.1 sits in the host's `~/.local`, but the pin is 2.4.0, so a local reading from there
-    would be a count from a different instrument (L-1). The door's instrument is
-    `~/orchestra/lintenv`, a hash-pinned install of requirements/ci-lint.txt, and the script refuses
-    any mypy that is not the pin. What is checked HERE is that the script trips on a clean run.
-    """
-    text = (ROOT / "scripts" / "check_mypy_ceiling.py").read_text(encoding="utf-8")
-    assert "mypy is CLEAN" in text and "return 1" in text, (
-        "no branch of an advisory step ends the advisory state")
-    assert "fully blocking" in text
 
 
 def _load_ceiling_script():
@@ -848,17 +791,8 @@ def _load_ceiling_script():
     return mod
 
 
-def test_the_ceiling_is_keyed_by_the_pinned_mypy():
-    mod = _load_ceiling_script()
-    pin = mod.pinned_version(ROOT / "requirements" / "ci-lint.txt")
-    assert pin in mod.CEILING, (
-        f"the mypy pin moved to {pin} and no ceiling is measured under it: measure, add the row "
-        "and a COUNT_<date> constant here, same commit (D-65 Decision 3)")
-    assert mod.CEILING["2.4.0"] <= COUNT_2026_10_19[0]
-    assert mod.CEILING["2.4.1"] <= COUNT_2026_12_21[0]
-    assert mod.CEILING["2.5.0"] <= COUNT_2026_12_22[0]
-    assert mod.CEILING["2.5.0"] <= COUNT_AFTER_T_MY_04[0]
-    assert mod.CEILING["2.5.0"] <= COUNT_AFTER_T_MY_05[0]
+def test_the_script_holds_no_ceiling():
+    assert not hasattr(_load_ceiling_script(), "CEILING")
 
 
 STUB_MAIN = """\
@@ -891,29 +825,24 @@ def test_a_stale_instrument_is_not_measured(tmp_path):
     assert rc == 2 and "instrument mismatch: running mypy 2.3.1, pin is 2.4.0" in out
 
 
-def test_a_pin_with_no_ceiling_is_not_measured(tmp_path):
-    rc, out = _run_ceiling(tmp_path, pin="9.9.9", version="9.9.9", errors=1)
-    assert rc == 2 and "no ceiling is measured under it" in out
-
-
 def test_mypy_that_did_not_run_is_not_a_clean_baseline(tmp_path):
     rc, out = _run_ceiling(tmp_path, rc=3)
     assert rc == 2 and "DID NOT RUN (exit 3)" in out
 
 
-def test_a_clean_run_ends_the_advisory_state(tmp_path):
+def test_a_clean_run_is_green(tmp_path):
     rc, out = _run_ceiling(tmp_path, errors=0, rc=0)
-    assert rc == 1 and "CLEAN" in out
+    assert rc == 0 and "mypy: clean under mypy 2.4.0 (pinned)" in out
 
 
-def test_growth_past_the_ceiling_is_red(tmp_path):
-    rc, out = _run_ceiling(tmp_path, errors=44, rc=1)
-    assert rc == 1 and "backlog grew: 44 > ceiling 43 under mypy 2.4.0 (D-65)" in out
+def test_one_error_is_red(tmp_path):
+    rc, out = _run_ceiling(tmp_path, errors=1, rc=1)
+    assert rc == 1 and "mypy: 1 errors under mypy 2.4.0 - the step is blocking (D-93)" in out
 
 
-def test_the_count_at_the_ceiling_is_advisory(tmp_path):
-    rc, out = _run_ceiling(tmp_path, errors=43, rc=1)
-    assert rc == 0 and "mypy: 43 errors - advisory under ceiling 43 (mypy 2.4.0, pinned)" in out
+def test_a_pin_with_no_history_is_green_when_clean(tmp_path):
+    rc, out = _run_ceiling(tmp_path, pin="9.9.9", version="9.9.9", errors=0, rc=0)
+    assert rc == 0 and "mypy: clean under mypy 9.9.9 (pinned)" in out
 
 
 # --- the interpreter of the tests and reproduce jobs is the door's interpreter (T-DEP-03) -------
@@ -980,7 +909,7 @@ LINT_TRIGGERS = ("-m ruff", "check_ruff_pin.py", "check_mypy_ceiling.py")
 
 
 def door_lint_python_problems(door: str) -> list[str]:
-    """Step 5 must run ruff, its pin check and the mypy ceiling through the hash-pinned lint venv.
+    """Step 5 must run ruff, its pin check and the mypy script through the hash-pinned lint venv.
 
     The door used to run `python3 -m ruff`, the host's user-site ruff, while CI ran the pin of
     requirements/ci-lint.txt: two versions of one instrument and nothing comparing them.
@@ -999,7 +928,7 @@ def door_lint_python_problems(door: str) -> list[str]:
         if via_venv != hits:
             problems.append(f"a lint command does not run through {LINT_PY}: `{ln.strip()}`")
     if first_run is None:
-        return problems + ["the door runs no ruff, no pin check and no mypy ceiling"]
+        return problems + ["the door runs no ruff, no pin check and no mypy script"]
     refusal = next((n for n, ln in enumerate(lines)
                     if "[ ! -x" in ln and LINT_PY in ln), None)
     if refusal is None or refusal > first_run:

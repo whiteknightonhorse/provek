@@ -208,12 +208,9 @@ jobs:
         with:
           python-version: "3.10"
       # Hash-pinned, for the reason written out once in the `tests` job above. mypy's version is
-      # load-bearing here in a way ruff's is not: the step below goes RED if mypy reports ZERO
-      # errors, so a mypy that got BETTER could redden `main` on an afternoon nobody touched this
-      # tree. Pinned, that can only happen when somebody moves the set on purpose - which is the
-      # whole of D-30, and the case that makes the policy worth writing down rather than assuming.
-      # The other direction (T-MY-02): the mypy ceiling is keyed by the pin, so a Dependabot bump
-      # of mypy is red in this job until a count is measured under it - automerge waits, by design.
+      # load-bearing here: a mypy that got stricter can redden `main` only when somebody moves the
+      # pinned set on purpose (D-30), and a Dependabot bump of mypy is green when the tree is clean
+      # under the new pin.
       # Block scalar for the `: ` reason written out at the `tests` job above.
       - run: |
           pip install --quiet --require-hashes --only-binary=:all: -r requirements/ci-lint.txt
@@ -221,13 +218,13 @@ jobs:
       - name: ruff
         run: ruff check src tests scripts
 
+      # ADVISORY-STEPS: none - no step of this workflow is advisory (D-93); scripts/dated_promises.py reads this line
       - name: mypy
         # Whole tree. A narrowly scoped type check misses exactly the errors that cross modules.
-        # The four states (ran under the pin / did not run / clean / grew past the ceiling) live in
-        # scripts/check_mypy_ceiling.py and run identically at the door (T-MY-02, D-65). The
-        # sentinel below is held by tests/test_door_matches_ci.py.
+        # The three states (clean under the pin, any error, did not run) live in
+        # scripts/check_mypy_ceiling.py and run identically at the door; the step is blocking since
+        # D-93.
         run: |
-          # ADVISORY-UNTIL: 2027-02-10 - see .github/workflows/README.md
           python scripts/check_mypy_ceiling.py
 
   reproduce:

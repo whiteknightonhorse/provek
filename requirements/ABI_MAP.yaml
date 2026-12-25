@@ -186,9 +186,9 @@ scripts/csp_inventory.py:         [ABI-32-1, ABI-16-11]
 # deterministic verdict behind medium_eligible in /feed/pages.json, never edited here.
 scripts/style-lint.py:              [ABI-32-1, ABI-16-5]
 
-# T-MY-02. The advisory mypy backlog may not grow. ABI-16-11 because a mypy that did not run, or ran
-# as the wrong version, is not_measured and never a clean baseline; ABI-33-4 because the verdict is
-# taken by code from a measured count against a ceiling keyed by the pinned version.
+# T-MY-02. The script refuses a mypy that did not run or is not the pin, and since D-93 any error.
+# ABI-16-11 because a mypy that did not run, or ran as the wrong version, is not_measured and never a
+# clean run; ABI-33-4 because the verdict is taken by code from a measured reading.
 scripts/check_mypy_ceiling.py:    [ABI-16-11, ABI-33-4]
 # T-DEP-06. The same pair for the same reason, one instrument over: a ruff that is not the pin, or did
 # not start, or a pin that cannot be read, is not_measured and never a clean lint.

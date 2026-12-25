@@ -572,3 +572,45 @@ def test_read_watch_passes_every_field_of_the_record(tmp_path: Path):
     assert watch.attempt_rows == r.attempt_rows
     assert watch.checked_at == checked_at
     assert watch.attempt_at == attempt_at
+
+
+# --- the clean line of `main()` is printed from the reading the sweep judged (T-MY-07) ------------
+
+def test_the_clean_line_is_printed_from_the_reading_the_sweep_judged(tmp_path: Path, monkeypatch,
+                                                                     capsys):
+    import json
+
+    now = datetime.now(timezone.utc)
+    registry = json.dumps({
+        "generated_at": now.isoformat(),
+        "subjects": [{"valid_until": (now + PASSPORT_VALIDITY).isoformat()}],
+    })
+    record = json.dumps({
+        "source_url": "https://example.invalid/README.md",
+        "last_attempt": {"at": now.isoformat(), "state": "no_target"},
+        "measurement": {"checked_at": now.isoformat(), "state": "no_target"},
+    })
+    for relative, text in ((C.SHIPPED, registry), (C.EMITTED, registry), (C.WATCH_RECORD, record)):
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    monkeypatch.setattr(C, "ROOT", tmp_path)
+
+    rc = C.main()
+    lines = capsys.readouterr().out.splitlines()
+    assert rc == 0, lines
+    assert len([ln for ln in lines if ln.startswith("LIVENESS: clean (2 obligations")]) == 1, lines
+    assert len([ln for ln in lines if C.WATCH_COMPONENT in ln]) == 1, lines
+
+
+def test_a_clean_sweep_with_an_absent_quantity_is_not_measured_and_not_a_crash(
+        tmp_path: Path, monkeypatch, capsys):
+    """A sweep that says nothing over an empty tree is a defect; the clean line must not crash on it."""
+    monkeypatch.setattr(C, "ROOT", tmp_path)
+    monkeypatch.setattr(C, "findings", lambda *args, **kwargs: [])
+
+    rc = C.main()
+    lines = capsys.readouterr().out.splitlines()
+    assert rc == 1, lines
+    assert "X LIVENESS:" in lines
+    assert any(ln.startswith("  - NOT MEASURED:") for ln in lines), lines

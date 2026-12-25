@@ -567,24 +567,38 @@ def sweep(now: datetime, root: Path | None = None) -> list[str]:
 
 
 def main() -> int:
-    problems = sweep(datetime.now(timezone.utc))
+    # ONE READING, JUDGED AND PRINTED. A second read for the clean line could differ from the one
+    # the sweep judged, and nothing would have looked at it.
+    run = read_run(ROOT / SHIPPED)
+    watch = read_watch(ROOT / WATCH_RECORD)
+    emitted = read_run(ROOT / EMITTED)
+    problems = findings(run, datetime.now(timezone.utc), watch, emitted=emitted)
     if problems:
         print("X LIVENESS:")
         for p in problems:
             print(f"  - {p}")
         return 1
-    run = read_run(ROOT / SHIPPED)
-    due = run.generated_at + MAX_AGE[Interval.BEFORE_REISSUE]
-    watch = read_watch(ROOT / WATCH_RECORD)
-    watch_due = watch.checked_at + MAX_AGE[Interval.WHILE_BLOCKED]
-    print(f"LIVENESS: clean (2 obligations; cohort last shipped {run.generated_at.isoformat()}, "
+    generated_at, earliest_valid_until = run.generated_at, run.earliest_valid_until
+    checked_at, target = watch.checked_at, watch.target
+    if generated_at is None or earliest_valid_until is None or checked_at is None or target is None:
+        absent = ", ".join(name for name, value in (
+            ("generated_at", generated_at), ("earliest_valid_until", earliest_valid_until),
+            ("checked_at", checked_at), ("target", target)) if value is None)
+        print("X LIVENESS:")
+        print("  - NOT MEASURED: the sweep returned no finding and the clean line cannot be "
+              f"written: {absent} absent from the reading. That is a defect of this module, not a "
+              "clean state")
+        return 1
+    due = generated_at + MAX_AGE[Interval.BEFORE_REISSUE]
+    watch_due = checked_at + MAX_AGE[Interval.WHILE_BLOCKED]
+    print(f"LIVENESS: clean (2 obligations; cohort last shipped {generated_at.isoformat()}, "
           f"re-issue due by {due.isoformat()}, {run.rows} rows lapse "
-          f"{run.earliest_valid_until.isoformat()})")
+          f"{earliest_valid_until.isoformat()})")
     # The clean line carries the READING and not only the fact that a check happened. "The watch
     # ran on time" and "there is still nowhere to publish" are two different pieces of news, and a
     # summary that printed the first alone would leave the second to be looked up.
-    print(f"          {WATCH_COMPONENT}: {watch.target.value} for {BLOCKED_STEP}, read "
-          f"{watch.checked_at.isoformat()}, due again by {watch_due.isoformat()}")
+    print(f"          {WATCH_COMPONENT}: {target.value} for {BLOCKED_STEP}, read "
+          f"{checked_at.isoformat()}, due again by {watch_due.isoformat()}")
     return 0
 
 

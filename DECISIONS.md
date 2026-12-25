@@ -794,6 +794,8 @@ id, a flow-mapping step, and a gate reached by command substitution. Every fix i
 mutation-tested — the repair is removed and exactly one test must die — because a green suite
 proved nothing about the three that were decorative. That practice is L-21.
 
+As of 2026-12-25 the advisory state of mypy has ended: the step is blocking (D-93).
+
 ## D-23. The prober exists, so the mandate option returns — one action wide, and asking rather than granting
 
 **Decision.** `src/prober/` executes one active operation, `unauthenticated_access_attempt`: it
@@ -4080,6 +4082,8 @@ is superseded; the 2.3.1 in `~/.local` stays where it is and is not an instrumen
 
 As of 2026-12-21 Decision 1's "the date moves once" is superseded by D-89: the date moved a second time, to 2027-02-10. Decisions 2 and 3 stand.
 
+As of 2026-12-25 Decision 3's ceiling is ended by D-93: the count is 0 and the step is blocking.
+
 ## D-66. A second Intelligent Contract is admitted beside the witness, under ADR-0012, without merging the toolchains
 
 **Source.** Fable ruling APIBASE-GENLAYER-1018 q-1 (2026-10-19); operator order 2026-10-18 and the
@@ -4595,6 +4599,8 @@ Date: 2026-12-21. Source: Fable rulings PROVEK-MYPY-1216 ruling-1 (2026-12-16) a
 
 As of 2026-12-22 the pin is `mypy==2.5.0` (T-MY-06, `evidence/MEASURED-036-mypy-2-5-0-count.txt`: 41 errors in 8 files, none gone and none new against 2.4.1). The cards of Decision 3 lower `CEILING["2.5.0"]`, and they are three: T-MY-04 (the 15 outside `src/liveness/commitments.py`), T-MY-05 (18 inside it) and T-MY-07 (the last 8, with the step made blocking), by PROVEK-MYPY-1216 ruling-3.
 
+As of 2026-12-25 the date 2027-02-10 no longer applies and the repair of Decision 3 is done: the step is blocking (D-93).
+
 ## D-90. The Dependabot auto-merge runs on `pull_request`; D-55's merge rule is unchanged
 
 Date: 2026-12-22. Source: Fable rulings PROVEK-80 ruling-1 and ruling-2.
@@ -4645,3 +4651,21 @@ consent the form never asked for; its only box is about product updates (D-71).
 
 **What it does not decide.** The active-probing mandate (D-23), who may withdraw a row (D-72), and
 whether a withdrawn repository is listed again.
+
+## D-93. mypy is blocking: the backlog is 0, and the ceiling and the advisory date are gone
+
+Date: 2026-12-25. Source: Fable ruling PROVEK-MYPY-1216 ruling-3.
+
+**The count.** Under the pinned `mypy==2.5.0`: 0 errors (`evidence/MEASURED-040-mypy-clean-under-2-5-0-and-the-trip-fired.txt`). It was 41 in 8 files on 2026-12-22 (`evidence/MEASURED-036-mypy-2-5-0-count.txt`). Three cards repaired them: T-MY-04 (15, outside `src/liveness/commitments.py`), T-MY-05 (18) and T-MY-07 (8).
+
+**What the 41 were.** D-89 Decision 2 expected a `not_measured` branch for each. Read one by one, 22 needed none: an invariant of `Measurement`, `Fact` or `RegistryConfig` already excluded the `None`, or a `**dict` hid the argument types. 19 marked a crash on a state no reader of this repository builds: an unconfigured RPC url reaching `_eth_call` (1), a registry reading marked `read` without a timestamp (10), and the clean line of the liveness `main()` printed from a second reading (8). Each of the three has a named branch, a test and a kept red run. No published value changed: each card ran one probe on the tree before and after its repairs, and the only lines that differed were lines where the tree before had raised.
+
+**Decision 1. The `mypy` step is blocking.** `scripts/check_mypy_ceiling.py` exits 0 on a clean run under the pinned mypy, 1 on any error, 2 when mypy did not run or is not the pin. CI and the door run the same file. The file keeps its name and holds no ceiling.
+
+**Decision 2. No ceiling and no date.** `CEILING` and `ADVISORY_UNTIL` are removed. `gates.yml` states `ADVISORY-STEPS: none`; `scripts/dated_promises.py` reads that line as a declared zero. A workflow with neither a sentinel nor that line is still `not_measured`.
+
+**Decision 3. A mypy pin moves when the tree is clean under it.** A Dependabot bump of mypy is green when mypy reports nothing under the new pin, and the merge rule of D-55 applies to it. A bump that is red is repaired by a card; no ceiling is measured for it.
+
+**Decision 4. The rule for an advisory step stands.** LAW-DOOR-MATCHES-ARBITER is unchanged: a step that becomes advisory carries `ADVISORY-UNTIL:` with a ratified date, and `ADVISORY-STEPS: none` is removed in the same commit.
+
+**Supersedes.** D-65 Decision 3 (the ceiling keyed by the pin) and D-89 Decision 1 (the date 2027-02-10). D-89 Decision 3 is paid. The clean-run trip of D-22 fired on this commit's tree and this commit answers it. D-22, D-65 and D-89 each carry an "As of 2026-12-25" line.

@@ -1,0 +1,39 @@
+tree: 3ec5150c2d072d424955657c020f8a78723279ef (dirty)
+(the tree: src/ is unedited; the only change is the two tests appended to tests/test_reissue_obligation.py)
+$ ~/orchestra/testenv/bin/python -m pytest tests/test_reissue_obligation.py -q
+...............................F                                         [100%]
+=================================== FAILURES ===================================
+__ test_a_clean_sweep_with_an_absent_quantity_is_not_measured_and_not_a_crash __
+
+tmp_path = PosixPath('/tmp/pytest-of-incubator/pytest-197/test_a_clean_sweep_with_an_abs0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fa3c104aea0>
+capsys = <_pytest.capture.CaptureFixture object at 0x7fa3c104b140>
+
+    def test_a_clean_sweep_with_an_absent_quantity_is_not_measured_and_not_a_crash(
+            tmp_path: Path, monkeypatch, capsys):
+        """A sweep that says nothing over an empty tree is a defect; the clean line must not crash on it."""
+        monkeypatch.setattr(C, "ROOT", tmp_path)
+        monkeypatch.setattr(C, "findings", lambda *args, **kwargs: [])
+    
+>       rc = C.main()
+             ^^^^^^^^
+
+tests/test_reissue_obligation.py:612: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def main() -> int:
+        problems = sweep(datetime.now(timezone.utc))
+        if problems:
+            print("X LIVENESS:")
+            for p in problems:
+                print(f"  - {p}")
+            return 1
+        run = read_run(ROOT / SHIPPED)
+>       due = run.generated_at + MAX_AGE[Interval.BEFORE_REISSUE]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: unsupported operand type(s) for +: 'NoneType' and 'datetime.timedelta'
+
+src/liveness/commitments.py:577: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_reissue_obligation.py::test_a_clean_sweep_with_an_absent_quantity_is_not_measured_and_not_a_crash
+1 failed, 31 passed in 1.73s
