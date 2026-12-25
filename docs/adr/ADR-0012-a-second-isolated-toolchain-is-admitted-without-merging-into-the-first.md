@@ -65,8 +65,8 @@ has no allowlist mechanism; two of its warnings on this contract are confirmed f
 changing a call convention the design ruling specifies. `scripts/check_genvm_lint.py` is the one
 place that "these two, exactly, and nothing else" interpretation lives, run identically by
 `gates.yml`'s `genlayer` job and `scripts/push.sh`'s door step 9 (L-2) — the same shape this
-project already uses for `mypy`'s advisory exit-code interpretation, applied to a gate that DOES
-block rather than one that is advisory.
+project already uses for `mypy`, where one script owns the verdict and CI and the door run it
+identically.
 
 ## Instrument control
 

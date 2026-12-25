@@ -6,9 +6,7 @@
 #   pip-compile --generate-hashes --strip-extras --output-file=requirements/ci-lint.txt \
 #       requirements/ci-lint.in
 #
-# mypy's version is load-bearing in a way ruff's is not: the `lint` job goes RED if mypy reports
-# ZERO errors, because that is the condition .github/workflows/README.md promised would end its
-# advisory state. So a mypy bump can turn `main` red by getting BETTER, and that is the ratchet
-# working - see D-30.
+# mypy's version is load-bearing: the `lint` job is red on any error under the pinned mypy, so a
+# stricter mypy can redden `main` only when somebody moves the pinned set on purpose (D-30, D-93).
 ruff
 mypy

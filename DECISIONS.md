@@ -1683,6 +1683,8 @@ and defeats review; a wrong hash is recomputed and REFUSED by pip on every insta
 enforced by the installer at run time, and what is left for a gate is the one thing the installer
 never sees: whether it was asked to enforce anything at all.
 
+As of 2026-12-25 a clean mypy run no longer reddens the step (D-93).
+
 ## D-31. The `web-1.0/` freeze is confirmed, and the road out of it is a revocation, not a cleanup
 
 **Numbering.** This entry was commissioned as "D-30". By the time it was written that number was
