@@ -98,7 +98,9 @@ that plainly is cheaper than pretending otherwise.
 ## What we never do
 
 We never hold your funds. We never take custody of your keys. We never store your secrets - they
-are redacted before they become an artefact. We never verify anyone who did not ask.
+are redacted before they become an artefact. We never verify anyone who did not ask: a request
+through the form is measured only after the repository itself confirms it
+(docs/INTAKE_OPERATIONS.md, "The repository confirms a request").
 
 ## Conflict of interest, disclosed rather than hidden
 

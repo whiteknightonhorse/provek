@@ -28,6 +28,10 @@ const MAX = 2000;
 export const REPO_MAX = 19 + 39 + 1 + 100 + 1;
 export const CONTACT_MAX = 254;
 
+/** The file at the root of the default branch in which a repository shows a request's
+ *  `confirm_code` (D-92). The status endpoint imports it from here. */
+export const CONFIRM_PATH = ".provek-request";
+
 function bad(reason, status = 400) {
   return Response.json({ ok: false, error: reason }, { status });
 }
@@ -164,8 +168,12 @@ export async function onRequestPost({ request, env }) {
 
   const id = crypto.randomUUID();
   const received_at = new Date().toISOString();
+  // WHAT THE REPOSITORY IS ASKED TO SHOW (D-92). 16 random bytes, never the id and never derived
+  // from it: the id reads the request's state, and this value is meant to become public.
+  const code = Array.from(crypto.getRandomValues(new Uint8Array(16)),
+                          (b) => b.toString(16).padStart(2, "0")).join("");
   const record = {
-    id, received_at, repo, contact, mandate_requested, mandate_applied, origin,
+    id, confirm_code: code, received_at, repo, contact, mandate_requested, mandate_applied, origin,
     // Recorded because it is a fact about the submission, and because a verifier that keeps no
     // provenance for its own intake is asking for a trust it does not extend.
     source_country: request.headers.get("cf-ipcountry") || null,
@@ -298,7 +306,7 @@ export async function onRequestPost({ request, env }) {
       // tell whether this applicant was answered", the true statement about it.
     }
   }
-  return Response.json({ ok: true, id, delivered });
+  return Response.json({ ok: true, id, delivered, confirmation: { path: CONFIRM_PATH, code } });
 }
 
 export async function onRequestGet() {

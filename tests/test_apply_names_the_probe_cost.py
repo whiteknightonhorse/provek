@@ -560,7 +560,7 @@ PAGE_QUANTITIES = (
     "That one operation costs your origin",    # the same unit, introducing the real count
     "Without those two controls",              # the positive and negative controls, not a total
     "the two-letter country",
-    "plus four fields about the record",
+    "plus five fields about the record",
     "which one we applied",
     "always the read-only one",
     "evidence only one party can see",         # T-0567: who can see the evidence, not a count of requests
@@ -570,6 +570,9 @@ PAGE_QUANTITIES = (
     "in a few seconds",                        # T-IN-08: the edge rate-limit sentence, a wait, not a probe count
     "Wait ten seconds and send once more",     # T-IN-08: the same sentence; one retry by the visitor, not a request we send
     "and the one it replaced",                 # T-WB-04: the decision log entry D-78 supersedes, not a count of requests
+    "about once an hour for 14 days",          # T-IN-13: how often and how long we read the repository, not a probe
+    "Once the request is confirmed",           # T-IN-13: when the file may be deleted, not a count
+    "One step is left",                        # T-IN-13: the applicant's own step after submitting
 )
 
 SECTION_QUANTITIES = (

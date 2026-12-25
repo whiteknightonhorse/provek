@@ -72,7 +72,7 @@
     "/api/apply": {
       "post": {
         "summary": "Submit a public GitHub repository for verification. Anonymous.",
-        "description": "Needs the repository owner's consent, given inside the request. Limited per IP at the edge (5 per 10 s): over the limit the edge answers 429 with an HTML body, not JSON, before this handler runs; wait 10 seconds and retry. The handler does not check Origin; the OPTIONS answer carries no Access-Control-Allow-Origin, so a browser accepts this write from the site's own pages only.",
+        "description": "A request for a repository not yet in the registry is measured only after that repository shows the request's confirmation code on a line of its own in the file .provek-request at the root of its default branch; the code is in this answer and in GET /api/apply/{id}. Limited per IP at the edge (5 per 10 s): over the limit the edge answers 429 with an HTML body, not JSON, before this handler runs; wait 10 seconds and retry. The handler does not check Origin; the OPTIONS answer carries no Access-Control-Allow-Origin, so a browser accepts this write from the site's own pages only.",
         "operationId": "postApply",
         "requestBody": {
           "required": true,
@@ -222,7 +222,7 @@
     "/api/apply/{id}": {
       "get": {
         "summary": "The state of one request, by the id POST /api/apply returned.",
-        "description": "The id is a random UUID only the applicant holds: it is the read capability. The contact address, user agent, country and consent fields are never returned.",
+        "description": "The id is a random UUID returned to the applicant only: it is the read capability, and no row published after 2026-12-25 carries it whole. The contact address, user agent, country and consent fields are never returned.",
         "operationId": "getApplyStatus",
         "parameters": [
           {
@@ -704,6 +704,24 @@
           "delivered": {
             "type": "boolean",
             "description": "Whether the operator's notice was delivered. Absent for a honeypot submission."
+          },
+          "confirmation": {
+            "type": "object",
+            "required": [
+              "path",
+              "code"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "const": ".provek-request"
+              },
+              "code": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              }
+            },
+            "description": "What the repository must show before a new row is measured: `code` on a line of its own in the file `path` at the root of the default branch. A repository already in the registry needs no code. Absent for a honeypot submission."
           }
         }
       },
@@ -754,6 +772,27 @@
           "registry_url": {
             "type": "string",
             "description": "The passport page when published, else /registry/."
+          },
+          "confirmation": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "path",
+              "code"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "const": ".provek-request"
+              },
+              "code": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              }
+            },
+            "description": "The file and the confirmation code the repository is asked to show, while the request is received or deferred; null once it is published, refused or withdrawn, and for a request that carries no code."
           }
         }
       },

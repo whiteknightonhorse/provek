@@ -1,7 +1,7 @@
 /** Where one request stands (T-IN-03, D-69). `/apply/status/?id=<id>`.
  *
- * The id the intake endpoint returned is a random UUID only the applicant holds, so it is the read
- * capability: this page asks `GET /api/apply/<id>` and says what comes back in plain words. It
+ * The id the intake endpoint returned is a random UUID returned to the applicant only, so it is the
+ * read capability: this page asks `GET /api/apply/<id>` and says what comes back in plain words. It
  * promises no time. A refused applicant used to learn nothing at all (no row, no mail, no reason)
  * and a deferred one learned nothing either; the two states a clock cannot describe are the ones
  * this page exists for.
@@ -12,7 +12,7 @@
 
 import { useEffect, useState } from "react";
 import { Page, Strip } from "../components/Chrome";
-import { deferralText } from "../deferral.js";
+import { deferralKind, deferralText } from "../deferral.js";
 
 type Status = {
   state: string;
@@ -21,6 +21,7 @@ type Status = {
   registry_url: string | null;
   received_at: string | null;
   repo: string | null;
+  confirmation: { path: string; code: string } | null;
 };
 
 type View =
@@ -40,6 +41,10 @@ const REFUSAL: Record<string, string> = {
     "GitHub refused anonymous access to the repository, so it is not publicly readable.",
   repository_not_readable_for_24h:
     "GitHub could not be read for this repository for a full day, so the request was closed. Submit it again when it can be.",
+  not_confirmed_by_the_repository_in_14_days:
+    "The repository did not show the confirmation code within 14 days, so the request was closed and nothing was measured. Send the request again when the repository can confirm it.",
+  withdrawn_by_request:
+    "This repository was withdrawn from the registry, so a new request is not admitted automatically. The operator decides whether it is listed again.",
 };
 
 export function refusalSentence(code: string): string {
@@ -118,10 +123,20 @@ function body(view: View) {
     return <Strip tone="info"><strong>Received.</strong> {repo} is recorded and has not been picked up by the run yet.</Strip>;
   if (s.state === "deferred") {
     const d = deferralText(s.reason);
+    // The code is what this wait needs from the reader, so it replaces the generic retry sentence.
+    const code = deferralKind(s.reason) === "repository" ? s.confirmation?.code : undefined;
     return (
       <Strip tone="info">
         <strong>{d.head}</strong> {repo} {d.body}{" "}
-        {s.next_attempt_after ? <>We retry after <code className="font-mono text-xs">{s.next_attempt_after}</code>.</> : null}
+        {code ? (
+          <>
+            Put this code on a line of its own in a file named <code>.provek-request</code> at the
+            root of the default branch: <code className="font-mono text-xs break-all">{code}</code>.
+            We look about once an hour
+            {s.next_attempt_after ? <>, next after <code className="font-mono text-xs">{s.next_attempt_after}</code></> : null}
+            , for 14 days from our first look. Once it is confirmed you may delete the file.
+          </>
+        ) : s.next_attempt_after ? <>We retry after <code className="font-mono text-xs">{s.next_attempt_after}</code>.</> : null}
         {s.reason ? <> <span className="text-[var(--color-ink-3)]">({s.reason})</span></> : null}
       </Strip>
     );

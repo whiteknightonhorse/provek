@@ -24,7 +24,7 @@
  *
  * STANDALONE: `node openapi.mjs [site]` prints the document.
  */
-import { CONSENT_VERSION, REPO_MAX, CONTACT_MAX } from "./functions/api/apply.js";
+import { CONSENT_VERSION, REPO_MAX, CONTACT_MAX, CONFIRM_PATH } from "./functions/api/apply.js";
 import { LIMITS, CRITERIA, MAX_BODY_BYTES } from "./functions/_lib/witnessRelay.js";
 
 export const SITE = "https://provek.dev";
@@ -60,6 +60,15 @@ const slugParam = {
   description: "Passport slug: the subject_id with ':' and '/' replaced by '_', as listed in /data/registry.json and /llms.txt.",
   schema: { type: "string", pattern: "^(?!.*\\.\\.)[A-Za-z0-9_][A-Za-z0-9_.-]*$" },
 };
+
+const confirmationSchema = (type) => ({
+  type,
+  required: ["path", "code"],
+  properties: {
+    path: { type: "string", const: CONFIRM_PATH },
+    code: { type: "string", pattern: "^[0-9a-f]{32}$" },
+  },
+});
 
 export function buildOpenApi(site = SITE) {
   const errorSchema = {
@@ -104,7 +113,9 @@ export function buildOpenApi(site = SITE) {
         post: {
           summary: "Submit a public GitHub repository for verification. Anonymous.",
           description:
-            "Needs the repository owner's consent, given inside the request. Limited per IP at the edge " +
+            "A request for a repository not yet in the registry is measured only after that repository shows " +
+            "the request's confirmation code on a line of its own in the file .provek-request at the root of " +
+            "its default branch; the code is in this answer and in GET /api/apply/{id}. Limited per IP at the edge " +
             `(${EDGE_APPLY_LIMIT.requests} per ${EDGE_APPLY_LIMIT.perSeconds} s): over the limit the edge answers 429 with an HTML body, not JSON, ` +
             `before this handler runs; wait ${EDGE_APPLY_LIMIT.perSeconds} seconds and retry. ` +
             "The handler does not check Origin; the OPTIONS answer carries no Access-Control-Allow-Origin, so a browser accepts this write from the site's own pages only.",
@@ -138,7 +149,7 @@ export function buildOpenApi(site = SITE) {
       "/api/apply/{id}": {
         get: {
           summary: "The state of one request, by the id POST /api/apply returned.",
-          description: "The id is a random UUID only the applicant holds: it is the read capability. The contact address, user agent, country and consent fields are never returned.",
+          description: "The id is a random UUID returned to the applicant only: it is the read capability, and no row published after 2026-12-25 carries it whole. The contact address, user agent, country and consent fields are never returned.",
           operationId: "getApplyStatus",
           parameters: [{
             name: "id", in: "path", required: true,
@@ -279,6 +290,10 @@ export function buildOpenApi(site = SITE) {
             ok: { const: true },
             id: { type: "string", description: "A UUID: the read capability for GET /api/apply/{id}. \"ignored\" for a honeypot submission." },
             delivered: { type: "boolean", description: "Whether the operator's notice was delivered. Absent for a honeypot submission." },
+            confirmation: {
+              ...confirmationSchema("object"),
+              description: "What the repository must show before a new row is measured: `code` on a line of its own in the file `path` at the root of the default branch. A repository already in the registry needs no code. Absent for a honeypot submission.",
+            },
           },
         },
         ApplyStatus: {
@@ -296,6 +311,10 @@ export function buildOpenApi(site = SITE) {
             reason: { type: ["string", "null"] },
             next_attempt_after: { type: ["string", "null"], description: "Set only for a deferred request." },
             registry_url: { type: "string", description: "The passport page when published, else /registry/." },
+            confirmation: {
+              ...confirmationSchema(["object", "null"]),
+              description: "The file and the confirmation code the repository is asked to show, while the request is received or deferred; null once it is published, refused or withdrawn, and for a request that carries no code.",
+            },
           },
         },
         ApplyLookupFailure: {

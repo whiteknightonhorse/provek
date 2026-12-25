@@ -42,3 +42,5 @@ security-txt-names-the-mail-channel	/.well-known/security.txt	has	Contact: mailt
 security-md-names-the-mail-channel	https://raw.githubusercontent.com/whiteknightonhorse/provek/main/SECURITY.md	has	Write to support@provek.dev
 old-no-second-channel	https://raw.githubusercontent.com/whiteknightonhorse/provek/main/SECURITY.md	lacks	There is no second channel published today
 declaration-names-the-addressee	https://raw.githubusercontent.com/whiteknightonhorse/provek/main/provek.json	has	"contact": "support@provek.dev"
+auth-names-the-confirmation	/auth.md	has	in the file `.provek-request` at the root of its default branch
+apply-names-the-confirmation	/apply/	has	so the repository answers for itself

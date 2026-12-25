@@ -356,3 +356,25 @@ def test_the_endpoint_this_gate_guards_still_exists() -> None:
         assert path.is_file(), (
             f"{path} is missing. If the intake moved, move this gate in the same commit rather "
             "than letting it pass over nothing.")
+
+
+# --- T-IN-13: the code the repository is asked to show ------------------------------------------
+
+def test_an_accepted_request_stores_a_random_code_and_answers_it() -> None:
+    r = run("both_writes_land")
+    kept = records(r)[0]
+    code = kept.get("confirm_code")
+    assert isinstance(code, str) and re.fullmatch(r"[0-9a-f]{32}", code), f"no well-formed code: {code!r}"
+    assert r["body"].get("confirmation") == {"path": ".provek-request", "code": code}, r["body"]
+    bare = r["body"]["id"].replace("-", "")
+    assert code != bare and code not in bare and bare not in code, "the code is derived from the id"
+
+
+def test_two_submissions_get_different_codes() -> None:
+    first, second = (records(run("both_writes_land"))[0].get("confirm_code") for _ in range(2))
+    assert first and second and first != second, (first, second)
+
+
+def test_a_honeypot_submission_gets_no_code_and_writes_nothing() -> None:
+    r = run("honeypot")
+    assert r["body"] == {"ok": True, "id": "ignored"} and r["writes"] == [], r

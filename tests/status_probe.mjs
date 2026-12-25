@@ -34,7 +34,10 @@ const PATCHES = {
   half_written: { provek_attempts: 1 },
 };
 
-const name = process.argv[2];
+// T-IN-13: a scenario name is `<patch>`, `<patch>_without_code` or `<patch>_bad_code`.
+const full = process.argv[2];
+const variant = /_(without_code|bad_code)$/.exec(full);
+const name = variant ? full.slice(0, variant.index) : full;
 
 function store(refuseIndex) {
   const m = new Map();
@@ -62,7 +65,7 @@ async function get(env, id) {
 
 const kv = store(name === "index_write_refused");
 const env = { INTAKE: kv.binding };
-const out = { scenario: name };
+const out = { scenario: full };
 
 if (name === "no_such_request") {
   out.get = await get(env, "123e4567-e89b-42d3-a456-426614174000");
@@ -78,7 +81,13 @@ if (name === "no_such_request") {
   });
   out.post = { status: posted.status, body: await posted.json() };
   const key = [...kv.m.keys()].find((k) => k.startsWith("request:"));
-  if (name in PATCHES) kv.m.set(key, JSON.stringify({ ...JSON.parse(kv.m.get(key)), ...PATCHES[name] }));
+  if (name in PATCHES) {
+    const rec = { ...JSON.parse(kv.m.get(key)), ...PATCHES[name] };
+    if (variant && variant[1] === "without_code") delete rec.confirm_code;
+    if (variant && variant[1] === "bad_code") rec.confirm_code = "abc123";
+    kv.m.set(key, JSON.stringify(rec));
+  }
+  out.code = JSON.parse(kv.m.get(key)).confirm_code ?? null;
   out.index = kv.m.get(`request-id:${out.post.body.id}`) ?? null;
   out.key = key;
   out.get = await get(env, out.post.body.id);

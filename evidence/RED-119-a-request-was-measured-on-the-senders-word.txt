@@ -1,0 +1,442 @@
+tree: b348ee8522d546f5123a1c97e169c59aa90f5486 (dirty)
+(the tree: origin/main b348ee8 with only tests/ changed; no non-test file is edited)
+$ ~/orchestra/testenv/bin/python -m pytest tests -q -rf
+........................................................................ [  4%]
+......................F.F........FFFFF...................FFFFFFFFFFFFFFF [  8%]
+..........FF............................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 20%]
+........................................................................ [ 24%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 36%]
+.................................................................FF..... [ 40%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 52%]
+......s................................................................. [ 56%]
+..........................s............................................. [ 60%]
+........................................................................ [ 65%]
+........................................................................ [ 69%]
+........................................................................ [ 73%]
+........................................................................ [ 77%]
+..............................................s......................... [ 81%]
+........................................................................ [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 97%]
+............................................                             [100%]
+=================================== FAILURES ===================================
+_ test_every_quantity_stated_is_the_probers_or_a_declared_one[web/src/pages/Apply.tsx (the whole page)] _
+
+surface = 'web/src/pages/Apply.tsx (the whole page)'
+
+    @pytest.mark.parametrize("surface", sorted(STRICT))
+    def test_every_quantity_stated_is_the_probers_or_a_declared_one(surface: str) -> None:
+        """The rule that does not depend on guessing which nouns a softening sentence will use.
+    
+        A second count - "in practice it is usually a single call", "your server hears from us once",
+        "the ninety HTTP requests it spends" - is caught here whatever noun it hangs on, because what
+        is checked is the number. Five sentences of exactly that shape passed earlier drafts of this
+        file, and each of them was a promise about somebody's production system.
+        """
+        scope, permitted = STRICT[surface]
+        stray = _undeclared(scope(), permitted)
+>       assert not stray, (
+            f"{surface} states {stray}, which is neither the {CALLS_PER_PROBE} requests "
+            "src/prober/prober.py spends nor a quantity this gate has been told about. If it is a "
+            "second count of what reaches the applicant's server, it is a promise we do not keep - "
+            "and if it counts something else entirely, add the phrase to this gate so that the next "
+            "number appearing here is still a red. A number nobody looked at, on the page where a "
+            "stranger decides what may touch their production system, is the defect this project "
+            "exists to find."
+        )
+E       AssertionError: web/src/pages/Apply.tsx (the whole page) states ['...el with the record and expire with it), plus four fields about the record rather than...'], which is neither the 3 requests src/prober/prober.py spends nor a quantity this gate has been told about. If it is a second count of what reaches the applicant's server, it is a promise we do not keep - and if it counts something else entirely, add the phrase to this gate so that the next number appearing here is still a red. A number nobody looked at, on the page where a stranger decides what may touch their production system, is the defect this project exists to find.
+E       assert not ['...el with the record and expire with it), plus four fields about the record rather than...']
+
+tests/test_apply_names_the_probe_cost.py:819: AssertionError
+_ test_every_declared_quantity_is_still_on_the_page[web/src/pages/Apply.tsx (the whole page)] _
+
+surface = 'web/src/pages/Apply.tsx (the whole page)'
+
+    @pytest.mark.parametrize("surface", sorted(STRICT))
+    def test_every_declared_quantity_is_still_on_the_page(surface: str) -> None:
+        """A declaration whose sentence has gone is a permission nobody revoked.
+    
+        The list above is the only place this gate can be widened, so it is the only place it can rot.
+        A phrase left behind after its copy was rewritten grants a number that no longer has a reason,
+        and the next editor to write that number would find the gate already agreeing with them -
+        L-16's shape, inside the allowlist rather than in a path.
+        """
+        scope, permitted = STRICT[surface]
+        text = scope()
+        missing = sorted(p for p in permitted if p not in text)
+>       assert not missing, (
+            f"{surface} no longer contains {missing}, which this gate still permits a quantity for. "
+            "Either the copy was rewritten and the declaration should go with it, or the declaration "
+            "was mistyped and has been permitting nothing since it was added - and a permission for a "
+            "sentence that is not there is one an editor will meet as agreement."
+        )
+E       AssertionError: web/src/pages/Apply.tsx (the whole page) no longer contains ['Once the request is confirmed', 'One step is left', 'about once an hour for 14 days', 'plus five fields about the record'], which this gate still permits a quantity for. Either the copy was rewritten and the declaration should go with it, or the declaration was mistyped and has been permitting nothing since it was added - and a permission for a sentence that is not there is one an editor will meet as agreement.
+E       assert not ['Once the request is confirmed', 'One step is left', 'about once an hour for 14 days', 'plus five fields about the record']
+
+tests/test_apply_names_the_probe_cost.py:842: AssertionError
+_______ test_the_form_says_before_sending_what_the_repository_must_show ________
+
+    def test_the_form_says_before_sending_what_the_repository_must_show():
+>       assert FORM_PARAGRAPH in _text(PAGES / "Apply.tsx")
+E       assert 'After you send this form you get a confirmation code. Nothing is measured and nothing is published until the reposito...quest still unconfirmed then is closed, and you can send it again. A repository already in the registry needs no code.' in ' import { useState } from "react"; const CONSENT_VERSION = "updates-1.1.0"; const CONSENT_TEXT = "Also send me produc...tem does, written by the people who built it and checked against the code; it has not been reviewed by a lawyer. ); } '
+E        +  where ' import { useState } from "react"; const CONSENT_VERSION = "updates-1.1.0"; const CONSENT_TEXT = "Also send me produc...tem does, written by the people who built it and checked against the code; it has not been reviewed by a lawyer. ); } ' = _text((PosixPath('/home/incubator/incubator-worktrees/T-IN-13/web/src/pages') / 'Apply.tsx'))
+
+tests/test_apply_says_the_repository_confirms.py:50: AssertionError
+_________________ test_the_success_page_asks_for_the_one_step __________________
+
+    def test_the_success_page_asks_for_the_one_step():
+        text = _text(PAGES / "Apply.tsx")
+        for part in SUCCESS_BLOCK:
+>           assert part in text, part
+E           AssertionError: Confirm from the repository. Put this code on a line of its own in a file named .provek-request at the root of the default branch:
+E           assert 'Confirm from the repository. Put this code on a line of its own in a file named .provek-request at the root of the default branch:' in ' import { useState } from "react"; const CONSENT_VERSION = "updates-1.1.0"; const CONSENT_TEXT = "Also send me produc...tem does, written by the people who built it and checked against the code; it has not been reviewed by a lawyer. ); } '
+
+tests/test_apply_says_the_repository_confirms.py:56: AssertionError
+_______________ test_the_status_page_names_the_two_new_refusals ________________
+
+    def test_the_status_page_names_the_two_new_refusals():
+        text = _text(PAGES / "ApplyStatus.tsx")
+        for sentence in (
+            "The repository did not show the confirmation code within 14 days, so the request was closed "
+            "and nothing was measured. Send the request again when the repository can confirm it.",
+            "This repository was withdrawn from the registry, so a new request is not admitted "
+            "automatically. The operator decides whether it is listed again.",
+        ):
+>           assert sentence in text, sentence
+E           AssertionError: The repository did not show the confirmation code within 14 days, so the request was closed and nothing was measured. Send the request again when the repository can confirm it.
+E           assert 'The repository did not show the confirmation code within 14 days, so the request was closed and nothing was measured. Send the request again when the repository can confirm it.' in ' import { useEffect, useState } from "react"; import { Page, Strip } from "../components/Chrome"; import { deferralTe...ntry for {repo} . ); return The state of this request is {s.state}, which this page does not know how to describe.; } '
+
+tests/test_apply_says_the_repository_confirms.py:70: AssertionError
+____________ test_the_served_files_name_the_file_and_not_a_consent _____________
+
+    def test_the_served_files_name_the_file_and_not_a_consent():
+        for name in ("auth.md", "openapi.json"):
+            served = (ROOT / "web" / "public" / name).read_text(encoding="utf-8")
+>           assert ".provek-request" in served, name
+E           AssertionError: auth.md
+E           assert '.provek-request' in '# provek.dev auth.md\n\n## Audience\n\nAny agent or program reading or writing provek.dev.\n\n## Authentication: none...data would be announced here first and recorded in DECISIONS.md.\n\n## Security contact\n\n/.well-known/security.txt\n'
+
+tests/test_apply_says_the_repository_confirms.py:77: AssertionError
+_________ test_the_offer_document_says_how_nobody_unasked_is_verified __________
+
+    def test_the_offer_document_says_how_nobody_unasked_is_verified():
+        doc = (ROOT / "docs" / "WHY_GET_VERIFIED.md").read_text(encoding="utf-8")
+>       assert (
+            "We never verify anyone who did not ask: a request through the form is measured only after "
+            "the repository itself confirms it (docs/INTAKE_OPERATIONS.md, \"The repository confirms a "
+            "request\")."
+        ) in " ".join(doc.split())
+E       assert 'We never verify anyone who did not ask: a request through the form is measured only after the repository itself confirms it (docs/INTAKE_OPERATIONS.md, "The repository confirms a request").' in '# Why get a Proof of Autonomy passport **Status:** the offer that must exist BEFORE mandate intake opens (spec 4.6, p...uilt as an ERC-8004 validator. The standard supplies the transport; the methodology is ours and is published in full.*'
+E        +  where '# Why get a Proof of Autonomy passport **Status:** the offer that must exist BEFORE mandate intake opens (spec 4.6, p...uilt as an ERC-8004 validator. The standard supplies the transport; the methodology is ours and is published in full.*' = <built-in method join of str object at 0x1568220>(['#', 'Why', 'get', 'a', 'Proof', 'of', ...])
+E        +    where <built-in method join of str object at 0x1568220> = ' '.join
+E        +    and   ['#', 'Why', 'get', 'a', 'Proof', 'of', ...] = <built-in method split of str object at 0x2eb74a40>()
+E        +      where <built-in method split of str object at 0x2eb74a40> = '# Why get a Proof of Autonomy passport\n\n**Status:** the offer that must exist BEFORE mandate intake opens (spec 4.6...t as an ERC-8004 validator. The standard supplies\nthe transport; the methodology is ours and is published in full.*\n'.split
+
+tests/test_apply_says_the_repository_confirms.py:83: AssertionError
+___ test_an_open_request_answers_the_code_the_repository_must_show[received] ___
+
+scenario = 'received'
+
+    @pytest.mark.parametrize("scenario", ["received", "deferred"])
+    def test_an_open_request_answers_the_code_the_repository_must_show(scenario: str) -> None:
+        r = run(scenario)
+>       assert r["code"], "the record carries no code, so this assertion would be about nothing"
+E       AssertionError: the record carries no code, so this assertion would be about nothing
+E       assert None
+
+tests/test_apply_status_names_its_states.py:135: AssertionError
+___ test_an_open_request_answers_the_code_the_repository_must_show[deferred] ___
+
+scenario = 'deferred'
+
+    @pytest.mark.parametrize("scenario", ["received", "deferred"])
+    def test_an_open_request_answers_the_code_the_repository_must_show(scenario: str) -> None:
+        r = run(scenario)
+>       assert r["code"], "the record carries no code, so this assertion would be about nothing"
+E       AssertionError: the record carries no code, so this assertion would be about nothing
+E       assert None
+
+tests/test_apply_status_names_its_states.py:135: AssertionError
+_____________ test_a_concluded_request_answers_no_code[published] ______________
+
+scenario = 'published'
+
+    @pytest.mark.parametrize("scenario", ["published", "refused", "withdrawn"])
+    def test_a_concluded_request_answers_no_code(scenario: str) -> None:
+        r = run(scenario)
+        body = r["get"]["body"]
+>       assert r["code"] and "confirmation" in body and body["confirmation"] is None, body
+E       AssertionError: {'ok': True, 'id': 'a78d74a1-edaa-4a73-8dd5-1c5ded2f6205', 'received_at': '2026-12-25T06:16:52.624Z', 'repo': 'https://github.com/example-org/example-repo', ...}
+E       assert (None)
+
+tests/test_apply_status_names_its_states.py:143: AssertionError
+______________ test_a_concluded_request_answers_no_code[refused] _______________
+
+scenario = 'refused'
+
+    @pytest.mark.parametrize("scenario", ["published", "refused", "withdrawn"])
+    def test_a_concluded_request_answers_no_code(scenario: str) -> None:
+        r = run(scenario)
+        body = r["get"]["body"]
+>       assert r["code"] and "confirmation" in body and body["confirmation"] is None, body
+E       AssertionError: {'ok': True, 'id': '6e86dcd8-391d-42ac-93d9-01c446a51543', 'received_at': '2026-12-25T06:16:52.755Z', 'repo': 'https://github.com/example-org/example-repo', ...}
+E       assert (None)
+
+tests/test_apply_status_names_its_states.py:143: AssertionError
+_____________ test_a_concluded_request_answers_no_code[withdrawn] ______________
+
+scenario = 'withdrawn'
+
+    @pytest.mark.parametrize("scenario", ["published", "refused", "withdrawn"])
+    def test_a_concluded_request_answers_no_code(scenario: str) -> None:
+        r = run(scenario)
+        body = r["get"]["body"]
+>       assert r["code"] and "confirmation" in body and body["confirmation"] is None, body
+E       AssertionError: {'ok': True, 'id': 'e79e5917-4b0f-4b22-826f-9d86724e9ea2', 'received_at': '2026-12-25T06:16:52.844Z', 'repo': 'https://github.com/example-org/example-repo', ...}
+E       assert (None)
+
+tests/test_apply_status_names_its_states.py:143: AssertionError
+_ test_a_record_without_a_well_formed_code_answers_null[without_code-received] _
+
+state = 'received', variant = 'without_code'
+
+    @pytest.mark.parametrize("state", ["received", "deferred", "refused", "published", "withdrawn"])
+    @pytest.mark.parametrize("variant", ["without_code", "bad_code"])
+    def test_a_record_without_a_well_formed_code_answers_null(state: str, variant: str) -> None:
+        body = run(f"{state}_{variant}")["get"]["body"]
+>       assert body["state"] == state and "confirmation" in body and body["confirmation"] is None, body
+E       AssertionError: {'ok': True, 'id': '58772499-eb16-46f8-b047-e0cec8eb3842', 'received_at': '2026-12-25T06:16:52.948Z', 'repo': 'https://github.com/example-org/example-repo', ...}
+E       assert ('received' == 'received'
+E         
+E           received and 'confirmation' in {'ok': True, 'id': '58772499-eb16-46f8-b047-e0cec8eb3842', 'received_at': '2026-12-25T06:16:52.948Z', 'repo': 'https://github.com/example-org/example-repo', ...})
+
+tests/test_apply_status_names_its_states.py:150: AssertionError
+_ test_a_record_without_a_well_formed_code_answers_null[without_code-deferred] _
+
+state = 'deferred', variant = 'without_code'
+
+    @pytest.mark.parametrize("state", ["received", "deferred", "refused", "published", "withdrawn"])
+    @pytest.mark.parametrize("variant", ["without_code", "bad_code"])
+    def test_a_record_without_a_well_formed_code_answers_null(state: str, variant: str) -> None:
+        body = run(f"{state}_{variant}")["get"]["body"]
+>       assert body["state"] == state and "confirmation" in body and body["confirmation"] is None, body
+E       AssertionError: {'ok': True, 'id': 'acdb77de-1e43-463d-b27f-eea672eafa15', 'received_at': '2026-12-25T06:16:53.081Z', 'repo': 'https://github.com/example-org/example-repo', ...}
+E       assert ('deferred' == 'deferred'
+E         
+E           deferred and 'confirmation' in {'ok': True, 'id': 'acdb77de-1e43-463d-b27f-eea672eafa15', 'received_at': '2026-12-25T06:16:53.081Z', 'repo': 'https://github.com/example-org/example-repo', ...})
+
+tests/test_apply_status_names_its_states.py:150: AssertionError
+_ test_a_record_without_a_well_formed_code_answers_null[without_code-refused] __
+
+state = 'refused', variant = 'without_code'
+
+    @pytest.mark.parametrize("state", ["received", "deferred", "refused", "published", "withdrawn"])
+    @pytest.mark.parametrize("variant", ["without_code", "bad_code"])
+    def test_a_record_without_a_well_formed_code_answers_null(state: str, variant: str) -> None:
+        body = run(f"{state}_{variant}")["get"]["body"]
+>       assert body["state"] == state and "confirmation" in body and body["confirmation"] is None, body
+E       AssertionError: {'ok': True, 'id': '022041a4-69a9-4dab-9ca0-642243d29690', 'received_at': '2026-12-25T06:16:53.165Z', 'repo': 'https://github.com/example-org/example-repo', ...}
+E       assert ('refused' == 'refused'
+E         
+E           refused and 'confirmation' in {'ok': True, 'id': '022041a4-69a9-4dab-9ca0-642243d29690', 'received_at': '2026-12-25T06:16:53.165Z', 'repo': 'https://github.com/example-org/example-repo', ...})
+
+tests/test_apply_status_names_its_states.py:150: AssertionError
+_ test_a_record_without_a_well_formed_code_answers_null[without_code-published] _
+
+state = 'published', variant = 'without_code'
+
+    @pytest.mark.parametrize("state", ["received", "deferred", "refused", "published", "withdrawn"])
+    @pytest.mark.parametrize("variant", ["without_code", "bad_code"])
+    def test_a_record_without_a_well_formed_code_answers_null(state: str, variant: str) -> None:
+        body = run(f"{state}_{variant}")["get"]["body"]
+>       assert body["state"] == state and "confirmation" in body and body["confirmation"] is None, body
+E       AssertionError: {'ok': True, 'id': 'd367f55c-f1ae-4ebe-bcea-c6d74bb2fee7', 'received_at': '2026-12-25T06:16:53.260Z', 'repo': 'https://github.com/example-org/example-repo', ...}
+E       assert ('published' == 'published'
+E         
+E           published and 'confirmation' in {'ok': True, 'id': 'd367f55c-f1ae-4ebe-bcea-c6d74bb2fee7', 'received_at': '2026-12-25T06:16:53.260Z', 'repo': 'https://github.com/example-org/example-repo', ...})
+
+tests/test_apply_status_names_its_states.py:150: AssertionError
+_ test_a_record_without_a_well_formed_code_answers_null[without_code-withdrawn] _
+
+state = 'withdrawn', variant = 'without_code'
+
+    @pytest.mark.parametrize("state", ["received", "deferred", "refused", "published", "withdrawn"])
+    @pytest.mark.parametrize("variant", ["without_code", "bad_code"])
+    def test_a_record_without_a_well_formed_code_answers_null(state: str, variant: str) -> None:
+        body = run(f"{state}_{variant}")["get"]["body"]
+>       assert body["state"] == state and "confirmation" in body and body["confirmation"] is None, body
+E       AssertionError: {'ok': True, 'id': 'c984ace7-9b26-4c05-9035-8c734f89e838', 'received_at': '2026-12-25T06:16:53.373Z', 'repo': 'https://github.com/example-org/example-repo', ...}
+E       assert ('withdrawn' == 'withdrawn'
+E         
+E           withdrawn and 'confirmation' in {'ok': True, 'id': 'c984ace7-9b26-4c05-9035-8c734f89e838', 'received_at': '2026-12-25T06:16:53.373Z', 'repo': 'https://github.com/example-org/example-repo', ...})
+
+tests/test_apply_status_names_its_states.py:150: AssertionError
+___ test_a_record_without_a_well_formed_code_answers_null[bad_code-received] ___
+
+state = 'received', variant = 'bad_code'
+
+    @pytest.mark.parametrize("state", ["received", "deferred", "refused", "published", "withdrawn"])
+    @pytest.mark.parametrize("variant", ["without_code", "bad_code"])
+    def test_a_record_without_a_well_formed_code_answers_null(state: str, variant: str) -> None:
+        body = run(f"{state}_{variant}")["get"]["body"]
+>       assert body["state"] == state and "confirmation" in body and body["confirmation"] is None, body
+E       AssertionError: {'ok': True, 'id': 'f176ba7a-748f-428c-b755-fa8dc0af7cec', 'received_at': '2026-12-25T06:16:53.479Z', 'repo': 'https://github.com/example-org/example-repo', ...}
+E       assert ('received' == 'received'
+E         
+E           received and 'confirmation' in {'ok': True, 'id': 'f176ba7a-748f-428c-b755-fa8dc0af7cec', 'received_at': '2026-12-25T06:16:53.479Z', 'repo': 'https://github.com/example-org/example-repo', ...})
+
+tests/test_apply_status_names_its_states.py:150: AssertionError
+___ test_a_record_without_a_well_formed_code_answers_null[bad_code-deferred] ___
+
+state = 'deferred', variant = 'bad_code'
+
+    @pytest.mark.parametrize("state", ["received", "deferred", "refused", "published", "withdrawn"])
+    @pytest.mark.parametrize("variant", ["without_code", "bad_code"])
+    def test_a_record_without_a_well_formed_code_answers_null(state: str, variant: str) -> None:
+        body = run(f"{state}_{variant}")["get"]["body"]
+>       assert body["state"] == state and "confirmation" in body and body["confirmation"] is None, body
+E       AssertionError: {'ok': True, 'id': '50816e0e-95a5-499d-9742-d1b012207a27', 'received_at': '2026-12-25T06:16:53.729Z', 'repo': 'https://github.com/example-org/example-repo', ...}
+E       assert ('deferred' == 'deferred'
+E         
+E           deferred and 'confirmation' in {'ok': True, 'id': '50816e0e-95a5-499d-9742-d1b012207a27', 'received_at': '2026-12-25T06:16:53.729Z', 'repo': 'https://github.com/example-org/example-repo', ...})
+
+tests/test_apply_status_names_its_states.py:150: AssertionError
+___ test_a_record_without_a_well_formed_code_answers_null[bad_code-refused] ____
+
+state = 'refused', variant = 'bad_code'
+
+    @pytest.mark.parametrize("state", ["received", "deferred", "refused", "published", "withdrawn"])
+    @pytest.mark.parametrize("variant", ["without_code", "bad_code"])
+    def test_a_record_without_a_well_formed_code_answers_null(state: str, variant: str) -> None:
+        body = run(f"{state}_{variant}")["get"]["body"]
+>       assert body["state"] == state and "confirmation" in body and body["confirmation"] is None, body
+E       AssertionError: {'ok': True, 'id': '1674ddf7-9b95-4aca-9c3c-c68d319201cc', 'received_at': '2026-12-25T06:16:53.925Z', 'repo': 'https://github.com/example-org/example-repo', ...}
+E       assert ('refused' == 'refused'
+E         
+E           refused and 'confirmation' in {'ok': True, 'id': '1674ddf7-9b95-4aca-9c3c-c68d319201cc', 'received_at': '2026-12-25T06:16:53.925Z', 'repo': 'https://github.com/example-org/example-repo', ...})
+
+tests/test_apply_status_names_its_states.py:150: AssertionError
+__ test_a_record_without_a_well_formed_code_answers_null[bad_code-published] ___
+
+state = 'published', variant = 'bad_code'
+
+    @pytest.mark.parametrize("state", ["received", "deferred", "refused", "published", "withdrawn"])
+    @pytest.mark.parametrize("variant", ["without_code", "bad_code"])
+    def test_a_record_without_a_well_formed_code_answers_null(state: str, variant: str) -> None:
+        body = run(f"{state}_{variant}")["get"]["body"]
+>       assert body["state"] == state and "confirmation" in body and body["confirmation"] is None, body
+E       AssertionError: {'ok': True, 'id': 'ed62299b-a0c2-4b98-83ef-e8130ec7624d', 'received_at': '2026-12-25T06:16:54.064Z', 'repo': 'https://github.com/example-org/example-repo', ...}
+E       assert ('published' == 'published'
+E         
+E           published and 'confirmation' in {'ok': True, 'id': 'ed62299b-a0c2-4b98-83ef-e8130ec7624d', 'received_at': '2026-12-25T06:16:54.064Z', 'repo': 'https://github.com/example-org/example-repo', ...})
+
+tests/test_apply_status_names_its_states.py:150: AssertionError
+__ test_a_record_without_a_well_formed_code_answers_null[bad_code-withdrawn] ___
+
+state = 'withdrawn', variant = 'bad_code'
+
+    @pytest.mark.parametrize("state", ["received", "deferred", "refused", "published", "withdrawn"])
+    @pytest.mark.parametrize("variant", ["without_code", "bad_code"])
+    def test_a_record_without_a_well_formed_code_answers_null(state: str, variant: str) -> None:
+        body = run(f"{state}_{variant}")["get"]["body"]
+>       assert body["state"] == state and "confirmation" in body and body["confirmation"] is None, body
+E       AssertionError: {'ok': True, 'id': '94381662-7ff6-4949-bd96-611f4adc446d', 'received_at': '2026-12-25T06:16:54.208Z', 'repo': 'https://github.com/example-org/example-repo', ...}
+E       assert ('withdrawn' == 'withdrawn'
+E         
+E           withdrawn and 'confirmation' in {'ok': True, 'id': '94381662-7ff6-4949-bd96-611f4adc446d', 'received_at': '2026-12-25T06:16:54.208Z', 'repo': 'https://github.com/example-org/example-repo', ...})
+
+tests/test_apply_status_names_its_states.py:150: AssertionError
+_ test_the_repository_wait_blames_neither_github_nor_our_run[awaiting_repository_confirmation-repository-Waiting for the repository.] _
+
+reason = 'awaiting_repository_confirmation', kind = 'repository'
+head = 'Waiting for the repository.'
+
+    @pytest.mark.parametrize("reason,kind,head", [
+        ("awaiting_repository_confirmation", "repository", "Waiting for the repository."),
+        ("confirmed_by_repository_run_pending", "confirmed", "Confirmed by the repository."),
+    ])
+    def test_the_repository_wait_blames_neither_github_nor_our_run(reason: str, kind: str, head: str) -> None:
+        r = run(reason)
+>       assert r["kind"] == kind and r["head"] == head, r
+E       AssertionError: {'kind': 'unknown', 'head': 'Queued.', 'body': 'is queued and will be retried.'}
+E       assert ('unknown' == 'repository'
+E         
+E         - repository
+E         + unknown)
+
+tests/test_apply_status_tells_the_real_deferral.py:73: AssertionError
+_ test_the_repository_wait_blames_neither_github_nor_our_run[confirmed_by_repository_run_pending-confirmed-Confirmed by the repository.] _
+
+reason = 'confirmed_by_repository_run_pending', kind = 'confirmed'
+head = 'Confirmed by the repository.'
+
+    @pytest.mark.parametrize("reason,kind,head", [
+        ("awaiting_repository_confirmation", "repository", "Waiting for the repository."),
+        ("confirmed_by_repository_run_pending", "confirmed", "Confirmed by the repository."),
+    ])
+    def test_the_repository_wait_blames_neither_github_nor_our_run(reason: str, kind: str, head: str) -> None:
+        r = run(reason)
+>       assert r["kind"] == kind and r["head"] == head, r
+E       AssertionError: {'kind': 'unknown', 'head': 'Queued.', 'body': 'is queued and will be retried.'}
+E       assert ('unknown' == 'confirmed'
+E         
+E         - confirmed
+E         + unknown)
+
+tests/test_apply_status_tells_the_real_deferral.py:73: AssertionError
+_________ test_an_accepted_request_stores_a_random_code_and_answers_it _________
+
+    def test_an_accepted_request_stores_a_random_code_and_answers_it() -> None:
+        r = run("both_writes_land")
+        kept = records(r)[0]
+        code = kept.get("confirm_code")
+>       assert isinstance(code, str) and re.fullmatch(r"[0-9a-f]{32}", code), f"no well-formed code: {code!r}"
+E       AssertionError: no well-formed code: None
+E       assert (False)
+E        +  where False = isinstance(None, str)
+
+tests/test_intake_survives_a_failed_writeback.py:367: AssertionError
+___________________ test_two_submissions_get_different_codes ___________________
+
+    def test_two_submissions_get_different_codes() -> None:
+        first, second = (records(run("both_writes_land"))[0].get("confirm_code") for _ in range(2))
+>       assert first and second and first != second, (first, second)
+E       AssertionError: (None, None)
+E       assert (None)
+
+tests/test_intake_survives_a_failed_writeback.py:375: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_apply_names_the_probe_cost.py::test_every_quantity_stated_is_the_probers_or_a_declared_one[web/src/pages/Apply.tsx (the whole page)]
+FAILED tests/test_apply_names_the_probe_cost.py::test_every_declared_quantity_is_still_on_the_page[web/src/pages/Apply.tsx (the whole page)]
+FAILED tests/test_apply_says_the_repository_confirms.py::test_the_form_says_before_sending_what_the_repository_must_show
+FAILED tests/test_apply_says_the_repository_confirms.py::test_the_success_page_asks_for_the_one_step
+FAILED tests/test_apply_says_the_repository_confirms.py::test_the_status_page_names_the_two_new_refusals
+FAILED tests/test_apply_says_the_repository_confirms.py::test_the_served_files_name_the_file_and_not_a_consent
+FAILED tests/test_apply_says_the_repository_confirms.py::test_the_offer_document_says_how_nobody_unasked_is_verified
+FAILED tests/test_apply_status_names_its_states.py::test_an_open_request_answers_the_code_the_repository_must_show[received]
+FAILED tests/test_apply_status_names_its_states.py::test_an_open_request_answers_the_code_the_repository_must_show[deferred]
+FAILED tests/test_apply_status_names_its_states.py::test_a_concluded_request_answers_no_code[published]
+FAILED tests/test_apply_status_names_its_states.py::test_a_concluded_request_answers_no_code[refused]
+FAILED tests/test_apply_status_names_its_states.py::test_a_concluded_request_answers_no_code[withdrawn]
+FAILED tests/test_apply_status_names_its_states.py::test_a_record_without_a_well_formed_code_answers_null[without_code-received]
+FAILED tests/test_apply_status_names_its_states.py::test_a_record_without_a_well_formed_code_answers_null[without_code-deferred]
+FAILED tests/test_apply_status_names_its_states.py::test_a_record_without_a_well_formed_code_answers_null[without_code-refused]
+FAILED tests/test_apply_status_names_its_states.py::test_a_record_without_a_well_formed_code_answers_null[without_code-published]
+FAILED tests/test_apply_status_names_its_states.py::test_a_record_without_a_well_formed_code_answers_null[without_code-withdrawn]
+FAILED tests/test_apply_status_names_its_states.py::test_a_record_without_a_well_formed_code_answers_null[bad_code-received]
+FAILED tests/test_apply_status_names_its_states.py::test_a_record_without_a_well_formed_code_answers_null[bad_code-deferred]
+FAILED tests/test_apply_status_names_its_states.py::test_a_record_without_a_well_formed_code_answers_null[bad_code-refused]
+FAILED tests/test_apply_status_names_its_states.py::test_a_record_without_a_well_formed_code_answers_null[bad_code-published]
+FAILED tests/test_apply_status_names_its_states.py::test_a_record_without_a_well_formed_code_answers_null[bad_code-withdrawn]
+FAILED tests/test_apply_status_tells_the_real_deferral.py::test_the_repository_wait_blames_neither_github_nor_our_run[awaiting_repository_confirmation-repository-Waiting for the repository.]
+FAILED tests/test_apply_status_tells_the_real_deferral.py::test_the_repository_wait_blames_neither_github_nor_our_run[confirmed_by_repository_run_pending-confirmed-Confirmed by the repository.]
+FAILED tests/test_intake_survives_a_failed_writeback.py::test_an_accepted_request_stores_a_random_code_and_answers_it
+FAILED tests/test_intake_survives_a_failed_writeback.py::test_two_submissions_get_different_codes
+26 failed, 1743 passed, 3 skipped in 141.56s (0:02:21)

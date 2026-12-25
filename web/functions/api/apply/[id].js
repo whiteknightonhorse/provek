@@ -4,8 +4,8 @@
  * WHY IT EXISTS. The form used to promise "within about fifteen minutes" and then said nothing
  * more. Measured 2026-10-23: a refused applicant learned nothing (no row, no mail, no reason), and
  * a deferred or stuck one learned nothing either. The id `POST /api/apply` returns is a random
- * UUID only the applicant holds, so it is the read capability: whoever holds it may read the state
- * of that one request, and nobody can enumerate the others.
+ * UUID returned to the applicant only, so it is the read capability: whoever holds it may read the
+ * state of that one request, and nobody can enumerate the others.
  *
  * WHAT IS RETURNED, AND WHAT NEVER IS. An explicit allow-list is built field by field. The stored
  * record also holds `contact`, `user_agent`, `source_country` and the consent fields; none of them
@@ -23,6 +23,9 @@
  * was built to end.
  */
 
+import { CONFIRM_PATH } from "../apply.js";
+
+const CONFIRM_CODE = /^[0-9a-f]{32}$/;
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 // MIRROR of web/src/slug.js (T-IN-06): a published dotted repository must link to its own passport,
 // not fall back to /registry/. Byte-identical, held by tests/test_slug_rule_is_one_place.py.
@@ -48,6 +51,14 @@ function stateOf(rec) {
   // Any other provek_* field means a state this file does not know, and it is named as such.
   const touched = Object.keys(rec).filter((k) => k.startsWith("provek_"));
   return touched.length === 0 ? "received" : "unknown_outcome:none";
+}
+
+// The code is shown only while the request is open and the stored value is well formed (D-92).
+function confirmation(state, code) {
+  const open = state === "received" || state === "deferred";
+  return open && typeof code === "string" && CONFIRM_CODE.test(code)
+    ? { path: CONFIRM_PATH, code }
+    : null;
 }
 
 function registryUrl(state, repo, origin) {
@@ -87,5 +98,6 @@ export async function onRequestGet({ request, env, params }) {
     reason,
     next_attempt_after: state === "deferred" ? text(rec.provek_deferred_until) : null,
     registry_url: registryUrl(state, rec.repo, origin),
+    confirmation: confirmation(state, rec.confirm_code),
   }, 200);
 }

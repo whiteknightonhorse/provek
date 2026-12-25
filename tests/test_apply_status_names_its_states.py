@@ -125,3 +125,26 @@ def test_the_endpoint_names_no_private_field_in_its_source() -> None:
     code = re.sub(r"//[^\n]*", "", code)
     for field in ("contact", "user_agent", "source_country", "consent"):
         assert field not in code, f"[id].js refers to {field!r} outside a comment"
+
+
+# --- T-IN-13: the confirmation code is shown only while the request is open ----------------------
+
+@pytest.mark.parametrize("scenario", ["received", "deferred"])
+def test_an_open_request_answers_the_code_the_repository_must_show(scenario: str) -> None:
+    r = run(scenario)
+    assert r["code"], "the record carries no code, so this assertion would be about nothing"
+    assert r["get"]["body"].get("confirmation") == {"path": ".provek-request", "code": r["code"]}, r["get"]["body"]
+
+
+@pytest.mark.parametrize("scenario", ["published", "refused", "withdrawn"])
+def test_a_concluded_request_answers_no_code(scenario: str) -> None:
+    r = run(scenario)
+    body = r["get"]["body"]
+    assert r["code"] and "confirmation" in body and body["confirmation"] is None, body
+
+
+@pytest.mark.parametrize("state", ["received", "deferred", "refused", "published", "withdrawn"])
+@pytest.mark.parametrize("variant", ["without_code", "bad_code"])
+def test_a_record_without_a_well_formed_code_answers_null(state: str, variant: str) -> None:
+    body = run(f"{state}_{variant}")["get"]["body"]
+    assert body["state"] == state and "confirmation" in body and body["confirmation"] is None, body

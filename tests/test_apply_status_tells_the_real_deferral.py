@@ -62,3 +62,21 @@ def test_the_github_sentence_lives_on_the_github_branch_only() -> None:
     branch = re.search(r'case "github":(.*?)case "ours":', js, re.S)
     assert branch and "busy or unreachable" in branch.group(1)
     assert "deferralText(s.reason)" in (SRC / "pages" / "ApplyStatus.tsx").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("reason,kind,head", [
+    ("awaiting_repository_confirmation", "repository", "Waiting for the repository."),
+    ("confirmed_by_repository_run_pending", "confirmed", "Confirmed by the repository."),
+])
+def test_the_repository_wait_blames_neither_github_nor_our_run(reason: str, kind: str, head: str) -> None:
+    r = run(reason)
+    assert r["kind"] == kind and r["head"] == head, r
+    text = f"{r['head']} {r['body']}".lower()
+    for other in (run("github_unreachable_timeout"), run("verifier_red_measure")):
+        assert other["head"].lower() not in text and other["body"].lower() not in text, text
+    assert "github" not in text and "our check" not in text, text
+
+
+@pytest.mark.parametrize("reason", ["awaiting_repository_confirmation_x", "confirmed"])
+def test_the_two_repository_reasons_match_exactly(reason: str) -> None:
+    assert run(reason)["kind"] == "unknown"

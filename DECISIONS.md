@@ -4142,6 +4142,8 @@ one run, and an intake run is not a cohort run. A document stamp and a row stamp
 
 ## D-69. The applicant reads the state of their own request; the form promises a status, not a clock
 
+*As of 2026-12-25 a request that adds a row waits for the repository's confirmation first (D-92).*
+
 **Context.** `Apply.tsx` promised "within about fifteen minutes". Measured 2026-10-23 (Fable ruling
 PROVEK-QA-1023 q-1): a refused applicant learns nothing (no row, no mail, no reason), and a deferred
 or stuck one learns nothing either. Nothing on our side keeps a fifteen-minute clock: GitHub's public
@@ -4623,3 +4625,22 @@ Date: 2026-12-24. Source: Fable ruling BACKLOG-INCUBATOR-1222 ruling-3 and the o
 **The stale sentence.** From 2026-10-26 to 2026-12-24 `SECURITY.md` and `docs/ALERT_TRIAGE.md` said that no email address of the operator appeared in this repository or on provek.dev, while /apply/ published partners@provek.dev. The sentence is removed from `SECURITY.md`; the triage record keeps it with a dated line beside it.
 
 **Not decided.** A key for encrypted mail, a response time, the declarations of the operator's other repositories.
+
+## D-92. A request is measured only after the repository itself confirms it
+
+**Decision.** A request that would add a row is measured only after the repository shows the
+request's confirmation code on a line of its own in `.provek-request` at the root of its default
+branch. The code is 32 lowercase hex characters from 16 random bytes, stored in the record as
+`confirm_code`; it is not the request id and is not derived from it. Intake waits 14 days from its
+first look, then refuses with `not_confirmed_by_the_repository_in_14_days`. The form has no
+exemption, for an operator-owned repository either. A repository already listed needs no code. A new
+row's `source` in `data/subjects.json` carries the first eight characters of the request id. The
+canonical statement is docs/INTAKE_OPERATIONS.md, "The repository confirms a request".
+
+**Why.** The operator's answer of 2026-12-25 to PROVEK-INTAKE-RED-1225: no passport for a repository
+when the sender has not shown they can act for it. It came with the first request for a repository
+outside `data/operator_owners.json`. Two published texts (`/auth.md`, `/openapi.json`) named a
+consent the form never asked for; its only box is about product updates (D-71).
+
+**What it does not decide.** The active-probing mandate (D-23), who may withdraw a row (D-72), and
+whether a withdrawn repository is listed again.

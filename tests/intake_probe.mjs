@@ -132,6 +132,8 @@ const CASES = {
   durable_write_fails: { refuse: [1], body: SUBMISSION },
   // A second control, on the code rather than on the answer: a rejected submission proves the
   // probe reached the real validation and is not exercising a stub of its own making.
+  // T-IN-13: a filled honeypot is answered and nothing else happens.
+  honeypot: { refuse: [], body: { ...SUBMISSION, website: "https://spam.example" } },
   invalid_repo: { refuse: [], body: { ...SUBMISSION, repo: "https://example.com/elsewhere" } },
   // T-SG-14: the ordinary case (no `origin` field at all, the same body every scenario above
   // sends) is `origin_absent`'s job below via `both_writes_land`. These three exercise the field

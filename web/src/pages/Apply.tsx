@@ -62,7 +62,7 @@ type Sent =
   // and the difference is the applicant's to know: one waits for a verification, the other waits
   // for a document to sign. A single confirmation screen for both would let somebody who asked for
   // probing leave the page believing it had been authorised.
-  | { state: "sent"; delivered: boolean; asked: Mandate; id: string }
+  | { state: "sent"; delivered: boolean; asked: Mandate; id: string; code: string }
   | { state: "failed"; why: string };
 
 type Mandate = "passive" | "active";
@@ -130,13 +130,17 @@ export default function Apply() {
         setSent({ state: "failed", why: d.error || `HTTP ${r.status}` });
         return;
       }
-      setSent({ state: "sent", delivered: Boolean(d.delivered), asked, id: String(d.id || "") });
+      setSent({
+        state: "sent", delivered: Boolean(d.delivered), asked, id: String(d.id || ""),
+        code: String(d.confirmation?.code || ""),
+      });
     } catch (err) {
       setSent({ state: "failed", why: (err as Error).message });
     }
   }
 
   if (sent.state === "sent") {
+    const { code } = sent;
     return (
       <Page>
         <div className="max-w-[40rem]">
@@ -153,17 +157,27 @@ export default function Apply() {
               {sent.delivered ? (
                 <>
                   <strong>Your request is recorded and the notification to the operator went
-                  out.</strong> Nothing further is required from you.
+                  out.</strong> One step is left, and it is in the repository.
                 </>
               ) : (
                 <>
                   <strong>Your request is recorded.</strong> The notification to the operator did
                   not go through, so it may be read later than usual. The record itself is safe -
-                  we are telling you this rather than claiming otherwise.
+                  we are telling you this rather than claiming otherwise. One step is left, and it
+                  is in the repository.
                 </>
               )}
             </Strip>
           </div>
+          {code && (
+            <p className="mt-5 text-sm">
+              <strong>Confirm from the repository.</strong> Put this code on a line of its own in a
+              file named <code>.provek-request</code> at the root of the default branch:{" "}
+              <code className="font-mono text-xs break-all">{code}</code>. Until we read it there,
+              nothing is measured or published. We look about once an hour for 14 days. Once the
+              request is confirmed you may delete the file.
+            </p>
+          )}
           {/* THIS PARAGRAPH PROMISED A CLOCK, AND NOTHING KEPT IT (T-IN-03, D-69). It said the
               entry appears within a quarter of an hour. Measured 2026-10-23: GitHub's public
               interface is shared and sometimes busy, a request that meets it is deferred and
@@ -172,7 +186,8 @@ export default function Apply() {
               and gives the applicant the one thing that does not depend on a clock: a page that
               reads the state of THEIR request by its id. */}
           <p className="mt-5 text-sm text-[var(--color-ink-2)]">
-            The run is automatic and usually publishes within the hour. GitHub&rsquo;s public
+            After the repository confirms, the run is automatic and usually publishes within the
+            hour. GitHub&rsquo;s public
             interface is shared and sometimes busy, so it can take longer. Your entry appears in
             the <a href="/registry/" className="underline underline-offset-2">registry</a>, and we
             do not send mail, so there is nothing to wait for in an inbox.
@@ -368,6 +383,17 @@ export default function Apply() {
             </label>
           </div>
 
+          {/* SAID BEFORE THE BUTTON (D-92): the sender learns what the repository must show
+              before sending, not after. */}
+          <p className="text-sm text-[var(--color-ink-2)]">
+            After you send this form you get a confirmation code. Nothing is measured and nothing is
+            published until the repository itself shows that code: a file named{" "}
+            <code>.provek-request</code> at the root of the default branch, with the code on a line
+            of its own. We cannot tell who fills in a form, so the repository answers for itself. We
+            look about once an hour for 14 days; a request still unconfirmed then is closed, and you
+            can send it again. A repository already in the registry needs no code.
+          </p>
+
           <button
             type="submit"
             disabled={sent.state === "sending"}
@@ -393,13 +419,15 @@ export default function Apply() {
                   `mandate_requested` / `mandate_applied` (D-23). A list that was corrected once
                   and then left behind by the next change would be the same false sentence again,
                   on the page of a site whose product is catching those - so the count is stated
-                  and it is the count in the endpoint. */}
+                  and it is the count in the endpoint. The count of record fields moved from four to
+                  five on 2026-12-25, with the confirmation code (D-92). */}
               <li>
                 <strong className="text-[var(--color-ink-2)]">Stored:</strong> the repository URL,
                 your address, the time, and the two-letter country your request arrived from,
                 and the browser string your request arrived with (both for abuse triage; they travel with the
-                record and expire with it), plus four fields about the
-                record rather than about you: a random identifier, which mandate you asked for,
+                record and expire with it), plus five fields about the
+                record rather than about you: a random identifier, the confirmation code the
+                repository is asked to show, which mandate you asked for,
                 which one we applied (always the read-only one), and whether our notification to
                 the operator went through. Nothing further, and this form sets no cookie of its own.
               </li>

@@ -7,7 +7,8 @@
 > reachable from the machine. It is now: the deploy token was granted Workers KV read and write.
 >
 > The habit is replaced by `~/orchestra/intake_cron.py`, every five minutes. It reads the store,
-> admits a subject under the rules below, measures it anonymously, publishes the verdict, deploys,
+> admits a subject under the rules below, a new one only after its repository confirms the
+> request, measures it anonymously, publishes the verdict, deploys,
 > confirms the row **on the live site**, and only then marks the record handled. An applicant is
 > told on the form that the run is automatic and usually publishes within the hour (D-69 removed the
 > fifteen-minute promise: nothing kept that clock); measured end to end on the first real run, the
@@ -32,11 +33,12 @@ being performed rather than intended.
 
 ## The applicant reads their own request (T-IN-03, D-69)
 
-`POST /api/apply` returns `{ok:true,id}`; the id is a random UUID only the applicant holds, and it is
-the read capability. The endpoint also writes `request-id:<id>` -> the record's key (a different
+`POST /api/apply` returns `{ok:true,id,delivered,confirmation}`; the id is a random UUID returned to
+the applicant only, and it is the read capability. The endpoint also writes `request-id:<id>` -> the record's key (a different
 key from the record, so the same-key one-write-per-second limit does not reach it; a failed index
 write is caught and costs the applicant the status page, never the submission). `GET /api/apply/<id>`
-answers `{ok, id, received_at, repo, state, reason, next_attempt_after, registry_url}` with `state`
+answers `{ok, id, received_at, repo, state, reason, next_attempt_after, registry_url, confirmation}`
+with `state`
 one of `received | deferred | refused | published | withdrawn` taken from the record's `provek_*`
 fields, `unknown_outcome:<value>` for anything else, `no-store`, and never `contact`, `user_agent`,
 `source_country` or the consent fields. A record written before the index existed has no
@@ -55,11 +57,37 @@ shows that reason as `reason` and the time as `next_attempt_after`.
 | `github_unreachable_*`, `github_credentials_rejected_http_401` | GitHub or our credential | next hour; same 24 h rule |
 | `verifier_red_<step>` (measure, build, commit, push, deploy, confirm) | us: the run went red | 1 h, then 2 h, 4 h, at most 6 h between tries; never turns into a refusal, and after 24 h the alert says "applicant waiting > 24 h: <repo>" |
 | `live_registry_unreadable` | us or the edge: the live registry could not be read after a deploy | same backoff as `verifier_red_*`; never a refusal |
+| `awaiting_repository_confirmation` | the applicant's repository has not shown the code | at confirmation, or after 14 days as a refusal |
+| `confirmed_by_repository_run_pending` | nobody: the repository confirmed | with the run |
 
 An alert file (`~/orchestra/INTAKE_ALERT_OPEN`) exists only once Telegram answered 200. It is recalled by
 the first green publish, or by a tick that finds no request waiting on our red and a clean `git status`
 ("queue empty, tree clean"). A run with nothing to commit skips `push.sh` and the publish step and goes
 straight to the live check.
+
+## The repository confirms a request (D-92)
+
+A request that would add a row is measured only after the repository itself confirms it.
+
+- **What it shows, and where:** a file `.provek-request` at the root of the default branch, with the
+  request's confirmation code on a line of its own. Whoever can write to the default branch can act
+  for the repository; that is the whole definition.
+- **Which value:** `confirm_code` in the record, 32 lowercase hex characters from 16 random bytes,
+  made by `POST /api/apply`. It is not the request id: the id reads the request's state, and the code
+  is meant to become public. `POST` returns it, and `GET /api/apply/<id>` returns it while the
+  request is received or deferred.
+- **Who reads it:** `~/orchestra/intake_cron.py`, with one authenticated GitHub contents call after
+  the fork check, about once an hour. A GitHub failure on that call is a `github_*` deferral and
+  neither confirms nor refuses.
+- **What is recorded:** `provek_confirm_wait_since` at the first look that finds no code; on a match
+  `provek_confirmed_at` and `provek_confirmed_blob` (the file's blob sha), at once. It is checked
+  once, and the file may then be deleted.
+- **How long:** 14 days from `provek_confirm_wait_since`, then refused with
+  `not_confirmed_by_the_repository_in_14_days`, kept 30 days like every refusal ("Retention" below).
+  The request may be sent again.
+- **Who needs no code:** a repository already listed. A form request for an operator-owned repository
+  that is not listed needs it like any other; the operator's own route without a code is a row
+  committed to `data/subjects.json`.
 
 ## What happens without anyone
 
@@ -574,7 +602,8 @@ to the corrections log in the same commit, because `/registry/` says it is recor
 **Reason code `withdrawn_by_request`.** Intake must refuse a new request for a repository listed
 under `withdrawn` with `provek_state: refused`, `provek_reason: withdrawn_by_request`, so a
 withdrawn subject is not silently re-admitted by the next application. Reading the list is
-`~/orchestra/intake_cron.py`'s part (T-IN-01); this repository defines the key and the code.
+`~/orchestra/intake_cron.py`'s part (T-IN-12; before 2026-12-25 the admission loop did not read it);
+this repository defines the key and the code.
 Admitting it again is the operator's decision, made by moving the entry out of `withdrawn` by hand.
 
 ## Retention (T-0573)
@@ -614,8 +643,8 @@ form itself made for a day and a half.
 ## What is deliberately not built
 
 **No automatic verification on submission.** A stranger's repository is not measured because a form
-was filled in; the operator decides. That is §4.6 and A-9: nobody is assessed without their request,
-and the request being made does not oblige us to act on it.
+was filled in: the repository itself confirms the request first (D-92). That is §4.6 and A-9: nobody
+is assessed without their request, and the request being made does not oblige us to act on it.
 
 **No probing on submission, and none without a signature.** The probing mandate was removed from
 the form on 2026-08-20 because no prober existed to honour it. T-2.12 built one, so the option
