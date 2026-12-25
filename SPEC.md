@@ -214,10 +214,10 @@ than an intention:
    gated on an absent instrument is not a gate (L-4). **The numbers 7 and 15 are assigned and carry
    no reading**, exactly as 3 did: what is measured is which step is open, not how far it carries;
 7. **what drafted the prose is disclosed on the face of the page.** A note is planned by
-   `claude-sonnet-5` and written by `claude-haiku-4-5`, then captured once and committed — the build
-   calls no model. Measuring how much of somebody else's business runs without a human, while
-   publishing machine-drafted prose in silence, would be this product's own defect wearing its
-   colours.
+   one model and written by another, and its page names the two ids that ran, read from the note's
+   own provenance; it is captured once and committed — the build calls no model. Measuring how much
+   of somebody else's business runs without a human, while publishing machine-drafted prose in
+   silence, would be this product's own defect wearing its colours.
 
 **A note that turns out to be wrong is corrected in public.** The correction is a dated block on the
 page, the claim it replaces stays legible, and `dateModified` moves because the text moved — the

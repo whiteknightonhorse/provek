@@ -34,10 +34,19 @@ DESC_MIN, DESC_MAX = 140, 160
 KEYS_MAX = 3
 FIG_MAX = 3
 
-# The ids a note records are what ran. Each pair is valid only on its side of the cutover date.
-OLD_MODEL_PAIR = ("claude-sonnet-5", "claude-haiku-4-5")
-NEW_MODEL_PAIR = ("claude-sonnet-5-5", "claude-haiku-5-5")
-MODEL_CUTOVER = "2026-11-15"
+# The ids a note records are what ran. Rows of (pair, first_day, last_day), both days inclusive,
+# None = open. Rows stand in date order; the last row is the generator's current pair and
+# ~/orchestra/tests/test_notes_gen.py reads it as text.
+MODEL_PAIRS = (
+    (("claude-sonnet-5", "claude-haiku-4-5"), None, "2026-11-15"),
+    (("claude-sonnet-5-5", "claude-haiku-5-5"), "2026-11-15", "2026-12-25"),
+    (("claude-sonnet-5-6", "claude-haiku-5-5"), "2026-12-25", None),
+)
+
+
+def pair_allowed(pair, when) -> bool:
+    return any(pair == known and (first is None or first <= when) and (last is None or when <= last)
+               for known, first, last in MODEL_PAIRS)
 
 pytestmark = pytest.mark.skipif(not sources(), reason="no method notes captured in this checkout")
 
@@ -180,21 +189,34 @@ def test_the_provenance_of_the_capture_is_recorded_on_the_note():
     that reproduces the mispin is `~/orchestra/evidence/RED-H9-H10-*`, outside this tree with
     everything else about the capture (D-17).
 
-    The model ids are a record of what ran, and the pair table gains a row when the generator's
-    models change (operator 2026-11-15).
+    The model ids are a record of what ran; the pair table gains a row, and the row before it a last
+    day, when the generator's models change (2026-11-15, 2026-12-25).
     """
     for front, _ in sources():
         p = front["provenance"]
         pair = (p["plan_model"], p["prose_model"])
         when = str(p["generated_at"])[:10]
-        allowed = (
-            (OLD_MODEL_PAIR, when <= MODEL_CUTOVER),
-            (NEW_MODEL_PAIR, when >= MODEL_CUTOVER),
-        )
-        assert any(pair == known and in_window for known, in_window in allowed), (
+        assert pair_allowed(pair, when), (
             f"{front['slug']}: models {pair} are not an allowed pair for generated_at {when}")
         for field in ("generated_at", "plan_sha256", "generator_sha256", "topics_sha256"):
             assert p.get(field), f"{front['slug']}: provenance is missing {field}"
+
+
+def test_a_pair_is_allowed_only_between_its_two_dates():
+    first = ("claude-sonnet-5", "claude-haiku-4-5")
+    second = ("claude-sonnet-5-5", "claude-haiku-5-5")
+    third = ("claude-sonnet-5-6", "claude-haiku-5-5")
+    mixed = (("claude-sonnet-5-6", "claude-haiku-4-5"), ("claude-sonnet-5", "claude-haiku-5-5"))
+    days = ("2026-08-24", "2026-11-14", "2026-11-15", "2026-11-16", "2026-11-30",
+            "2026-12-24", "2026-12-25", "2026-12-26")
+    cases = (
+        (first, "2026-08-24", True), (first, "2026-11-15", True), (first, "2026-11-16", False),
+        (second, "2026-11-14", False), (second, "2026-11-15", True), (second, "2026-11-30", True),
+        (second, "2026-12-25", True), (second, "2026-12-26", False),
+        (third, "2026-12-24", False), (third, "2026-12-25", True), (third, "2026-12-26", True),
+    ) + tuple((pair, day, False) for pair in mixed for day in days)
+    wrong = [(pair, day, want) for pair, day, want in cases if pair_allowed(pair, day) is not want]
+    assert not wrong, f"(pair, day, expected): {wrong}"
 
 
 # --- the shipped document ------------------------------------------------------------------------

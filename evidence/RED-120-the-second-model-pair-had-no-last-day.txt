@@ -1,0 +1,30 @@
+tree: 0ac7feb397c49aedc521fd19c197ae38337c4bb6 (dirty)
+(the tree: HEAD with only tests/test_notes.py changed; the table still holds the rule of before)
+$ ~/orchestra/testenv/bin/python -m pytest tests/test_notes.py -q
+........F....                                                            [100%]
+=================================== FAILURES ===================================
+______________ test_a_pair_is_allowed_only_between_its_two_dates _______________
+
+    def test_a_pair_is_allowed_only_between_its_two_dates():
+        first = ("claude-sonnet-5", "claude-haiku-4-5")
+        second = ("claude-sonnet-5-5", "claude-haiku-5-5")
+        third = ("claude-sonnet-5-6", "claude-haiku-5-5")
+        mixed = (("claude-sonnet-5-6", "claude-haiku-4-5"), ("claude-sonnet-5", "claude-haiku-5-5"))
+        days = ("2026-08-24", "2026-11-14", "2026-11-15", "2026-11-16", "2026-11-30",
+                "2026-12-24", "2026-12-25", "2026-12-26")
+        cases = (
+            (first, "2026-08-24", True), (first, "2026-11-15", True), (first, "2026-11-16", False),
+            (second, "2026-11-14", False), (second, "2026-11-15", True), (second, "2026-11-30", True),
+            (second, "2026-12-25", True), (second, "2026-12-26", False),
+            (third, "2026-12-24", False), (third, "2026-12-25", True), (third, "2026-12-26", True),
+        ) + tuple((pair, day, False) for pair in mixed for day in days)
+        wrong = [(pair, day, want) for pair, day, want in cases if pair_allowed(pair, day) is not want]
+>       assert not wrong, f"(pair, day, expected): {wrong}"
+E       AssertionError: (pair, day, expected): [(('claude-sonnet-5-5', 'claude-haiku-5-5'), '2026-12-26', False), (('claude-sonnet-5-6', 'claude-haiku-5-5'), '2026-12-25', True), (('claude-sonnet-5-6', 'claude-haiku-5-5'), '2026-12-26', True)]
+E       assert not [(('claude-sonnet-5-5', 'claude-haiku-5-5'), '2026-12-26', False), (('claude-sonnet-5-6', 'claude-haiku-5-5'), '2026-12-25', True), (('claude-sonnet-5-6', 'claude-haiku-5-5'), '2026-12-26', True)]
+
+tests/test_notes.py:217: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_notes.py::test_a_pair_is_allowed_only_between_its_two_dates
+1 failed, 12 passed in 0.16s
+rc=1

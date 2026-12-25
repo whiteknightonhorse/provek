@@ -456,6 +456,7 @@ generation, and binding one anyway to get past `scripts/ratchet_scope.py` is the
 ratchet exists to catch. **No ABI mapping is added by this decision**, and saying so is the point:
 the honest consequence is that the capture cannot be re-run from a clone, and that cost is named
 here rather than hidden behind a convenient binding.
+*As of the captures of 2026-08: the two ids above are the ones the first notes ran under. The ids a note ran under are in its provenance and on its page; SPEC.md names none (T-MOD-02).*
 
 **Three image keys were available and none was used.** `PEXELS_API_KEY`, `UNSPLASH_ACCESS_KEY` and
 `REPLICATE_API_TOKEN` are on the host. A stock photograph of a person at a laptop carries no fact
