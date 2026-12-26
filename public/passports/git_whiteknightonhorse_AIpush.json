@@ -8,8 +8,8 @@
     "binding_flags": [
       "revocable"
     ],
-    "issued_at": "2026-12-25T04:43:06.243408+00:00",
-    "valid_until": "2027-01-24T04:43:06.243408+00:00",
+    "issued_at": "2026-12-26T03:43:04.643652+00:00",
+    "valid_until": "2027-01-25T03:43:04.643652+00:00",
     "status": "verified",
     "provenance": {
       "protocol_version": "1.0.0",
@@ -17,8 +17,8 @@
       "evidence_window_days": 30
     },
     "evidence_window": {
-      "start": "2026-11-25T04:43:06.243408+00:00",
-      "end": "2026-12-25T04:43:06.243408+00:00"
+      "start": "2026-11-26T03:43:04.643652+00:00",
+      "end": "2026-12-26T03:43:04.643652+00:00"
     },
     "verified": {
       "operations": [
@@ -89,7 +89,7 @@
           "measured": true,
           "absent_reason": null
         },
-        "head_sha": "2118e1352429fab218a33c293e5465bcd596e64d"
+        "head_sha": "d137707b93ea1ace01452bb2d146ead911bf187c"
       },
       "control_map_valid": true,
       "control_map_cap": 5,
@@ -112,7 +112,7 @@
       "private": false,
       "declaration": {
         "present": false,
-        "pinned_sha": "2118e1352429fab218a33c293e5465bcd596e64d",
+        "pinned_sha": "d137707b93ea1ace01452bb2d146ead911bf187c",
         "schema_version": null
       }
     },
