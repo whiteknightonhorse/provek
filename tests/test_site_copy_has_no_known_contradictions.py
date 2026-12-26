@@ -99,6 +99,24 @@ def test_no_backtick_is_printed_inside_the_method_page_text():
         "a literal backtick would be shown to the reader; use a <code> element")
 
 
+def test_the_method_page_says_who_closes_each_absence_and_names_the_short_history_case():
+    """T-MS-12: six absences were defined with no word on who can turn one into a measurement,
+    and no state covers a source whose history starts after the window does. The page says both."""
+    flat = " ".join(_jsx_text(_read(PAGES / "Method.tsx")).replace("\n", " ").split())
+    cut = flat.split("Not measured is a state, not a zero", 1)[1].split("<h2", 1)[0]
+    bad = [f"the section lacks: {phrase}"
+           for phrase in ("Each absence has a party who can close it.",
+                          "a source whose kept history starts after the start of the window",
+                          "No state names that case today",
+                          "Six absences are distinguished")
+           if phrase not in cut]
+    bad += [f"{name} stands {cut.count(name)} time(s), no closer is named"
+            for name in ("nothing_qualified", "check_did_not_run", "unreadable",
+                         "no_evidence_in_window", "apparatus_absent", "not_declared")
+            if cut.count(name) < 2]
+    assert not bad, "\n".join(bad)
+
+
 # the registry and the landing page ----------------------------------------------------------
 
 def test_the_score_is_qualified_by_how_many_operations_were_measured():

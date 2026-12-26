@@ -1,0 +1,39 @@
+tree: 130d30e53b7c8eb738943704ac7113ed884529cb (dirty)
+T-MS-12 red run: the new test against Method.tsx before the edit, 2026-12-26T13:05:41Z
+$ python -m pytest -q tests/test_site_copy_has_no_known_contradictions.py
+.......F..........                                                       [100%]
+=================================== FAILURES ===================================
+_ test_the_method_page_says_who_closes_each_absence_and_names_the_short_history_case _
+
+    def test_the_method_page_says_who_closes_each_absence_and_names_the_short_history_case():
+        """T-MS-12: six absences were defined with no word on who can turn one into a measurement,
+        and no state covers a source whose history starts after the window does. The page says both."""
+        flat = " ".join(_jsx_text(_read(PAGES / "Method.tsx")).replace("\n", " ").split())
+        cut = flat.split("Not measured is a state, not a zero", 1)[1].split("<h2", 1)[0]
+        bad = [f"the section lacks: {phrase}"
+               for phrase in ("Each absence has a party who can close it.",
+                              "a source whose kept history starts after the start of the window",
+                              "No state names that case today",
+                              "Six absences are distinguished")
+               if phrase not in cut]
+        bad += [f"{name} stands {cut.count(name)} time(s), no closer is named"
+                for name in ("nothing_qualified", "check_did_not_run", "unreadable",
+                             "no_evidence_in_window", "apparatus_absent", "not_declared")
+                if cut.count(name) < 2]
+>       assert not bad, "\n".join(bad)
+E       AssertionError: the section lacks: Each absence has a party who can close it.
+E         the section lacks: a source whose kept history starts after the start of the window
+E         the section lacks: No state names that case today
+E         nothing_qualified stands 1 time(s), no closer is named
+E         check_did_not_run stands 1 time(s), no closer is named
+E         unreadable stands 1 time(s), no closer is named
+E         no_evidence_in_window stands 1 time(s), no closer is named
+E         apparatus_absent stands 1 time(s), no closer is named
+E         not_declared stands 1 time(s), no closer is named
+E       assert not ['the section lacks: Each absence has a party who can close it.', 'the section lacks: a source whose kept history star...med', 'check_did_not_run stands 1 time(s), no closer is named', 'unreadable stands 1 time(s), no closer is named', ...]
+
+tests/test_site_copy_has_no_known_contradictions.py:117: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_site_copy_has_no_known_contradictions.py::test_the_method_page_says_who_closes_each_absence_and_names_the_short_history_case
+1 failed, 17 passed in 0.80s
+rc=1

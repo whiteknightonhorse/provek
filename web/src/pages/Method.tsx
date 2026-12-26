@@ -158,9 +158,23 @@ export default function Method() {
           read an empty result because the subject has no such apparatus at all. <code className="font-mono">not_declared</code>:
           the subject&rsquo;s own declaration was read and said nothing there. Beside them sits a trap, not a
           state: the wrong source was asked, so an endpoint that cannot see the quantity answered with an
-          empty list. A missing measurement is not a
+          empty list. The trap has a form in time as well: a source whose kept history starts after the start
+          of the window cannot show that the earlier part was empty. No state names that case today, and a
+          passport states the start and end of the window it read, not the date the history of the source
+          starts. A missing measurement is not a
           violation, and a verifier that suspended a subject for its own blindness would be
           punishing someone for its own failure.
+        </p>
+        <p className="mt-1 text-sm text-[var(--color-ink-2)]">
+          Each absence has a party who can close it. <code className="font-mono">nothing_qualified</code>:
+          the subject, because the check read what exists and none of it counted.{" "}
+          <code className="font-mono">check_did_not_run</code>: Provek, because the collector is not built
+          or was not run. <code className="font-mono">unreadable</code>: whoever holds the source, and the
+          next run asks again. <code className="font-mono">no_evidence_in_window</code>: the subject, by its
+          own activity, and every run reads the window again.{" "}
+          <code className="font-mono">apparatus_absent</code>: the subject alone, by building the apparatus;
+          no later read closes it. <code className="font-mono">not_declared</code>: the subject, by stating
+          the field in its own declaration.
         </p>
 
         {/* THE ENTRANCE RETURNED WITH THE FIRST NOTE, which is the condition the comment that
