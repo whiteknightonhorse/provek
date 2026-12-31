@@ -1,0 +1,9 @@
+MEASURED-042: the new consensus set does not know the three APIbase contracts
+tree: 0b59c1767bb828a8091a0f77eb5b4e59639efc10 (dirty)
+source: dispatcher readings of 2026-12-22, lines copied byte for byte
+  - is_ghost old_main 0x2E2766cbc3E5e61Ce93bBcdCBb3eAcB82082A019 attest-1bD4 0x1bD4C0EBC9b365905d4EBC84b944d861499afe6E: true 2026-12-22T10:18:50Z
+  - is_ghost new_main 0x0f4F0e05475723790E4a2ed0598370783C300926 attest-1bD4 0x1bD4C0EBC9b365905d4EBC84b944d861499afe6E: false 2026-12-22T10:18:51Z
+  - is_ghost old_main 0x2E2766cbc3E5e61Ce93bBcdCBb3eAcB82082A019 attest-e4e7 0xe4e75ac47bf8350Ff705a552b7453Cf7726eF893: true 2026-12-22T10:18:52Z
+  - is_ghost new_main 0x0f4F0e05475723790E4a2ed0598370783C300926 attest-e4e7 0xe4e75ac47bf8350Ff705a552b7453Cf7726eF893: false 2026-12-22T10:18:52Z
+  - is_ghost old_main 0x2E2766cbc3E5e61Ce93bBcdCBb3eAcB82082A019 attest-34e8 0x34e8335b70546fb37c9f2c06d472208b13b8f168: true 2026-12-22T10:18:53Z
+  - is_ghost new_main 0x0f4F0e05475723790E4a2ed0598370783C300926 attest-34e8 0x34e8335b70546fb37c9f2c06d472208b13b8f168: false 2026-12-22T10:18:54Z

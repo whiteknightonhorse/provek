@@ -1,5 +1,7 @@
 # APIbase Receipt Dispute: milestone text (Changes & Improvements)
 
+Status, 2026-12-22: the text below describes the deployments of 2026-10-28 and 2026-11-09. The network's current consensus deployment does not know these addresses; see `integrations/genlayer-apibase-attest/deploy/DEPLOYMENT.md`, "State, 2026-12-22".
+
 Written from `integrations/genlayer-apibase-attest/deploy/deployment.json` (`dispute_contract`) and `evidence/MEASURED-021-*`,
 `-022-*`, `-024-*` to `-026-*` and `-028-*` to `-031-*`. Only transcript and capture facts are stated. All three disputes are end-to-end tests the team ran with its own wallets (sources
 `team-test` and `team-test-staged`); none is a customer dispute, and the text says so. The one REFUND is on a transfer the team staged for this test; APIbase booked it and did not pay it out, because the payer is a team wallet. The milestone is submitted only after the

@@ -1,0 +1,31 @@
+MEASURED-043: one redeploy of the witness was accepted and finished with error
+tree: 0b59c1767bb828a8091a0f77eb5b4e59639efc10 (dirty)
+source: dispatcher session of 2026-12-31, /home/incubator/orchestra/witness-1231
+fbe8452f30ce9b4a3646d5fb3c04ae1f5ce6c0eb6b7289095c3856d051488e1b  integrations/genlayer-witness/contracts/provek_evidence_witness.py
+START 2026-12-31T16:32:24Z
+strarg diff:
+63297a63298
+>   if (value.startsWith("s#")) return value.slice(2);
+balance 14984819182661938590 wei
+✔ Network successfully set to Genlayer Bradbury Testnet
+    feeValue: 4000000000010352n
+  }
+}
+Deployment Transaction Hash:
+3088c9c1a312e6c88a72a2107e4ace21f18f53bdb61e46b365512050c0721175
+Error:
+Error: Deployment 3088c9c1a312e6c88a72a2107e4ace21f18f53bdb61e46b365512050c0721175 transaction was decided as ACCEPTED; leader execution result: FINISHED_WITH_ERROR.
+    at assertSuccessfulExecution (file:///home/incubator/orchestra/sdc/cli/node_modules/genlayer/dist/index.js:62832:9)
+    at DeployAction.deploy (file:///home/incubator/orchestra/sdc/cli/node_modules/genlayer/dist/index.js:62976:7)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Command.<anonymous> (file:///home/incubator/orchestra/sdc/cli/node_modules/genlayer/dist/index.js:63365:7)
+✖ Error deploying contract
+STOP deploy failed, no second attempt (ruling-1 D8)
+balance 14980662495301928238 wei
+END rc=1 2026-12-31T16:33:04Z
+"txExecutionResultName": "FinishedWithError"
+"votesRevealed": 5
+"deposit": "4000000000010352"
+"executionBudgetPerRound": "1000000000000000"
+"executionConsumed": "2475440000000"
+error text: not_measured (the node exposes no trace on this host)

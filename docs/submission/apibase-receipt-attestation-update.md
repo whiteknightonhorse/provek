@@ -1,5 +1,7 @@
 # APIbase Receipt Attestation: project update
 
+Status, 2026-12-22: the text below describes the deployments of 2026-10-28 and 2026-11-09. The network's current consensus deployment does not know these addresses; see `integrations/genlayer-apibase-attest/deploy/DEPLOYMENT.md`, "State, 2026-12-22".
+
 The project is already live on the Portal. This is the text for the project UPDATE, written from
 `integrations/genlayer-apibase-attest/deploy/deployment.json` and `evidence/MEASURED-019-*`. Nothing here is a new claim: a
 value the record does not carry is not stated.

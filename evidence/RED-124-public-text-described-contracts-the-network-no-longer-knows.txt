@@ -1,0 +1,62 @@
+RED-124: public text described GenLayer contracts and a relay that the network no longer knows
+tree: 0b59c1767bb828a8091a0f77eb5b4e59639efc10 (dirty)
+(dirty = the new test only: git status --porcelain showed tests/test_site_copy_has_no_known_contradictions.py; every surface it reads is unedited)
+command: cd web && npm run build && cd .. && ~/orchestra/testenv/bin/python -m pytest tests/test_site_copy_has_no_known_contradictions.py -q
+utc: 2026-12-31T17:06:22Z
+
+..................F                                                      [100%]
+=================================== FAILURES ===================================
+_____ test_no_surface_says_a_genlayer_contract_or_the_relay_is_live_today ______
+
+    def test_no_surface_says_a_genlayer_contract_or_the_relay_is_live_today():
+        note = "completed-work-what-is-evidenced-and-what-is-not"
+        note_phrases = ("that accepts requests for exactly those two criteria", "and they stay on-chain",
+                        "The contract is deployed on the GenLayer test network",
+                        "The contract runs on a test network")
+        built = f"web/dist/method/notes/{note}/index.html"
+        banned = {
+            f"web/notes/src/{note}.md": note_phrases,
+            built: note_phrases,
+            "web/public/auth.md": ("asks the GenLayer Evidence Witness for a check",),
+            "web/public/openapi.json": ("and read back from the chain",),
+            "README.md": ("— live app", "— live on Bradbury Phase 2", "is deployed on the GenLayer test network",
+                          "are deployed on the GenLayer test network"),
+            "integrations/genlayer-apibase-attest/README.md": ("— live on Bradbury Phase 2",
+                                                               "is deployed on the GenLayer test network"),
+            "integrations/genlayer-witness/README.md": (
+                "reads this contract and relays", "It is deployed on GenLayer Testnet Bradbury Phase 2 at",
+                "It is deployed on **GenLayer Testnet Bradbury Phase 2**"),
+        }
+        site_built = (ROOT / built).exists()
+        bad = []
+        for rel, phrases in banned.items():
+            if rel == built and not site_built:
+                continue
+            flat = " ".join(_read(ROOT / rel).split())
+            bad += [f"{rel} says: {phrase!r}" for phrase in phrases if phrase in flat]
+>       assert not bad, "\n".join(bad)
+E       AssertionError: web/notes/src/completed-work-what-is-evidenced-and-what-is-not.md says: 'that accepts requests for exactly those two criteria'
+E         web/notes/src/completed-work-what-is-evidenced-and-what-is-not.md says: 'and they stay on-chain'
+E         web/notes/src/completed-work-what-is-evidenced-and-what-is-not.md says: 'The contract is deployed on the GenLayer test network'
+E         web/notes/src/completed-work-what-is-evidenced-and-what-is-not.md says: 'The contract runs on a test network'
+E         web/dist/method/notes/completed-work-what-is-evidenced-and-what-is-not/index.html says: 'that accepts requests for exactly those two criteria'
+E         web/dist/method/notes/completed-work-what-is-evidenced-and-what-is-not/index.html says: 'and they stay on-chain'
+E         web/dist/method/notes/completed-work-what-is-evidenced-and-what-is-not/index.html says: 'The contract is deployed on the GenLayer test network'
+E         web/dist/method/notes/completed-work-what-is-evidenced-and-what-is-not/index.html says: 'The contract runs on a test network'
+E         web/public/auth.md says: 'asks the GenLayer Evidence Witness for a check'
+E         web/public/openapi.json says: 'and read back from the chain'
+E         README.md says: '— live app'
+E         README.md says: '— live on Bradbury Phase 2'
+E         README.md says: 'is deployed on the GenLayer test network'
+E         README.md says: 'are deployed on the GenLayer test network'
+E         integrations/genlayer-apibase-attest/README.md says: '— live on Bradbury Phase 2'
+E         integrations/genlayer-apibase-attest/README.md says: 'is deployed on the GenLayer test network'
+E         integrations/genlayer-witness/README.md says: 'reads this contract and relays'
+E         integrations/genlayer-witness/README.md says: 'It is deployed on GenLayer Testnet Bradbury Phase 2 at'
+E         integrations/genlayer-witness/README.md says: 'It is deployed on **GenLayer Testnet Bradbury Phase 2**'
+E       assert not ["web/notes/src/completed-work-what-is-evidenced-and-what-is-not.md says: 'that accepts requests for exactly those two...web/dist/method/notes/completed-work-what-is-evidenced-and-what-is-not/index.html says: 'and they stay on-chain'", ...]
+
+tests/test_site_copy_has_no_known_contradictions.py:253: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_site_copy_has_no_known_contradictions.py::test_no_surface_says_a_genlayer_contract_or_the_relay_is_live_today
+1 failed, 18 passed in 0.55s

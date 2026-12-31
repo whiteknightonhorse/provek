@@ -2,7 +2,7 @@
 
 [![contract tests](https://github.com/whiteknightonhorse/provek-genlayer-witness/actions/workflows/contract-tests.yml/badge.svg)](https://github.com/whiteknightonhorse/provek-genlayer-witness/actions/workflows/contract-tests.yml)
 
-`ProvekEvidenceWitness` is a reusable GenLayer Intelligent Contract. It gives one machine-checkable evidence claim (does a URL answer? do the bytes at a URL match a declared sha256?) a consensus-backed verdict: the leader fetches the URL, every validator fetches it independently, and a record is written only when they agree on the whole record. It is deployed on GenLayer Testnet Bradbury Phase 2 at [`0x99C23e1794ed35b429161fBEB00967D0c81DC491`](https://scan.bradbury.genlayer.com/address/0x99C23e1794ed35b429161fBEB00967D0c81DC491). This repository is the contract-focused publication of `integrations/genlayer-witness/` in [`whiteknightonhorse/provek`](https://github.com/whiteknightonhorse/provek/tree/main/integrations/genlayer-witness), produced with `git subtree split` and never edited directly; changes land there and are re-split. Design decisions cited as D-nn below are entries of Provek's public [`DECISIONS.md`](https://github.com/whiteknightonhorse/provek/blob/main/DECISIONS.md).
+`ProvekEvidenceWitness` is a reusable GenLayer Intelligent Contract. It gives one machine-checkable evidence claim (does a URL answer? do the bytes at a URL match a declared sha256?) a consensus-backed verdict: the leader fetches the URL, every validator fetches it independently, and a record is written only when they agree on the whole record. It was deployed on GenLayer Testnet Bradbury Phase 2 on 2026-10-28 at [`0x99C23e1794ed35b429161fBEB00967D0c81DC491`](https://scan.bradbury.genlayer.com/address/0x99C23e1794ed35b429161fBEB00967D0c81DC491); its state as of 2026-12-22 is in section 1 below. This repository is the contract-focused publication of `integrations/genlayer-witness/` in [`whiteknightonhorse/provek`](https://github.com/whiteknightonhorse/provek/tree/main/integrations/genlayer-witness), produced with `git subtree split` and never edited directly; changes land there and are re-split. Design decisions cited as D-nn below are entries of Provek's public [`DECISIONS.md`](https://github.com/whiteknightonhorse/provek/blob/main/DECISIONS.md).
 
 ## Directory layout
 
@@ -52,11 +52,11 @@ construction (see "Why this is not part of Provek scoring" for why there is no p
 mode). Results are stored on-chain, immutably, and can be read back at any later time by
 `get_result(witness_id)` or listed per subject by `list_by_subject(subject_id)`.
 
-It is deployed on **GenLayer Testnet Bradbury Phase 2** (chain id `4221`) at
+It was deployed on **GenLayer Testnet Bradbury Phase 2** (chain id `4221`) at
 [`0x99C23e1794ed35b429161fBEB00967D0c81DC491`](https://scan.bradbury.genlayer.com/address/0x99C23e1794ed35b429161fBEB00967D0c81DC491) —
 see "How to deploy" and `deploy/README.md` for the full, measured record. As of 2026-12-22 the network's read nodes no longer answer for this address; see `deploy/README.md`, "State, 2026-12-22".
 
-A public page that reads this contract and relays the operator's write requests exists in the Provek product repository and is documented there; it is not part of this repository.
+A public page for this contract exists in the Provek product repository and is documented there (since 2026-12-22 it shows a saved copy of the three records and relays nothing); it is not part of this repository.
 
 ## 2. Why it exists
 

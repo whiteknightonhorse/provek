@@ -33,10 +33,10 @@ force-push (D-64). The deployed contract is this directory's `contracts/apibase_
 `11474b4` (D-67). Paths such as `DECISIONS.md`, `docs/adr/` and `evidence/*` refer to the root of the Provek
 repository.
 
-## APIbase Receipt Attest — live on Bradbury Phase 2
+## APIbase Receipt Attest — deployed on Bradbury Phase 2 on 2026-10-28
 
-`ApibaseReceiptAttest` (`integrations/genlayer-apibase-attest/`) is deployed on the GenLayer test network, test GEN only. One real
-APIbase receipt has been attested there; the record is readable by anyone with `get_attestation`.
+`ApibaseReceiptAttest` (`integrations/genlayer-apibase-attest/`) was deployed on the GenLayer test network on 2026-10-28, test GEN only. One real
+APIbase receipt was attested there. As of 2026-12-22 the network's current consensus deployment does not know this address, so the record below is a saved copy; see `deploy/DEPLOYMENT.md`, "State, 2026-12-22".
 
 | | |
 |---|---|
@@ -46,7 +46,7 @@ APIbase receipt has been attested there; the record is readable by anyone with `
 | Network | GenLayer testnet Bradbury Phase 2 (chain 4221), RPC `https://rpc-bradbury.genlayer.com`; deployed 2026-10-28 from commit `11474b4` after GenLayer reset the testnet on 2026-10-24 (the earlier deployment died with the reset; its entry is kept in `deploy/deployment.json`, `previous_deployments`) |
 | Rail configured | `set_chain("8453", ...)`: Base mainnet, `https://mainnet.base.org`, USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` |
 
-Live records, as of 2026-10-28 (read back with `list_by_receipt` and `get_attestation`; every field and transaction in
+Records, as of 2026-10-28 (read back that day with `list_by_receipt` and `get_attestation`; every field and transaction in
 `deploy/deployment.json` and `evidence/MEASURED-019-*`, the deploy and the write in `evidence/MEASURED-017-*`):
 
 | result | receipt id | observation | attested at (UTC) |
@@ -56,9 +56,9 @@ Live records, as of 2026-10-28 (read back with `list_by_receipt` and `get_attest
 Not measured: a live `FAIL` or `NOT_FOUND` record (none was requested), and a studionet integration run for this contract.
 The deployment record is `deploy/DEPLOYMENT.md`.
 
-## Dispute contracts — live on Bradbury Phase 2
+## Dispute contracts — deployed on Bradbury Phase 2 on 2026-11-09
 
-Deployed 2026-11-09 from commit `9055f93` (runner `babwp`, header `# v0.3.0`), policy `2026-11-09.1` (re-pinned 2026-11-09); test GEN only.
+Deployed 2026-11-09 from commit `9055f93` (runner `babwp`, header `# v0.3.0`), policy `2026-11-09.1` (re-pinned 2026-11-09); test GEN only. As of 2026-12-22 the network's current consensus deployment does not know either address (see `deploy/DEPLOYMENT.md`, "State, 2026-12-22").
 3 disputes as of 2026-11-16, all end-to-end tests by the team with its own wallets: two RELEASE and one REFUND (`paid_without_receipt`, on a 0.50 USDC transfer the team staged for this test), which APIbase booked in its refund ledger and did not pay out because the payer is a team wallet (see `deploy/DEPLOYMENT.md`).
 
 | Contract | Address | Explorer |

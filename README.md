@@ -115,13 +115,13 @@ python3 -m pytest -q                                 # the suite prints its own 
 python3 scripts/cohort.py                            # re-emits public/registry + public/passports
 ```
 
-## GenLayer Evidence Witness — live app
+## GenLayer Evidence Witness — the web page
 
 **What it does.** A web page, [https://provek.dev/witness/](https://provek.dev/witness/), for the
 GenLayer Intelligent Contract described in this repository's witness integration
-(`integrations/genlayer-witness/`). A visitor can look up the records the contract holds for a
-subject, request a new check, and watch that request go through GenLayer consensus until it is
-`FINALIZED` and a `PASS` or `FAIL` record exists. Two criteria exist: `url_reachable` (does the URL
+(`integrations/genlayer-witness/`). In its live mode a visitor could look up the records the contract holds for a
+subject, request a new check, and watch that request go through GenLayer consensus until it was
+`FINALIZED` and a `PASS` or `FAIL` record existed; since 2026-12-22 the live mode is off and the page shows three saved records (see "State, 2026-12-22" below). Two criteria exist: `url_reachable` (does the URL
 answer) and `artifact_hash` (do the exact bytes at the URL hash to a declared sha256). It is not
 Provek's own WitnessRecord pages under `/w/`; the nav and every heading say "GenLayer Evidence
 Witness" so the two are never confused.
@@ -136,7 +136,7 @@ Witness" so the two are never confused.
 
 **State, 2026-12-22: the live mode below is switched off** (`CHAIN_STATE.live` in `web/src/witnessChainConfig.js`). The page shows the three records of 2026-10-28 as a saved copy, `GET /api/witness-submit` reports `enabled: false` with the reason, and `POST` answers `503`. The measurements are in [`integrations/genlayer-witness/deploy/README.md`](integrations/genlayer-witness/deploy/README.md), "State, 2026-12-22".
 
-**Design: reads go straight to the chain, writes go through an operator relay.**
+**Design of the live mode (off since 2026-12-22): reads went straight to the chain, writes went through an operator relay.**
 
 - *Reads* (look-up, supported criteria, transaction tracking) run in the visitor's browser against
   the Bradbury RPC, which allows browser origins, so no Provek server sits in between and nothing on
@@ -162,7 +162,7 @@ Witness" so the two are never confused.
   disabled" while the read path keeps working in the live mode. An upstream failure is a `502` carrying the upstream
   message with any key material removed. The key is never logged and never present in a response.
 
-**How a reviewer reproduces the whole workflow** (no wallet needed):
+**How a reviewer reproduced the whole workflow while the live mode was on** (no wallet needed). Since 2026-12-22 these steps cannot be followed: the page offers no look-up and no form.
 
 1. Open https://provek.dev/witness/. The supported criteria are read live from the contract.
 2. Under "Look up records for a subject" the subject `git:whiteknightonhorse/provek` is pre-filled;
@@ -197,15 +197,15 @@ and asserts that the key appears in no response, header, log line or stored valu
   committed id is a placeholder).
 - Set the secret `GL_OPERATOR_KEY` (hex private key of the contract's operator) on the Pages project
   from standard input, never on a command line, and never commit it.
-- After deploying, `GET https://provek.dev/api/witness-submit` must report `enabled: true` and an
+- In the live mode, after deploying, `GET https://provek.dev/api/witness-submit` must report `enabled: true` and an
   `operator` address equal to the contract's `get_operator()`.
 - The Workers runtime is not exercised by the tests; the first live submission after a deploy is the
   runtime check.
 
-## APIbase Receipt Attest — live on Bradbury Phase 2
+## APIbase Receipt Attest — deployed on Bradbury Phase 2 on 2026-10-28
 
-`ApibaseReceiptAttest` (`integrations/genlayer-apibase-attest/`) is deployed on the GenLayer test network, test GEN only. One real
-APIbase receipt has been attested there; the record is readable by anyone with `get_attestation`.
+`ApibaseReceiptAttest` (`integrations/genlayer-apibase-attest/`) was deployed on the GenLayer test network on 2026-10-28, test GEN only. One real
+APIbase receipt was attested there. As of 2026-12-22 the network's current consensus deployment does not know this address, so the record below is a saved copy; see `integrations/genlayer-apibase-attest/deploy/DEPLOYMENT.md`, "State, 2026-12-22".
 
 | | |
 |---|---|
@@ -215,7 +215,7 @@ APIbase receipt has been attested there; the record is readable by anyone with `
 | Network | GenLayer testnet Bradbury Phase 2 (chain 4221), RPC `https://rpc-bradbury.genlayer.com`; deployed 2026-10-28 from commit `11474b4` after GenLayer reset the testnet on 2026-10-24 (the earlier deployment died with the reset; its entry is kept in `integrations/genlayer-apibase-attest/deploy/deployment.json`, `previous_deployments`) |
 | Rail configured | `set_chain("8453", ...)`: Base mainnet, `https://mainnet.base.org`, USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` |
 
-Live records, as of 2026-10-28 (read back with `list_by_receipt` and `get_attestation`; every field and transaction in
+Records, as of 2026-10-28 (read back that day with `list_by_receipt` and `get_attestation`; every field and transaction in
 `integrations/genlayer-apibase-attest/deploy/deployment.json` and `evidence/MEASURED-019-*`, the deploy and the write in `evidence/MEASURED-017-*`):
 
 | result | receipt id | observation | attested at (UTC) |
@@ -225,10 +225,10 @@ Live records, as of 2026-10-28 (read back with `list_by_receipt` and `get_attest
 Not measured: a live `FAIL` or `NOT_FOUND` record (none was requested), and a studionet integration run for this contract.
 The deployment record is `integrations/genlayer-apibase-attest/deploy/DEPLOYMENT.md`.
 
-## APIbase dispute contracts — live on Bradbury Phase 2
+## APIbase dispute contracts — deployed on Bradbury Phase 2 on 2026-11-09
 
-`ApibaseReceiptDispute` and `ApibasePaymentDispute` (`integrations/genlayer-apibase-attest/`) are deployed on the GenLayer test
-network, test GEN only, from commit `9055f93` on 2026-11-09, with the refund policy `2026-11-09.1` (re-pinned 2026-11-09). 3 disputes as of 2026-11-16, all end-to-end tests by the team with its own wallets: two RELEASE and one REFUND (`paid_without_receipt`, on a 0.50 USDC transfer the team staged for this test), which APIbase booked in its refund ledger and did not pay out because the payer is a team wallet (`integrations/genlayer-apibase-attest/deploy/DEPLOYMENT.md`).
+`ApibaseReceiptDispute` and `ApibasePaymentDispute` (`integrations/genlayer-apibase-attest/`) were deployed on the GenLayer test
+network, test GEN only, from commit `9055f93` on 2026-11-09, with the refund policy `2026-11-09.1` (re-pinned 2026-11-09). 3 disputes as of 2026-11-16, all end-to-end tests by the team with its own wallets: two RELEASE and one REFUND (`paid_without_receipt`, on a 0.50 USDC transfer the team staged for this test), which APIbase booked in its refund ledger and did not pay out because the payer is a team wallet (`integrations/genlayer-apibase-attest/deploy/DEPLOYMENT.md`). As of 2026-12-22 the network's current consensus deployment does not know either address (the same State paragraph).
 
 | Contract | Address | Explorer | Configured |
 |---|---|---|---|

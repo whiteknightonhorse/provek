@@ -400,7 +400,7 @@ def test_the_relay_takes_the_contract_address_from_the_one_place_that_names_it()
 
 def _section(path: Path) -> str:
     text = path.read_text(encoding="utf-8")
-    start = text.index("## GenLayer Evidence Witness — live app")
+    start = text.index("## GenLayer Evidence Witness — the web page")
     end = text.index("\n## ", start + 5)
     return text[start:end]
 
@@ -409,7 +409,7 @@ def test_the_live_app_section_is_in_the_product_readme_only():
     main = _section(ROOT / "README.md")
     integration = (ROOT / "integrations" / "genlayer-witness" / "README.md").read_text(encoding="utf-8")
     for banned in (
-        "## GenLayer Evidence Witness — live app", "/api/witness-submit", "WITNESS_RL",
+        "## GenLayer Evidence Witness — the web page", "/api/witness-submit", "WITNESS_RL",
         "GL_OPERATOR_KEY", "taskloop/", "~/orchestra/",
     ):
         assert banned not in integration, banned

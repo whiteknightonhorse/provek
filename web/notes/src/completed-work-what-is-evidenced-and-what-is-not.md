@@ -110,11 +110,11 @@ A criterion that no machine can check is not accepted, and no record is created 
 
 The set holds two criteria. `url_reachable` asks whether a URL answers, and `artifact_hash` asks whether an artefact at a URL matches a declared sha256. [SPEC §4](/phase-2/) names a third example, a test command with a deterministic exit, and that one is deliberately not implemented. Running an externally named command is arbitrary code execution on the host, triggered by a request from outside it, and that decision was not taken in this version.
 
-[Evidence Witness](/witness/) is `ProvekEvidenceWitness`, a GenLayer Intelligent Contract that accepts requests for exactly those two criteria. It publishes a PASS/FAIL result once GenLayer's leader/validator consensus has agreed on it. Results are read back with `get_result` or listed per subject with `list_by_subject`, and they stay on-chain.
+[Evidence Witness](/witness/) is `ProvekEvidenceWitness`, a GenLayer Intelligent Contract written for exactly those two criteria. It writes a PASS/FAIL record only after GenLayer's leader/validator consensus has agreed on it. Three records were written on 2026-10-28 and read back that day with `get_result`.
 
-It is deployed on GenLayer Testnet Bradbury Phase 2, chain id `4221`, at `0x99C23e1794ed35b429161fBEB00967D0c81DC491`. That is a test network, not a production chain.
+It was deployed on GenLayer Testnet Bradbury Phase 2, chain id `4221`, at `0x99C23e1794ed35b429161fBEB00967D0c81DC491`. That is a test network, not a production chain. As of 2026-12-22 the network runs a newer consensus deployment that does not know this contract, so the page shows the three records as a saved copy and no new check can be requested.
 
-Two caveats apply. The contract runs on a test network and takes no part in Provek's scoring. It is isolated from `src/` and `scripts/`, which an AST-scan test checks under ADR-0012, and no bridge to WitnessRecord exists yet.
+Two caveats apply. The contract was deployed on a test network and takes no part in Provek's scoring. It is isolated from `src/` and `scripts/`, which an AST-scan test checks under ADR-0012, and no bridge to WitnessRecord exists yet.
 
 The [Method page](/method/) states the scope plainly: the passport reads operations of a business over an evidence window, and it is not an audit of a single agent run. A PASS or FAIL from this contract is a result about one criterion at one moment.
 
@@ -124,13 +124,13 @@ Every check is requested by a single fixed operator address, set once at constru
 
 `ApibaseReceiptAttest` is the receipt attestation contract. It reads one public JSON receipt that APIbase publishes for a paid tool call, asks a configured Base JSON-RPC node for the transaction that receipt names, and records one of three results: `PASS`, `FAIL` or `NOT_FOUND`. Validators attest that the receipt matches the USDC transfer on Base. GenLayer's consensus replaces the word of a single process with several independent fetches of the same evidence.
 
-The contract is deployed on the GenLayer test network, and the GEN it uses is test GEN only. One real APIbase receipt has been attested there. The resulting record can be read by anyone with `get_attestation`, with no account and no permission needed.
+The contract was deployed on the GenLayer test network on 2026-10-28, and the GEN it used is test GEN only. One real APIbase receipt was attested there. As of 2026-12-22 the newer consensus deployment does not know this contract either, so that record is kept as a saved copy in the integration's deployment record.
 
 Version 0 is narrow. It accepts one rail, `x402-base`, and refuses an MPP/Tempo receipt as an unsupported rail. It attests billed calls only, so a receipt with `billed: false` is refused. It checks one asset, USDC, at the address configured for each chain. Receipts are fetched, not signed. The contract trusts neither the receipt nor the chain alone and checks that they agree, so a receipt APIbase never published is not readable.
 
 A `PASS` establishes one thing: the payment the receipt claims is the payment recorded on the chain. The contract has no LLM, never makes a paid call and never spends anything. It does not judge the response the tool returned. It attests payment, not service.
 
-Two caveats bound the result. The contract runs on a test network with test GEN, not on a production chain. It takes no part in Provek's scoring and shares no code with `src/`.
+Two caveats bound the result. The contract was deployed on a test network with test GEN, not on a production chain. It takes no part in Provek's scoring and shares no code with `src/`.
 
 ## Witnessing commissioned work is specified and not built
 

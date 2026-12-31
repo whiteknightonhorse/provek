@@ -182,11 +182,11 @@ export function buildOpenApi(site = SITE) {
           },
         },
         post: {
-          summary: "Ask the Evidence Witness contract for a check, signed by the operator key. Anonymous.",
+          summary: "Ask the Evidence Witness contract for a check, signed by the operator key. Anonymous. Switched off since 2026-12-22: answers 503.",
           description:
             `Same-origin only: a request carrying a different Origin is refused with 403. The body is at most ${MAX_BODY_BYTES} bytes. ` +
             `Limits: ${LIMITS.per_ip_per_hour} per client per hour and ${LIMITS.per_day_global} per UTC day for the whole service. ` +
-            "The relay signs and sends; the verdict is produced by GenLayer validators and read back from the chain (/witness/).",
+            "When the relay is on, it signs and sends; the verdict is produced by GenLayer validators and read from the chain (/witness/).",
           operationId: "postWitnessSubmit",
           requestBody: jsonBody(ref("WitnessRequest")),
           responses: {
@@ -197,7 +197,7 @@ export function buildOpenApi(site = SITE) {
               "Retry-After": { description: "Seconds until the limit resets.", schema: { type: "string" } },
             }),
             502: jsonRes("The GenLayer network or client refused the request; upstream text with any key material removed.", errorSchema),
-            503: jsonRes("Submissions are disabled (secret or KV binding missing), the rate limiter cannot be read, or the operator wallet holds less than the deposit.", errorSchema),
+            503: jsonRes("Submissions are switched off because the contract's network moved, or are disabled (secret or KV binding missing), or the rate limiter cannot be read, or the operator wallet holds less than the deposit.", errorSchema),
           },
         },
       },

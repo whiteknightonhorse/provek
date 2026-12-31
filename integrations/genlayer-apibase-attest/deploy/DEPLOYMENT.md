@@ -13,6 +13,8 @@ earlier deployment (address prefix `0x7572cAB5…`, made 2026-10-20) died with t
 Toolchain: Bradbury Phase 2 runs the `py-genlayer:babwp9t3…` runner (contract header `# v0.3.0`, then
 `# { "Depends": "py-genlayer:babwp9t37jw9g4j2bccgn14g6x7x9s1f7dsmh7emvz735pz4zxa0" }`, D-79).
 
+**State, 2026-12-22: the network's current consensus deployment does not know these contracts.** Measured that day: `rpc-bradbury.genlayer.com` returns NXDOMAIN on two public resolvers. The consensus contract that newer releases of the client library name for chain 4221, `0x0f4F0e05475723790E4a2ed0598370783C300926`, answers `isGhostContract` = `false` for `0x1bD4C0EBC9b365905d4EBC84b944d861499afe6E`, `0xe4e75ac47bf8350Ff705a552b7453Cf7726eF893` and `0x34e8335b70546fb37c9f2c06d472208b13b8f168`; the one the deployments used, `0x2E2766cbc3E5e61Ce93bBcdCBb3eAcB82082A019`, answers `true` for all three. The records in this file are therefore a saved copy of what was read in 2026-10 and 2026-11. A contract read on the new RPC host and the state of the explorer pages are `not_measured`. No redeploy has been made. Evidence: `evidence/MEASURED-035-*` and `evidence/MEASURED-042-*`.
+
 **Contract:** [`0x1bD4C0EBC9b365905d4EBC84b944d861499afe6E`](https://explorer-bradbury.genlayer.com/address/0x1bD4C0EBC9b365905d4EBC84b944d861499afe6E),
 deployed from commit `11474b4cfc94dada3a3e5301d19d1262713027ac` (`origin/main`) by
 `0x2c111FCD3082083C9B287DD9DA5995f190968Ef9`, the operator. Constructor arguments: that operator and the receipt base URL
@@ -30,7 +32,7 @@ transaction, so `write_charged` and `deploy_charged` are `not_measured`.
 
 **Studionet:** `not_measured`. No `gltest --network studionet tests/integration` run for this contract was supplied.
 
-**One live record on Bradbury Phase 2, as of 2026-10-28** (read back with `list_by_receipt` and `get_attestation`; transcripts in
+**One record on Bradbury Phase 2, as of 2026-10-28** (read back with `list_by_receipt` and `get_attestation`; transcripts in
 `evidence/MEASURED-017-*` and `evidence/MEASURED-019-*`, fields in `deployment.json`'s `live_records`):
 
 | result | receipt id | observation | attest transaction |
@@ -103,12 +105,12 @@ deployed); FINALIZED status of the four D4 transactions (two `set_policy`, two d
 per-transaction charges; a studionet integration run; a full byte comparison of the deployed code (the deploy receipts print the first
 4993 bytes of each calldata, which equal the committed files').
 
-**Read it yourself:** a raw `gen_call` of `get_config()` on `https://rpc-bradbury.genlayer.com` against either address returns the
+**Read it yourself (as deployed; the RPC name no longer resolves as of 2026-12-22):** a raw `gen_call` of `get_config()` on `https://rpc-bradbury.genlayer.com` against either address returns the
 JSON in `evidence/MEASURED-022-*`; `list_recent()` returns the last 200 dispute ids.
 
 ## Reproduce
 
-Read the record (no account, no fee): a raw `gen_call` of `get_attestation("0954262009b2f224290261fb68e833acf11f4003c1d52ea31027f4a778e414ef")`
+Read the record (no account, no fee; as deployed, the RPC name no longer resolves as of 2026-12-22): a raw `gen_call` of `get_attestation("0954262009b2f224290261fb68e833acf11f4003c1d52ea31027f4a778e414ef")`
 on `https://rpc-bradbury.genlayer.com` against the contract above returns the record in `evidence/MEASURED-019-*`.
 
 ## After merge (dispatcher)

@@ -220,3 +220,36 @@ def test_provek_calls_itself_a_verification_layer_on_every_surface():
     if "the verification layer described in" not in _read(ROOT / "SECURITY.md"):
         bad.append("SECURITY.md lacks: the verification layer described in")
     assert bad == []
+
+
+# T-WIT-03: the network moved, so no surface may describe a live contract or a working relay ------
+
+def test_no_surface_says_a_genlayer_contract_or_the_relay_is_live_today():
+    note = "completed-work-what-is-evidenced-and-what-is-not"
+    note_phrases = ("that accepts requests for exactly those two criteria", "and they stay on-chain",
+                    "The contract is deployed on the GenLayer test network",
+                    "The contract runs on a test network")
+    built = f"web/dist/method/notes/{note}/index.html"
+    banned = {
+        f"web/notes/src/{note}.md": note_phrases,
+        built: note_phrases,
+        "web/public/auth.md": ("asks the GenLayer Evidence Witness for a check",),
+        "web/public/openapi.json": ("and read back from the chain",),
+        "README.md": ("— live app", "— live on Bradbury Phase 2", "is deployed on the GenLayer test network",
+                      "are deployed on the GenLayer test network"),
+        "integrations/genlayer-apibase-attest/README.md": ("— live on Bradbury Phase 2",
+                                                           "is deployed on the GenLayer test network"),
+        "integrations/genlayer-witness/README.md": (
+            "reads this contract and relays", "It is deployed on GenLayer Testnet Bradbury Phase 2 at",
+            "It is deployed on **GenLayer Testnet Bradbury Phase 2**"),
+    }
+    site_built = (ROOT / built).exists()
+    bad = []
+    for rel, phrases in banned.items():
+        if rel == built and not site_built:
+            continue
+        flat = " ".join(_read(ROOT / rel).split())
+        bad += [f"{rel} says: {phrase!r}" for phrase in phrases if phrase in flat]
+    assert not bad, "\n".join(bad)
+    if not site_built:
+        pytest.skip("site not built in this checkout")
