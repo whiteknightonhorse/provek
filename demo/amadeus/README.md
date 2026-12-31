@@ -116,9 +116,9 @@ SDKs dominate a search for the name.
 
 ## Provenance
 
-`@amadeus-protocol/sdk@1.10.0`, MIT, pinned in `package.json` and locked in `package-lock.json`.
+`@amadeus-protocol/sdk@1.10.1`, MIT, pinned in `package.json` and locked in `package-lock.json`.
 Tarball integrity as locked:
-`sha512-9vi1NKKp/9VAvNJghxby5LlnYmKGzbQr8Yzb3/gMUVjlbUi3ugIshwFEw5ta2tQEX4JFmCdd1djgQP0+6ahfMQ==`
+`sha512-kpM/jao8cN+vd9VBGTwszQ07EfSSLl2017elYaO7FssOvAzKtZDZkzWhe/jVMIWIAjCSJQjUB3yOogzJeniCyg==`
 — `npm ci` refuses a tarball that does not match it. The agent reads the pinned version from `package.json` and writes it into the artefact beside the version the installed SDK reports. The shipped `evidence/AMADEUS-DEMO-001.*` is the record of an earlier run under 1.2.0 and is not regenerated when the pin moves.
 
 [sdk]: https://www.npmjs.com/package/@amadeus-protocol/sdk
