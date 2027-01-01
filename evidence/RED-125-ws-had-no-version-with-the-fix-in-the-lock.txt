@@ -1,0 +1,37 @@
+tree: 63b261d20e483dba711e6dcb74034ef2351e7de4 (dirty)
+
+T-DEP-25. The tree line above was read before the first edit under web/. web/ is unchanged; the differences from that tree are the new test and the changed guard test:
+
+$ git status --porcelain
+ M tests/test_node_html_parser_override_holds.py
+?? evidence/RED-125-ws-had-no-version-with-the-fix-in-the-lock.txt
+?? tests/test_ws_override_holds.py
+
+$ python -m pytest tests/test_ws_override_holds.py tests/test_node_html_parser_override_holds.py -q
+F...........F...............                                             [100%]
+=================================== FAILURES ===================================
+_________ test_the_real_tree_overrides_ws_and_locks_the_fixed_version __________
+
+    def test_the_real_tree_overrides_ws_and_locks_the_fixed_version():
+>       assert override_problems(*_real()) == []
+E       assert ["`overrides`... says 8.23.4"] == []
+E         
+E         Left contains 2 more items, first extra item: "`overrides` says `ws` is None, not exactly '8.23.4'"
+E         Use -v to get more diff
+
+tests/test_ws_override_holds.py:91: AssertionError
+___ test_the_real_tree_overrides_node_html_parser_and_locks_the_fixed_chain ____
+
+    def test_the_real_tree_overrides_node_html_parser_and_locks_the_fixed_chain():
+>       assert override_problems(*_real()) == []
+E       assert ["`overrides`...': '8.23.4'}"] == []
+E         
+E         Left contains one more item: "`overrides` is {'vite-prerender-plugin': {'node-html-parser': '9.0.23'}}, not exactly {'vite-prerender-plugin': {'node-html-parser': '9.0.23'}, 'ws': '8.23.4'}"
+E         Use -v to get more diff
+
+tests/test_node_html_parser_override_holds.py:96: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_ws_override_holds.py::test_the_real_tree_overrides_ws_and_locks_the_fixed_version
+FAILED tests/test_node_html_parser_override_holds.py::test_the_real_tree_overrides_node_html_parser_and_locks_the_fixed_chain
+2 failed, 26 passed in 0.29s
+exit=1

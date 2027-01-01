@@ -501,3 +501,19 @@ The chain before: `@preact/preset-vite` → `vite-prerender-plugin` 0.5.13 → `
 **What is not measured.** Whether any function of the chain is called during a build (prerender is off).
 
 **What is not claimed.** That this commit closes the alerts: what closes an alert is the scan, which runs after the push. Until the API shows 107 to 112 as `fixed`, they are `not_measured`, not `clean`.
+
+Superseded in part by the tenth act (2027-01-01): `overrides` now holds a second key, `ws`. tests/test_node_html_parser_override_holds.py holds the whole map; tests/test_ws_override_holds.py holds the rules for `ws`.
+
+## Tenth triage act, 2027-01-01 (T-DEP-25) — four alerts about `ws`, closed by repair rather than by disposition
+
+**Dependabot alerts 114 to 117 — `ws` 8.23.1, all high (GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-25qv-j4h4-x525, GHSA-8862-65x6-997w), the last fix in 8.23.4.** The lock reaches the package by one chain: `genlayer-js` 2.0.0-rc.3 → `viem` 2.58.10 → `ws`. `viem` asks `8.23.1` exactly, so no version the parent accepts carries the fix, and Dependabot's own update job failed for that reason on 2026-12-31.
+
+**Repaired by an override.** `web/package.json` carries `"ws": "8.23.4"` in `overrides`. Measured by this card on the committed lock: `npm ci` exits 0 and leaves the lock unchanged; the build exits 0; all 130 files of `web/dist` have the sha256 of the build without the override; `npm audit` reports 2 high severity vulnerabilities before and 0 vulnerabilities after. The lock differs from the one before in the `ws` entry only; the entry was moved into the lock in the tree.
+
+**Where the package can be loaded.** `isows` imports `ws`, and only under Node: its `browser` and `workerd` entries use the platform's own WebSocket. The one other reference found in the installed packages is in `vite`, on a branch taken only under Bun. `viem` imports `isows` inside its WebSocket transport, which no file under `web/src` or `web/functions` uses. No `.js` file of the built site carries the library's strings.
+
+**What the override costs, named.** 8.23.4 is outside the exact version `viem` declares, and Dependabot does not maintain an override. `tests/test_ws_override_holds.py` goes red when the override and the lock disagree, when a second copy or a second parent appears, and when `viem` itself asks for 8.23.4 or above: on that day the override is removed, not kept.
+
+**What is not measured.** The Functions bundle that wrangler builds at deploy. Whether any process on the host ever opens a WebSocket through `viem`. The version of the `ws` copy that `vite` carries inside its own bundle for its dev server: the override does not reach it.
+
+**What is not claimed.** That this commit closes the alerts: what closes an alert is GitHub's reading of the pushed lock. Until the API shows 114 to 117 as `fixed`, they are `not_measured`, not `clean`. That 8.23.4 is safe.

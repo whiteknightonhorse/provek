@@ -5,7 +5,8 @@ Its chain (`css-select` 7, `domutils` 4) carries the fix for the domutils adviso
 GHSA-pvqx-4ghw-x6gp, GHSA-5pwf-qwq7-cwxj, GHSA-f3vc-4w2g-4762, GHSA-qx47-vpjg-465w,
 GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr (fixed in 4.1.0), and keeps `css-what` at 8.1.0 or above,
 which fixed GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4 and GHSA-9j36-46c5-8qff. This file replaces the
-guard of the `css-what` override (T-DEP-18).
+guard of the `css-what` override (T-DEP-18). The map holds a second key, `ws`, whose rules are held by
+tests/test_ws_override_holds.py (T-DEP-25).
 
 The override stands outside the `^6` range the parent declares, and Dependabot does not maintain it.
 Remove it when a `vite-prerender-plugin` release asks a `node-html-parser` range whose chain reaches
@@ -23,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_JSON = ROOT / "web" / "package.json"
 PACKAGE_LOCK = ROOT / "web" / "package-lock.json"
 
-OVERRIDES = {"vite-prerender-plugin": {"node-html-parser": "9.0.23"}}
+OVERRIDES = {"vite-prerender-plugin": {"node-html-parser": "9.0.23"}, "ws": "8.23.4"}
 OVERRIDDEN = "9.0.23"
 ENTRY = "node_modules/node-html-parser"
 PARENT = "node_modules/vite-prerender-plugin"
@@ -108,6 +109,12 @@ def test_no_override_is_red():
 def test_a_second_override_is_red():
     package, lock = _agreeing()
     package["overrides"]["preact"] = "11.3.0"
+    assert "not exactly" in _only_problem(package, lock)
+
+
+def test_the_map_without_the_ws_key_is_red():
+    package, lock = _agreeing()
+    del package["overrides"]["ws"]
     assert "not exactly" in _only_problem(package, lock)
 
 

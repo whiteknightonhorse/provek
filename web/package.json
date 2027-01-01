@@ -32,6 +32,7 @@
   "overrides": {
     "vite-prerender-plugin": {
       "node-html-parser": "9.0.23"
-    }
+    },
+    "ws": "8.23.4"
   }
 }
