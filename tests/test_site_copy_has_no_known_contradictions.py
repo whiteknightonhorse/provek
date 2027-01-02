@@ -117,6 +117,25 @@ def test_the_method_page_says_who_closes_each_absence_and_names_the_short_histor
     assert not bad, "\n".join(bad)
 
 
+def test_the_method_page_says_what_a_later_reading_can_check():
+    """T-MS-13: the passport records the commit a reading was taken at and the page never said
+    what that lets a later reader check, nor where no such id is recorded. The page says both."""
+    flat = " ".join(_jsx_text(_read(PAGES / "Method.tsx")).replace("\n", " ").split())
+    cut = flat.split("The evidence window</h2>", 1)[1].split("<h2", 1)[0]
+    bad = [f"the section lacks: {phrase}"
+           for phrase in ("records the commit the reading was taken at",
+                          "still in the history of the default branch",
+                          "not the one that was read",
+                          "records no such id",
+                          "no passport states how many commits its window held",
+                          "for them a passport states counts only",
+                          "reads that window again exactly")
+           if phrase not in cut]
+    if "head_sha" not in cut:
+        bad.append("the section lacks: head_sha")
+    assert not bad, "\n".join(bad)
+
+
 # the registry and the landing page ----------------------------------------------------------
 
 def test_the_score_is_qualified_by_how_many_operations_were_measured():

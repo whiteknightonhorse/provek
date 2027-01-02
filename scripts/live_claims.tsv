@@ -50,3 +50,5 @@ note-witness-is-dated	/method/notes/completed-work-what-is-evidenced-and-what-is
 old-note-witness-accepts-requests	*	lacks	that accepts requests for exactly those two criteria
 auth-md-witness-relay-is-off	/auth.md	has	it is switched off and answers 503
 openapi-witness-post-is-off	/openapi.json	has	Switched off since 2026-12-22
+method-says-what-the-recorded-commit-proves	/method/	has	still in the history of the default branch
+method-says-where-no-commit-id-is-recorded	/method/	has	no passport states how many commits its window held

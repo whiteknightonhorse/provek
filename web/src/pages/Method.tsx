@@ -99,6 +99,13 @@ export default function Method() {
           methodology, and every passport states the exact window it used as <code>evidence_window</code>{" "}
           (start and end). Reproduce: <code>{"PROVEK_UNTIL=<issued_at> python3 scripts/cohort.py"}</code>{" "}
           reads that window again exactly, subject to GitHub's own history.
+          A passport that read at least one commit in the window also records the commit the reading
+          was taken at, as <code>head_sha</code>. A git commit id is computed from that commit and
+          from every commit before it, so a later reader who finds that commit still in the history
+          of the default branch knows that no commit read then was removed or changed, and a reader
+          who does not find it knows the branch is not the one that was read. A passport whose window
+          held no commit records no such id, and no passport states how many commits its window
+          held. Workflow runs have no such id; for them a passport states counts only.
         </p>
 
         <h2 className="mt-8 text-lg font-semibold">What it does not measure</h2>

@@ -1,0 +1,45 @@
+tree: 3017c5772e32d456612dfdf542a473464446064c (dirty)
+
+T-MS-13. The tree line above was read with the new test in place and web/ unchanged.
+Control g ("reads that window again exactly") is present on the page and is absent from the list below.
+
+$ git status --porcelain
+ M tests/test_site_copy_has_no_known_contradictions.py
+?? evidence/RED-126-the-method-page-did-not-say-what-a-later-reading-can-check.txt
+
+$ python3 -m pytest tests/test_site_copy_has_no_known_contradictions.py -q
+........F...........                                                     [100%]
+=================================== FAILURES ===================================
+___________ test_the_method_page_says_what_a_later_reading_can_check ___________
+
+    def test_the_method_page_says_what_a_later_reading_can_check():
+        """T-MS-13: the passport records the commit a reading was taken at and the page never said
+        what that lets a later reader check, nor where no such id is recorded. The page says both."""
+        flat = " ".join(_jsx_text(_read(PAGES / "Method.tsx")).replace("\n", " ").split())
+        cut = flat.split("The evidence window</h2>", 1)[1].split("<h2", 1)[0]
+        bad = [f"the section lacks: {phrase}"
+               for phrase in ("records the commit the reading was taken at",
+                              "still in the history of the default branch",
+                              "not the one that was read",
+                              "records no such id",
+                              "no passport states how many commits its window held",
+                              "for them a passport states counts only",
+                              "reads that window again exactly")
+               if phrase not in cut]
+        if "head_sha" not in cut:
+            bad.append("the section lacks: head_sha")
+>       assert not bad, "\n".join(bad)
+E       AssertionError: the section lacks: records the commit the reading was taken at
+E         the section lacks: still in the history of the default branch
+E         the section lacks: not the one that was read
+E         the section lacks: records no such id
+E         the section lacks: no passport states how many commits its window held
+E         the section lacks: for them a passport states counts only
+E         the section lacks: head_sha
+E       assert not ['the section lacks: records the commit the reading was taken at', 'the section lacks: still in the history of the def...no passport states how many commits its window held', 'the section lacks: for them a passport states counts only', ...]
+
+tests/test_site_copy_has_no_known_contradictions.py:136: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_site_copy_has_no_known_contradictions.py::test_the_method_page_says_what_a_later_reading_can_check
+1 failed, 19 passed in 0.63s
+exit=1
