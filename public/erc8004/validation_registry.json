@@ -4,14 +4,14 @@
   "source_repo": "erc-8004/erc-8004-contracts",
   "source_url": "https://raw.githubusercontent.com/erc-8004/erc-8004-contracts/main/README.md",
   "last_attempt": {
-    "at": "2027-01-01T03:43:03.840587+00:00",
+    "at": "2027-01-02T03:43:02.832229+00:00",
     "state": "no_target",
     "http_status": 200,
     "reading": "The deployment list was read and recognised, and it carries no Validation Registry address.",
     "validation_registry_rows": []
   },
   "measurement": {
-    "checked_at": "2027-01-01T03:43:03.840587+00:00",
+    "checked_at": "2027-01-02T03:43:02.832229+00:00",
     "state": "no_target",
     "http_status": 200,
     "reading": "The deployment list was read and recognised, and it carries no Validation Registry address.",
